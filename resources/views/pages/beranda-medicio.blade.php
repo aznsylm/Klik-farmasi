@@ -2,6 +2,10 @@
 
 @section('title', 'Klik Farmasi — Pendampingan Hipertensi Berbasis Keluarga')
 
+@push('head')
+    <link rel="preload" as="image" href="{{ asset('assets/hero1-opt.webp') }}" fetchpriority="high">
+@endpush
+
 @section('content')
     @php
         $kelasUrl = auth()->check() && auth()->user()->isPasien()
@@ -40,8 +44,9 @@
 
                 <div class="col-lg-6">
                     <div class="kp-hero-visual">
-                        <img src="{{ asset('assets/hero1.webp') }}"
+                        <img src="{{ asset('assets/hero1-opt.webp') }}"
                              alt="Pemantauan tekanan darah Klik Farmasi"
+                             width="1200" height="800"
                              fetchpriority="high" decoding="async">
                         <div class="kp-hero-card">
                             <div class="t">Program Terstruktur</div>
@@ -62,8 +67,9 @@
     <section class="kp-trust">
         <div class="container">
             <div class="kp-trust-inner">
-                <img src="{{ asset('assets/Farmasi-LogoUAA_blue.png') }}"
+                <img src="{{ asset('assets/logo-uaa-blue.webp') }}"
                      alt="Program Studi Farmasi Universitas Alma Ata"
+                     width="172" height="40"
                      class="kp-trust-logo" loading="lazy" decoding="async">
                 <span class="kp-trust-label">Bersama Mitra Puskesmas</span>
                 <ul class="kp-trust-list">

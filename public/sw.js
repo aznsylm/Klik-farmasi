@@ -1,4 +1,4 @@
-const CACHE_VERSION = "klik-farmasi-v3";
+const CACHE_VERSION = "klik-farmasi-v4";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE_URLS = [
     "/",
@@ -7,27 +7,15 @@ const PRECACHE_URLS = [
     "/assets/pwa/icon-192.png",
     "/assets/pwa/icon-512.png",
     "/assets/pwa/apple-touch-icon.png",
-    "/assets/Favicon.png",
-    "/assets/LOGO KLIKFARMASI VEKTOR MIRING.png",
-    "/assets/Klik-Farmasi.webp",
-    "/assets/hero1.webp",
-    "/assets/hero2.webp",
-    "/assets/hero3.webp",
+    "/assets/logo-navbar.webp",
+    "/assets/logo-uaa-blue.webp",
+    "/assets/hero1-opt.webp",
     "/css/kf-theme.css",
     "/css/kf-public.css",
-    "/css/main.css",
     "/medicio/css/main.css",
     "/medicio/vendor/bootstrap/css/bootstrap.min.css",
     "/medicio/vendor/bootstrap-icons/bootstrap-icons.css",
-    "/medicio/vendor/aos/aos.css",
-    "/medicio/vendor/fontawesome-free/css/all.min.css",
-    "/medicio/vendor/glightbox/css/glightbox.min.css",
-    "/medicio/vendor/swiper/swiper-bundle.min.css",
     "/medicio/vendor/bootstrap/js/bootstrap.bundle.min.js",
-    "/medicio/vendor/aos/aos.js",
-    "/medicio/vendor/glightbox/js/glightbox.min.js",
-    "/medicio/vendor/purecounter/purecounter_vanilla.js",
-    "/medicio/vendor/swiper/swiper-bundle.min.js",
     "/medicio/js/main.js",
 ];
 

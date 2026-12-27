@@ -10,6 +10,9 @@
         content="tim klik farmasi, mahasiswa farmasi UAA, dosen pembimbing, universitas alma ata, tim pengembang">
     <meta name="author" content="Tim Farmasi Universitas Alma Ata">
 
+    <link href="{{ asset('medicio/vendor/glightbox/css/glightbox.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('medicio/vendor/swiper/swiper-bundle.min.css') }}" rel="stylesheet">
+
     <!-- Custom CSS minimal untuk penyesuaian -->
     <style>
         .team-member {
@@ -550,4 +553,6 @@
             console.log('Halaman Tim Pengelola (Medicio Template) siap!');
         });
     </script>
+    <script src="{{ asset('medicio/vendor/glightbox/js/glightbox.min.js') }}" defer></script>
+    <script src="{{ asset('medicio/vendor/swiper/swiper-bundle.min.js') }}" defer></script>
 @endpush

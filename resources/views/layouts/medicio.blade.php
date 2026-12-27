@@ -34,13 +34,13 @@
     <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Vendor CSS Files -->
+    <!-- Vendor CSS Files (hanya yang dibutuhkan agar tidak render-blocking) -->
     <link href="{{ asset('medicio/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
-    <link href="{{ asset('medicio/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
-    <link href="{{ asset('medicio/vendor/aos/aos.css') }}" rel="stylesheet">
-    <link href="{{ asset('medicio/vendor/fontawesome-free/css/all.min.css') }}" rel="stylesheet">
-    <link href="{{ asset('medicio/vendor/glightbox/css/glightbox.min.css') }}" rel="stylesheet">
-    <link href="{{ asset('medicio/vendor/swiper/swiper-bundle.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('medicio/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="{{ asset('medicio/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet"></noscript>
+    @unless (request()->routeIs('beranda'))
+        <link href="{{ asset('medicio/vendor/aos/aos.css') }}" rel="stylesheet" media="print" onload="this.media='all'">
+    @endunless
 
     <!-- Main CSS File + Token & Sistem Desain Klik Farmasi -->
     <link href="{{ asset('medicio/css/main.css') }}" rel="stylesheet">
@@ -71,7 +71,7 @@
         <div class="branding d-flex align-items-center">
             <div class="container position-relative d-flex align-items-center justify-content-end">
                 <a href="{{ route('beranda') }}" class="logo d-flex align-items-center me-auto" aria-label="Klik Farmasi - Beranda">
-                    <img src="{{ asset('assets/LOGO KLIKFARMASI VEKTOR MIRING.png') }}" alt="Klik Farmasi">
+                    <img src="{{ asset('assets/logo-navbar.webp') }}" alt="Klik Farmasi" width="197" height="44" decoding="async">
                 </a>
 
                 <nav id="navmenu" class="navmenu" aria-label="Menu utama">
@@ -145,8 +145,8 @@
             <div class="row gy-5">
                 <div class="col-lg-4 col-md-12 kp-footer-brand">
                     <a href="{{ route('beranda') }}" aria-label="Klik Farmasi - Beranda">
-                        <img src="{{ asset('assets/LOGO KLIKFARMASI VEKTOR MIRING.png') }}" alt="Klik Farmasi"
-                            loading="lazy" decoding="async">
+                        <img src="{{ asset('assets/logo-navbar.webp') }}" alt="Klik Farmasi"
+                            width="197" height="44" loading="lazy" decoding="async">
                     </a>
                     <p class="mb-0">Pendampingan hipertensi berbasis keluarga dari Program Studi S1 Farmasi, Universitas Alma Ata, bersama puskesmas mitra.</p>
                     <div class="kp-footer-social">
@@ -237,15 +237,14 @@
     <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center" aria-label="Kembali ke atas"><i
             class="bi bi-arrow-up-short"></i></a>
 
-    <!-- Vendor JS Files -->
-    <script src="{{ asset('medicio/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
-    <script src="{{ asset('medicio/vendor/aos/aos.js') }}"></script>
-    <script src="{{ asset('medicio/vendor/glightbox/js/glightbox.min.js') }}"></script>
-    <script src="{{ asset('medicio/vendor/purecounter/purecounter_vanilla.js') }}"></script>
-    <script src="{{ asset('medicio/vendor/swiper/swiper-bundle.min.js') }}"></script>
+    <!-- Vendor JS Files (defer agar tidak menghambat render awal) -->
+    <script src="{{ asset('medicio/vendor/bootstrap/js/bootstrap.bundle.min.js') }}" defer></script>
+    @unless (request()->routeIs('beranda'))
+        <script src="{{ asset('medicio/vendor/aos/aos.js') }}" defer></script>
+    @endunless
 
     <!-- Main JS File -->
-    <script src="{{ asset('medicio/js/main.js') }}"></script>
+    <script src="{{ asset('medicio/js/main.js') }}" defer></script>
 
     <script>
         if ('serviceWorker' in navigator) {

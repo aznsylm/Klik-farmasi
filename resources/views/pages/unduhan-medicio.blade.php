@@ -281,4 +281,5 @@
             console.log('Halaman Unduhan Materi (Medicio) siap!');
         });
     </script>
+    <script src="{{ asset('medicio/vendor/purecounter/purecounter_vanilla.js') }}" defer></script>
 @endpush

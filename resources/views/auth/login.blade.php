@@ -199,7 +199,7 @@
         <section class="auth-left">
             <div class="auth-topbar">
                 <a href="{{ route('beranda') }}" class="auth-logo-wrap">
-                    <img src="{{ asset('assets/LOGO KLIKFARMASI VEKTOR MIRING.png') }}" alt="Klik Farmasi" class="auth-logo">
+                    <img src="{{ asset('assets/logo-navbar.webp') }}" alt="Klik Farmasi" class="auth-logo" width="161" height="36">
                 </a>
                 <a href="{{ route('beranda') }}" class="auth-back-link">Kembali ke Beranda</a>
             </div>
@@ -247,7 +247,7 @@
         {{-- Kolom Kanan: Visual & Ringkasan Layanan --}}
         <aside class="auth-right">
             <div class="showcase-wrap">
-                <img src="{{ asset('assets/pencegahan.jpg') }}"
+                <img src="{{ asset('assets/pencegahan.webp') }}"
                      alt="Edukasi Kesehatan Klik Farmasi"
                      loading="lazy" decoding="async"
                      class="showcase-img mb-4">
