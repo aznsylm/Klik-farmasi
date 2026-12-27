@@ -49,10 +49,10 @@ GOOGLE_CLIENT_SECRET=isi_client_secret_dari_google_cloud
 GOOGLE_REDIRECT_URI=https://domain-kamu.com/auth/google/callback
 
 # Google Analytics 4 (Tracking gtag.js + Strip Statistik Footer)
-GA_MEASUREMENT_ID=G-XXXXXXXXXX
-GA_PROPERTY_ID=123456789
-GA_CREDENTIALS_PATH=storage/app/analytics/service-account.json
-GA_CACHE_HOURS=24
+GA4_MEASUREMENT_ID=G-SFJ5T3VTKS
+GA4_PROPERTY_ID=558013408
+GA4_CREDENTIALS_PATH=storage/app/klik-farmasi-4c16d61d3531.json
+GA4_CACHE_HOURS=24
 
 # Fonnte WhatsApp API (Opsional, bila fitur pengingat otomatis diaktifkan lagi nanti)
 FONNTE_API_URL=https://api.fonnte.com/send
@@ -86,14 +86,16 @@ Buka [Google Cloud Console](https://console.cloud.google.com/) → **APIs & Serv
 
 ---
 
-## 4. Penyesuaian Google Analytics 4 (Statistik Footer)
+## 4. Penyesuaian Google Analytics 4 (Tracking & Statistik Footer)
 
-1. Unggah file kredensial Service Account secara manual (lewat File Manager / SFTP, **jangan** di-commit ke Git) ke:
+1. Package `google/analytics-data` sudah terdaftar di `composer.json` (otomatis terinstal saat `composer install --no-dev`).
+2. Unggah file kredensial Service Account secara manual (lewat File Manager / SFTP, **jangan** di-commit ke Git) ke:
    ```text
-   storage/app/analytics/service-account.json
+   storage/app/klik-farmasi-4c16d61d3531.json
    ```
-2. Pastikan email Service Account sudah diberi akses **Viewer** pada Property GA4 Anda.
-3. Isi `GA_MEASUREMENT_ID` dan `GA_PROPERTY_ID` di `.env` production.
+3. Pastikan email Service Account **`klikfarmasi-ga4-reader@klik-farmasi.iam.gserviceaccount.com`** sudah ditambahkan sebagai **Viewer** di **Google Analytics → Admin → Property access management** (hapus centang *Notify new users by email* saat menambahkan).
+4. Pastikan variabel `GA4_MEASUREMENT_ID=G-SFJ5T3VTKS`, `GA4_PROPERTY_ID=558013408`, dan `GA4_CREDENTIALS_PATH=storage/app/klik-farmasi-4c16d61d3531.json` sudah terisi di `.env` production, lalu jalankan `php artisan cache:clear`.
+   - *Catatan:* Strip statistik di footer otomatis **tersembunyi** bila kredensial/akses GA4 belum aktif, dan otomatis **muncul dengan data asli** begitu koneksi GA4 berhasil.
 
 ---
 
@@ -166,6 +168,9 @@ Setelah deploy selesai, uji cepat 7 hal berikut di browser (HP & laptop):
 - [ ] **Kelompok Pasien (RCT):** Pasien `Kontrol` tidak melihat menu Kelas Hipertensi dan diblokir bila membuka `/pasien/kelas-hipertensi`; filter **`Khusus Responden Riset`** di `Status Kelas & Ekspor` hanya mengekspor `Intervensi + Kontrol`.
 - [ ] **Upload Gambar & PDF:** Coba unggah 1 poster di Kurikulum Kelas (pastikan tampil di `/pasien/kelas-hipertensi` dan bisa diperbesar) serta coba cetak **Rapor 12 Bulan** dan **Unduh PDF Tensi**.
 - [ ] **Route Lama / Dev Tidak Aktif:** Pastikan `/register` dan `/dev-login` mengembalikan halaman **404**.
+- [ ] **PWA & Offline Fallback:** Buka di Chrome Android / Safari iOS (wajib HTTPS) → pastikan ikon aplikasi (`public/assets/pwa/icon-192.png` / `icon-512.png`) muncul rapi, bisa *Add to Home Screen*, dan saat koneksi dimatikan tampil halaman `/offline.html`.
+- [ ] **Performa PageSpeed & GTmetrix:** Pastikan `php artisan optimize` sudah dijalankan dan `public/.htaccess` ter-upload (Gzip `mod_deflate` + `Cache-Control: public, max-age=31536000, immutable` aktif), lalu uji ulang di [PageSpeed Insights](https://pagespeed.web.dev/) & [GTmetrix](https://gtmetrix.com/).
+- [ ] **Google Analytics 4:** Cek **GA4 → Reports → Realtime** untuk memastikan kunjungan tercatat via `G-SFJ5T3VTKS`, dan pastikan strip statistik footer tampil dengan data asli setelah Service Account diberi akses Viewer + `php artisan cache:clear`.
 
 ---
 
