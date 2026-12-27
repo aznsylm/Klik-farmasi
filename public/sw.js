@@ -1,7 +1,10 @@
-const CACHE_VERSION = "klik-farmasi-home-v1";
+const CACHE_VERSION = "klik-farmasi-v2";
 const PRECACHE_URLS = [
     "/",
     "/manifest.webmanifest",
+    "/assets/pwa/icon-192.png",
+    "/assets/pwa/icon-512.png",
+    "/assets/pwa/apple-touch-icon.png",
     "/assets/Favicon.png",
     "/assets/LOGO KLIKFARMASI VEKTOR MIRING.png",
     "/assets/Klik-Farmasi.webp",

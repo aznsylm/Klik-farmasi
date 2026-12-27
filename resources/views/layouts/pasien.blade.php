@@ -11,8 +11,13 @@
 
     <title>@yield('title', 'Dashboard Pasien') | Klik Farmasi</title>
 
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" href="{{ asset('assets/Favicon.png') }}">
+    <!-- Favicon & PWA -->
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('assets/pwa/icon-192.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets/pwa/apple-touch-icon.png') }}">
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <meta name="theme-color" content="#0F766E">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Klik Farmasi">
 
     <!-- Google Font: Source Sans Pro -->
     <link rel="stylesheet"
@@ -462,6 +467,13 @@
         }
     </script>
     @yield('additional_scripts')
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('{{ asset('sw.js') }}').catch(function() {});
+            });
+        }
+    </script>
 </body>
 
 </html>

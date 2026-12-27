@@ -27,7 +27,7 @@ class AdminController extends Controller
     public function dashboard()
     {
         $hasCrossAccess = auth()->user()->hasCrossPuskesmasAccess();
-        $adminPuskesmas = $hasCrossAccess ? null : (auth()->user()->puskesmas ?? 'kalasan');
+        $adminPuskesmas = $hasCrossAccess ? null : (auth()->user()->puskesmas ?? Puskesmas::active()->value('slug'));
         
         // Statistik Tekanan Darah
         $tdStats = $this->getTekananDarahStats($adminPuskesmas);
@@ -263,7 +263,7 @@ class AdminController extends Controller
     {
         // Admin pakai puskesmas sendiri; Super Admin / Mahasiswa bisa pilih puskesmas tujuan
         $puskesmasSlug = auth()->user()->hasCrossPuskesmasAccess()
-            ? ($request->input('puskesmas') ?: 'kalasan')
+            ? ($request->input('puskesmas') ?: Puskesmas::active()->value('slug'))
             : auth()->user()->puskesmas;
         $puskesmasModel = Puskesmas::where('slug', $puskesmasSlug)->first();
 

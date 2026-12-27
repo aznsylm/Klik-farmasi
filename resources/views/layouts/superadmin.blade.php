@@ -11,8 +11,11 @@
 
     <title>@yield('title', 'Dashboard Super Admin') | Klik Farmasi</title>
 
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" href="{{ asset('assets/Favicon.png') }}">
+    <!-- Favicon & PWA -->
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('assets/pwa/icon-192.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets/pwa/apple-touch-icon.png') }}">
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <meta name="theme-color" content="#0F766E">
 
     <!-- Google Font: Source Sans Pro -->
     <link rel="stylesheet"

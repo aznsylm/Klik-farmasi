@@ -20,11 +20,14 @@
     <meta name="description" content="@yield('description', 'Platform kesehatan digital untuk manajemen hipertensi')">
     <meta name="keywords" content="@yield('keywords', 'hipertensi, pengingat obat, kesehatan, farmasi')">
 
-    <!-- Favicons -->
-    <link href="{{ asset('assets/Favicon.png') }}" rel="icon" type="image/webp">
-    <link href="{{ asset('assets/Favicon.png') }}" rel="apple-touch-icon">
+    <!-- Favicons & PWA -->
+    <link href="{{ asset('assets/pwa/icon-192.png') }}" rel="icon" type="image/png" sizes="192x192">
+    <link href="{{ asset('assets/pwa/apple-touch-icon.png') }}" rel="apple-touch-icon" sizes="180x180">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
     <meta name="theme-color" content="#0F766E">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Klik Farmasi">
 
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com" rel="preconnect">

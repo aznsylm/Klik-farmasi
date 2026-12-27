@@ -292,8 +292,12 @@
                 form.addEventListener('submit', function(e) {
                     e.preventDefault();
 
-                    const sistol = document.getElementById('sistol').value;
-                    const diastol = document.getElementById('diastol').value;
+                    const sistol = parseInt(document.getElementById('sistol').value, 10);
+                    const diastol = parseInt(document.getElementById('diastol').value, 10);
+                    if (sistol <= diastol) {
+                        window.kfToast('Nilai Sistol harus lebih besar daripada Diastol.', 'error');
+                        return;
+                    }
                     const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
                     fetch('/api/save-blood-pressure', {
@@ -315,15 +319,15 @@
                         })
                         .then(data => {
                             if (data.success) {
-                                window.kfToast('success', 'Data tekanan darah berhasil disimpan.');
+                                window.kfToast('Data tekanan darah berhasil disimpan.', 'success');
                                 setTimeout(() => location.reload(), 600);
                             } else {
-                                window.kfToast('error', data.message || 'Gagal menyimpan data.');
+                                window.kfToast(data.message || 'Gagal menyimpan data.', 'error');
                             }
                         })
                         .catch(err => {
                             console.error('Error:', err);
-                            window.kfToast('error', 'Terjadi kesalahan saat menyimpan data.');
+                            window.kfToast('Terjadi kesalahan saat menyimpan data.', 'error');
                         });
                 });
             }
@@ -349,7 +353,7 @@
                     const sistol = parseInt(document.getElementById('editSistol').value, 10);
                     const diastol = parseInt(document.getElementById('editDiastol').value, 10);
                     if (sistol <= diastol) {
-                        window.kfToast('error', 'Nilai Sistol harus lebih besar daripada Diastol.');
+                        window.kfToast('Nilai Sistol harus lebih besar daripada Diastol.', 'error');
                         return;
                     }
                     const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
@@ -368,16 +372,16 @@
                         .then(response => response.json())
                         .then(data => {
                             if (data.success) {
-                                window.kfToast('success', 'Data tekanan darah berhasil diperbarui.');
+                                window.kfToast('Data tekanan darah berhasil diperbarui.', 'success');
                                 $('#editModal').modal('hide');
                                 setTimeout(() => location.reload(), 600);
                             } else {
-                                window.kfToast('error', data.message || 'Gagal memperbarui data.');
+                                window.kfToast(data.message || 'Gagal memperbarui data.', 'error');
                             }
                         })
                         .catch(err => {
                             console.error('Error:', err);
-                            window.kfToast('error', 'Terjadi kesalahan jaringan.');
+                            window.kfToast('Terjadi kesalahan jaringan.', 'error');
                         });
                 });
             }
