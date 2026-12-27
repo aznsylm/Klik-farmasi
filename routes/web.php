@@ -295,25 +295,6 @@ Route::middleware('guest')->group(function () {
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-// Link Login Pasien Khusus Testing Lokal (otomatis tidak aktif di production)
-if (app()->isLocal()) {
-    Route::get('/dev-login', function (\Illuminate\Http\Request $request) {
-        $email = trim((string) $request->query('email', ''));
-        $user = \App\Models\User::where('email', $email)
-            ->where('role', 'pasien')
-            ->first();
-
-        if (!$user) {
-            abort(404, 'Akun pasien testing tidak ditemukan.');
-        }
-
-        \Illuminate\Support\Facades\Auth::login($user, true);
-        $request->session()->regenerate();
-
-        return redirect($user->pasienLandingUrl());
-    })->name('dev.login.pasien');
-}
-
 
 
 
