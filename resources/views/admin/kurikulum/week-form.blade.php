@@ -149,6 +149,7 @@
                                 <img id="previewPoster1"
                                      src="{{ !empty($firstPoster['image_path']) ? asset('storage/' . $firstPoster['image_path']) : '' }}"
                                      alt="Poster 1"
+                                     loading="lazy" decoding="async"
                                      class="img-thumbnail {{ empty($firstPoster['image_path']) ? 'd-none' : '' }}"
                                      style="max-height: 120px; width: auto;">
                                 @if (!empty($firstPoster['image_path']))
@@ -201,6 +202,7 @@
                                 <img id="previewPoster2"
                                      src="{{ !empty($secondPoster['image_path']) ? asset('storage/' . $secondPoster['image_path']) : '' }}"
                                      alt="Poster 2"
+                                     loading="lazy" decoding="async"
                                      class="img-thumbnail {{ empty($secondPoster['image_path']) ? 'd-none' : '' }}"
                                      style="max-height: 120px; width: auto;">
                                 @if (!empty($secondPoster['image_path']))

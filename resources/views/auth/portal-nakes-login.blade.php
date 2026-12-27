@@ -223,9 +223,9 @@
         {{-- Kolom Kanan: Visual & Ringkasan Akses --}}
         <aside class="auth-right">
             <div class="showcase-wrap">
-                <img src="{{ asset('storage/articles/dummy-kehamilan-1.jpg') }}"
-                     onerror="this.onerror=null;this.src='{{ asset('assets/prevalensi.jpg') }}';"
+                <img src="{{ asset('assets/prevalensi.jpg') }}"
                      alt="Layanan Farmasi Klinis"
+                     loading="lazy" decoding="async"
                      class="showcase-img mb-4">
 
                 <div class="mb-3">

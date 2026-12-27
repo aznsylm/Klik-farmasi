@@ -67,16 +67,52 @@
         pointer-events: none;
         transition: opacity 0.15s ease;
     }
+    /* Solid pulse skeleton (tanpa gradient) */
+    .kf-skeleton {
+        background-color: #E2E8F0;
+        animation: kf-pulse 1.3s ease-in-out infinite;
+    }
+    .kf-img-skeleton {
+        background-color: #E2E8F0;
+    }
+    @keyframes kf-pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+    /* Top navigation progress bar */
+    #kf-top-progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 3px;
+        width: 0;
+        background-color: #D97706;
+        z-index: 9999;
+        opacity: 0;
+        pointer-events: none;
+        transition: width 0.35s ease, opacity 0.2s ease;
+    }
 </style>
 
+<div id="kf-top-progress" aria-hidden="true"></div>
 <div id="kf-toast-stack" aria-live="polite" aria-atomic="true"></div>
 
 <script>
-    window.kfToast = function(type, message) {
+    window.kfToast = function(arg1, arg2) {
+        const validTypes = ['success', 'error', 'warning', 'info'];
+        let type = 'success';
+        let message = '';
+        if (validTypes.includes(arg1) && typeof arg2 === 'string') {
+            type = arg1;
+            message = arg2;
+        } else {
+            message = arg1;
+            type = validTypes.includes(arg2) ? arg2 : 'success';
+        }
         const stack = document.getElementById('kf-toast-stack');
         if (!stack || !message) return;
         const item = document.createElement('div');
-        item.className = 'kf-toast-item kf-toast-' + (type || 'success');
+        item.className = 'kf-toast-item kf-toast-' + type;
         const text = document.createElement('span');
         text.textContent = message;
         const closeBtn = document.createElement('button');
@@ -218,7 +254,7 @@
         }
     });
 
-    // Tampilkan flash session sebagai toast otomatis
+    // Tampilkan flash session sebagai toast otomatis + top progress bar
     document.addEventListener('DOMContentLoaded', function() {
         @if (session('success'))
             window.kfToast('success', @json(session('success')));
@@ -229,6 +265,22 @@
         @if (session('info'))
             window.kfToast('info', @json(session('info')));
         @endif
+
+        const bar = document.getElementById('kf-top-progress');
+        if (bar) {
+            document.addEventListener('click', function(e) {
+                const a = e.target.closest('a[href]');
+                if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+                const href = a.getAttribute('href') || '';
+                if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:') || href.startsWith('tel:') || a.target === '_blank' || a.hasAttribute('download') || a.dataset.toggle) return;
+                bar.style.opacity = '1';
+                bar.style.width = '72%';
+            });
+            window.addEventListener('pageshow', function() {
+                bar.style.width = '0';
+                bar.style.opacity = '0';
+            });
+        }
     });
 </script>
 

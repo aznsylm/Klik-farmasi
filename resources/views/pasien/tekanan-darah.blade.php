@@ -75,6 +75,7 @@
                         </div>
                         <div class="card-body">
                             <div style="position: relative; height: 280px;">
+                                <div id="bpChartSkeleton" class="kf-skeleton rounded" style="position: absolute; inset: 0; z-index: 2;"></div>
                                 <canvas id="bloodPressureChart"></canvas>
                             </div>
                         </div>
@@ -283,7 +284,11 @@
                         rawChartData = data;
                         renderBpChart(30); // Default tampilkan 30 catatan terakhir agar rapi
                     })
-                    .catch(err => console.error('Error loading chart:', err));
+                    .catch(err => console.error('Error loading chart:', err))
+                    .finally(() => {
+                        const sk = document.getElementById('bpChartSkeleton');
+                        if (sk) sk.remove();
+                    });
             }
 
             // Handle Form Submit

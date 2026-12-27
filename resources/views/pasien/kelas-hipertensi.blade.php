@@ -551,7 +551,9 @@
                                                         @php $posterUrl = asset('storage/' . $p['image_path']); @endphp
                                                         <img src="{{ $posterUrl }}"
                                                              alt="{{ $p['title'] ?? 'Poster Edukasi' }}"
-                                                             class="poster-portrait-img"
+                                                             class="poster-portrait-img kf-img-skeleton"
+                                                             loading="lazy"
+                                                             decoding="async"
                                                              data-zoom-src="{{ $posterUrl }}"
                                                              onclick="openPosterLightbox(this)">
                                                         <div class="px-3 py-2 bg-white border-top d-flex justify-content-between align-items-center">

@@ -54,6 +54,23 @@
             --contrast-color: #ffffff;
         }
 
+        #kf-pub-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0;
+            background-color: #0F766E;
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: width 0.35s ease, opacity 0.2s ease;
+        }
+
+        img[loading="lazy"] {
+            background-color: #F1F5F9;
+        }
+
         /* Header styling */
         .header .topbar {
             background-color: #D97706;
@@ -374,7 +391,7 @@
                 <div class="col-lg-4 col-md-6 footer-about">
                     <a href="{{ route('beranda') }}" class="logo d-flex align-items-center">
                         <img src="{{ asset('assets/LOGO KLIKFARMASI VEKTOR MIRING.png') }}" alt="Klik Farmasi"
-                            style="height: 45px;">
+                            loading="lazy" decoding="async" style="height: 45px;">
                     </a>
                     <div class="footer-contact pt-2">
                         <p class="mb-1">Program Studi Farmasi</p>
@@ -477,6 +494,9 @@
 
     </footer>
 
+    <!-- Top Navigation Progress Bar -->
+    <div id="kf-pub-progress" aria-hidden="true"></div>
+
     <!-- Scroll Top -->
     <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i
             class="bi bi-arrow-up-short"></i></a>
@@ -496,7 +516,7 @@
     <script src="{{ asset('medicio/js/main.js') }}"></script>
 
     <script>
-        if ('serviceWorker' in navigator && window.location.pathname === '/') {
+        if ('serviceWorker' in navigator) {
             window.addEventListener('load', function() {
                 navigator.serviceWorker.register('/sw.js', {
                     scope: '/'
@@ -505,6 +525,23 @@
                 });
             });
         }
+
+        (function() {
+            const bar = document.getElementById('kf-pub-progress');
+            if (!bar) return;
+            document.addEventListener('click', function(e) {
+                const a = e.target.closest('a[href]');
+                if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+                const href = a.getAttribute('href') || '';
+                if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:') || href.startsWith('tel:') || a.target === '_blank' || a.hasAttribute('download') || a.classList.contains('glightbox')) return;
+                bar.style.opacity = '1';
+                bar.style.width = '72%';
+            });
+            window.addEventListener('pageshow', function() {
+                bar.style.width = '0';
+                bar.style.opacity = '0';
+            });
+        })();
     </script>
 
     @stack('scripts')

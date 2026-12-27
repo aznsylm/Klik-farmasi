@@ -76,7 +76,7 @@
                             @if ($download->image)
                                 <div class="mt-2">
                                     <img src="{{ asset('storage/' . $download->image) }}" alt="{{ $download->title }}"
-                                        class="img-fluid" style="max-width: 200px;">
+                                        class="img-fluid" loading="lazy" decoding="async" style="max-width: 200px;">
                                     <p class="text-muted mt-1">Gambar saat ini</p>
                                 </div>
                             @endif

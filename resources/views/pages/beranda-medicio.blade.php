@@ -163,7 +163,7 @@
         <div id="hero-carousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="5000">
 
             <div class="carousel-item active">
-                <img src="{{ asset('assets/hero1.webp') }}" alt="Klik Farmasi Hero 1">
+                <img src="{{ asset('assets/hero1.webp') }}" alt="Klik Farmasi Hero 1" fetchpriority="high" decoding="async">
                 <div class="container">
                     <h2>Selamat Datang di Klik Farmasi</h2>
                     <p>Platform digital manajemen hipertensi berbasis pendampingan keluarga dengan Kelas Hipertensi bertahap, Cek Bulanan 12 bulan, dan Rapor Kesehatan terpadu dari tim farmasi Universitas Alma Ata.</p>
@@ -172,7 +172,7 @@
             </div><!-- End Carousel Item -->
 
             <div class="carousel-item">
-                <img src="{{ asset('assets/hero2.webp') }}" alt="Klik Farmasi Hero 2">
+                <img src="{{ asset('assets/hero2.webp') }}" alt="Klik Farmasi Hero 2" loading="lazy" decoding="async">
                 <div class="container">
                     <h2>Kelola Hipertensi Dengan Mudah</h2>
                     <p>Temukan informasi lengkap tentang hipertensi, tips gaya hidup sehat, dan panduan pengelolaan tekanan
@@ -182,7 +182,7 @@
             </div><!-- End Carousel Item -->
 
             <div class="carousel-item">
-                <img src="{{ asset('assets/hero3.webp') }}" alt="Klik Farmasi Hero 3">
+                <img src="{{ asset('assets/hero3.webp') }}" alt="Klik Farmasi Hero 3" loading="lazy" decoding="async">
                 <div class="container">
                     <h2>Konsultasi & Tanya Jawab</h2>
                     <p>Punya pertanyaan seputar hipertensi? Tim farmasi kami siap membantu menjawab pertanyaan Anda melalui
@@ -325,7 +325,7 @@
 
             <div class="row gy-4">
                 <div class="col-lg-4 position-relative align-self-start" data-aos="fade-up" data-aos-delay="100">
-                    <img src="{{ asset('assets/Klik-Farmasi.webp') }}" class="img-fluid" alt="Tentang Klik Farmasi">
+                    <img src="{{ asset('assets/Klik-Farmasi.webp') }}" class="img-fluid" alt="Tentang Klik Farmasi" loading="lazy" decoding="async">
                 </div>
                 <div class="col-lg-8 content" data-aos="fade-up" data-aos-delay="200">
                     <h3>Hidup Anda Berharga - Lindungi Sekarang!</h3>

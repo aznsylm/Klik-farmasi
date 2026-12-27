@@ -64,6 +64,7 @@
                                             @if ($download->image)
                                                 <img src="{{ asset('storage/' . $download->image) }}"
                                                     alt="{{ $download->title }}" class="img-thumbnail"
+                                                    loading="lazy" decoding="async"
                                                     style="width: 80px; height: auto;">
                                             @else
                                                 <span class="text-muted">Tidak ada gambar</span>

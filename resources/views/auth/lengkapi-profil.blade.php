@@ -211,9 +211,9 @@
         {{-- Kolom Kanan: Alur Singkat --}}
         <aside class="auth-right">
             <div class="showcase-wrap">
-                <img src="{{ asset('storage/articles/dummy-non-kehamilan-2.jpg') }}"
-                     onerror="this.onerror=null;this.src='{{ asset('assets/pencegahan.jpg') }}';"
+                <img src="{{ asset('assets/pencegahan.jpg') }}"
                      alt="Pendampingan Pasien Klik Farmasi"
+                     loading="lazy" decoding="async"
                      class="showcase-img mb-4">
 
                 <div class="mb-3">

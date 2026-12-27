@@ -257,9 +257,9 @@
         {{-- Kolom Kanan: Visual & Ringkasan Layanan --}}
         <aside class="auth-right">
             <div class="showcase-wrap">
-                <img src="{{ asset('storage/articles/dummy-non-kehamilan-1.jpg') }}"
-                     onerror="this.onerror=null;this.src='{{ asset('assets/pencegahan.jpg') }}';"
+                <img src="{{ asset('assets/pencegahan.jpg') }}"
                      alt="Edukasi Kesehatan Klik Farmasi"
+                     loading="lazy" decoding="async"
                      class="showcase-img mb-4">
 
                 <div class="d-flex justify-content-between align-items-center mb-3">

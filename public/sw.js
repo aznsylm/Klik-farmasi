@@ -1,6 +1,8 @@
-const CACHE_VERSION = "klik-farmasi-v2";
+const CACHE_VERSION = "klik-farmasi-v3";
+const OFFLINE_URL = "/offline.html";
 const PRECACHE_URLS = [
     "/",
+    "/offline.html",
     "/manifest.webmanifest",
     "/assets/pwa/icon-192.png",
     "/assets/pwa/icon-512.png",
@@ -62,7 +64,9 @@ self.addEventListener("fetch", (event) => {
 
     if (event.request.mode === "navigate") {
         if (requestUrl.pathname !== "/") {
-            event.respondWith(fetch(event.request));
+            event.respondWith(
+                fetch(event.request).catch(() => caches.match(OFFLINE_URL)),
+            );
             return;
         }
 
@@ -75,7 +79,7 @@ self.addEventListener("fetch", (event) => {
                         .then((cache) => cache.put("/", responseClone));
                     return response;
                 })
-                .catch(() => caches.match("/")),
+                .catch(() => caches.match("/").then((res) => res || caches.match(OFFLINE_URL))),
         );
         return;
     }

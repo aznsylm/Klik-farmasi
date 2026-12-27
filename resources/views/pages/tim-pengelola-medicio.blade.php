@@ -259,86 +259,12 @@
                 </script>
                 <div class="swiper-wrapper align-items-center">
                     <!-- Dokumentasi kegiatan tim Klik Farmasi -->
-                    <div class="swiper-slide"><a class="glightbox" data-gallery="images-gallery"
-                            href="{{ asset('assets/gallery/dokumentasi-1.webp') }}"><img
-                                src="{{ asset('assets/gallery/dokumentasi-1.webp') }}" class="img-fluid"
-                                alt="Dokumentasi Kegiatan 1"></a></div>
-                    <div class="swiper-slide"><a class="glightbox" data-gallery="images-gallery"
-                            href="{{ asset('assets/gallery/dokumentasi-2.webp') }}"><img
-                                src="{{ asset('assets/gallery/dokumentasi-2.webp') }}" class="img-fluid"
-                                alt="Dokumentasi Kegiatan 2"></a></div>
-                    <div class="swiper-slide"><a class="glightbox" data-gallery="images-gallery"
-                            href="{{ asset('assets/gallery/dokumentasi-3.webp') }}"><img
-                                src="{{ asset('assets/gallery/dokumentasi-3.webp') }}" class="img-fluid"
-                                alt="Dokumentasi Kegiatan 3"></a></div>
-                    <div class="swiper-slide"><a class="glightbox" data-gallery="images-gallery"
-                            href="{{ asset('assets/gallery/dokumentasi-4.webp') }}"><img
-                                src="{{ asset('assets/gallery/dokumentasi-4.webp') }}" class="img-fluid"
-                                alt="Dokumentasi Kegiatan 4"></a></div>
-                    <div class="swiper-slide"><a class="glightbox" data-gallery="images-gallery"
-                            href="{{ asset('assets/gallery/dokumentasi-5.webp') }}"><img
-                                src="{{ asset('assets/gallery/dokumentasi-5.webp') }}" class="img-fluid"
-                                alt="Dokumentasi Kegiatan 5"></a></div>
-                    <div class="swiper-slide"><a class="glightbox" data-gallery="images-gallery"
-                            href="{{ asset('assets/gallery/dokumentasi-6.webp') }}"><img
-                                src="{{ asset('assets/gallery/dokumentasi-6.webp') }}" class="img-fluid"
-                                alt="Dokumentasi Kegiatan 6"></a></div>
-                    <div class="swiper-slide"><a class="glightbox" data-gallery="images-gallery"
-                            href="{{ asset('assets/gallery/dokumentasi-7.webp') }}"><img
-                                src="{{ asset('assets/gallery/dokumentasi-7.webp') }}" class="img-fluid"
-                                alt="Dokumentasi Kegiatan 7"></a></div>
-                    <div class="swiper-slide"><a class="glightbox" data-gallery="images-gallery"
-                            href="{{ asset('assets/gallery/dokumentasi-8.webp') }}"><img
-                                src="{{ asset('assets/gallery/dokumentasi-8.webp') }}" class="img-fluid"
-                                alt="Dokumentasi Kegiatan 8"></a></div>
-                    <div class="swiper-slide"><a class="glightbox" data-gallery="images-gallery"
-                            href="{{ asset('assets/gallery/dokumentasi-9.webp') }}"><img
-                                src="{{ asset('assets/gallery/dokumentasi-9.webp') }}" class="img-fluid"
-                                alt="Dokumentasi Kegiatan 9"></a></div>
-                    <div class="swiper-slide"><a class="glightbox" data-gallery="images-gallery"
-                            href="{{ asset('assets/gallery/dokumentasi-10.webp') }}"><img
-                                src="{{ asset('assets/gallery/dokumentasi-10.webp') }}" class="img-fluid"
-                                alt="Dokumentasi Kegiatan 10"></a></div>
-                    <div class="swiper-slide"><a class="glightbox" data-gallery="images-gallery"
-                            href="{{ asset('assets/gallery/dokumentasi-11.webp') }}"><img
-                                src="{{ asset('assets/gallery/dokumentasi-11.webp') }}" class="img-fluid"
-                                alt="Dokumentasi Kegiatan 11"></a></div>
-                    <div class="swiper-slide"><a class="glightbox" data-gallery="images-gallery"
-                            href="{{ asset('assets/gallery/dokumentasi-12.webp') }}"><img
-                                src="{{ asset('assets/gallery/dokumentasi-12.webp') }}" class="img-fluid"
-                                alt="Dokumentasi Kegiatan 12"></a></div>
-                    <div class="swiper-slide"><a class="glightbox" data-gallery="images-gallery"
-                            href="{{ asset('assets/gallery/dokumentasi-13.webp') }}"><img
-                                src="{{ asset('assets/gallery/dokumentasi-13.webp') }}" class="img-fluid"
-                                alt="Dokumentasi Kegiatan 13"></a></div>
-                    <div class="swiper-slide"><a class="glightbox" data-gallery="images-gallery"
-                            href="{{ asset('assets/gallery/dokumentasi-14.webp') }}"><img
-                                src="{{ asset('assets/gallery/dokumentasi-14.webp') }}" class="img-fluid"
-                                alt="Dokumentasi Kegiatan 14"></a></div>
-                    <div class="swiper-slide"><a class="glightbox" data-gallery="images-gallery"
-                            href="{{ asset('assets/gallery/dokumentasi-15.webp') }}"><img
-                                src="{{ asset('assets/gallery/dokumentasi-15.webp') }}" class="img-fluid"
-                                alt="Dokumentasi Kegiatan 15"></a></div>
-                    <div class="swiper-slide"><a class="glightbox" data-gallery="images-gallery"
-                            href="{{ asset('assets/gallery/dokumentasi-16.webp') }}"><img
-                                src="{{ asset('assets/gallery/dokumentasi-16.webp') }}" class="img-fluid"
-                                alt="Dokumentasi Kegiatan 16"></a></div>
-                    <div class="swiper-slide"><a class="glightbox" data-gallery="images-gallery"
-                            href="{{ asset('assets/gallery/dokumentasi-17.webp') }}"><img
-                                src="{{ asset('assets/gallery/dokumentasi-17.webp') }}" class="img-fluid"
-                                alt="Dokumentasi Kegiatan 17"></a></div>
-                    <div class="swiper-slide"><a class="glightbox" data-gallery="images-gallery"
-                            href="{{ asset('assets/gallery/dokumentasi-18.webp') }}"><img
-                                src="{{ asset('assets/gallery/dokumentasi-18.webp') }}" class="img-fluid"
-                                alt="Dokumentasi Kegiatan 18"></a></div>
-                    <div class="swiper-slide"><a class="glightbox" data-gallery="images-gallery"
-                            href="{{ asset('assets/gallery/dokumentasi-19.webp') }}"><img
-                                src="{{ asset('assets/gallery/dokumentasi-19.webp') }}" class="img-fluid"
-                                alt="Dokumentasi Kegiatan 19"></a></div>
-                    <div class="swiper-slide"><a class="glightbox" data-gallery="images-gallery"
-                            href="{{ asset('assets/gallery/dokumentasi-20.webp') }}"><img
-                                src="{{ asset('assets/gallery/dokumentasi-20.webp') }}" class="img-fluid"
-                                alt="Dokumentasi Kegiatan 20"></a></div>
+                    @for ($docIdx = 1; $docIdx <= 20; $docIdx++)
+                        <div class="swiper-slide"><a class="glightbox" data-gallery="images-gallery"
+                                href="{{ asset('assets/gallery/dokumentasi-' . $docIdx . '.webp') }}"><img
+                                    src="{{ asset('assets/gallery/dokumentasi-' . $docIdx . '.webp') }}" class="img-fluid"
+                                    alt="Dokumentasi Kegiatan {{ $docIdx }}" loading="lazy" decoding="async"></a></div>
+                    @endfor
                 </div>
                 <div class="swiper-pagination"></div>
             </div>
@@ -409,7 +335,7 @@
                 <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
                     <div class="team-member">
                         <img src="{{ asset('assets/tim/Foto Dosen apt.Nurul Kusumawardani.jpg') }}"
-                            alt="Apt. Nurul Kusumawardani, M.farm" class="img-fluid clickable-image">
+                            alt="Apt. Nurul Kusumawardani, M.farm" class="img-fluid clickable-image" loading="lazy" decoding="async">
                         <h4>Apt. Nurul Kusumawardani, M.farm</h4>
                         <span>Dosen Pembimbing I</span>
                         <div class="social">
@@ -426,7 +352,7 @@
                 <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
                     <div class="team-member">
                         <img src="{{ asset('assets/tim/Foto Dosen apt.Danang Prasetyaning Amukti.jpeg') }}"
-                            alt="apt. Danang Prasetyaning Amukti, M.Farm" class="img-fluid clickable-image">
+                            alt="apt. Danang Prasetyaning Amukti, M.Farm" class="img-fluid clickable-image" loading="lazy" decoding="async">
                         <h4>apt. Danang Prasetyaning Amukti, M.Farm</h4>
                         <span>Dosen Pembimbing II</span>
                         <div class="social">
@@ -443,7 +369,7 @@
                 <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
                     <div class="team-member">
                         <img src="{{ asset('assets/tim/Aizan.jpg') }}" alt="Aizan Syalim"
-                            class="img-fluid clickable-image">
+                            class="img-fluid clickable-image" loading="lazy" decoding="async">
                         <h4>Aizan Syalim, S.Kom</h4>
                         <span>Programmer Website</span>
                         <div class="social">
@@ -538,7 +464,7 @@
                     <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="{{ ($index + 1) * 100 }}">
                         <div class="team-member">
                             <img src="{{ asset($member['photo']) }}" alt="{{ $member['name'] }}"
-                                class="img-fluid clickable-image">
+                                class="img-fluid clickable-image" loading="lazy" decoding="async">
                             <h4>{{ $member['name'] }}</h4>
                             <span>{{ $member['id'] }}</span>
                             <p>Mahasiswa Farmasi</p>

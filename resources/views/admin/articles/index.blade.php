@@ -65,6 +65,7 @@
                                             @if ($article->image)
                                                 <img src="{{ asset('storage/' . $article->image) }}"
                                                     alt="{{ $article->title }}" class="img-thumbnail"
+                                                    loading="lazy" decoding="async"
                                                     style="max-width: 60px; max-height: 60px; object-fit: cover;">
                                             @else
                                                 <div class="bg-secondary rounded d-flex align-items-center justify-content-center"
