@@ -27,7 +27,7 @@
         <button class="print-btn" onclick="window.print()">Cetak / Simpan sebagai PDF</button>
     </div>
 
-    <h1>KLÃK-FARMASÃ â€” Laporan Perkembangan TD &amp; Monitoring ESO</h1>
+    <h1>KLIK-FARMASI — Laporan Perkembangan TD &amp; Monitoring ESO</h1>
     <p class="sub">
         Nama: <strong>{{ $user->name }}</strong> | Puskesmas: <strong>{{ $user->puskesmasName() }}</strong> |
         Dicetak: {{ $printedAt }} WIB | Target Terkendali: &lt;140/90 mmHg

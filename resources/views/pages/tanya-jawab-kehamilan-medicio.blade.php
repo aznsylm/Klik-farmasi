@@ -1,4 +1,4 @@
-﻿@extends('layouts.medicio')
+@extends('layouts.medicio')
 
 @section('title', 'Tanya Jawab Hipertensi Kehamilan - Klik Farmasi')
 
@@ -223,7 +223,7 @@
 
                         <div class="text-center mt-3">
                             <small class="text-muted">
-                                Menampilkan {{ $faqs->firstItem() }}â€“{{ $faqs->lastItem() }} dari {{ $faqs->total() }} FAQ
+                                Menampilkan {{ $faqs->firstItem() }}–{{ $faqs->lastItem() }} dari {{ $faqs->total() }} FAQ
                                 (Halaman {{ $faqs->currentPage() }} dari {{ $faqs->lastPage() }})
                             </small>
                         </div>

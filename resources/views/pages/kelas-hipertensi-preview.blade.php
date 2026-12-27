@@ -1,4 +1,4 @@
-﻿@extends('layouts.medicio')
+@extends('layouts.medicio')
 
 @section('title', 'Kelas Hipertensi - Klik Farmasi')
 
@@ -9,7 +9,7 @@
                 <div class="row d-flex justify-content-center text-center">
                     <div class="col-lg-8">
                         <h1>Kelas Hipertensi</h1>
-                        <p class="mb-0">Program edukasi bertahap Bulan 1â€“6 dan pemantauan kesehatan hingga Bulan 12 bersama tim farmasi Universitas Alma Ata.</p>
+                        <p class="mb-0">Program edukasi bertahap Bulan 1–6 dan pemantauan kesehatan hingga Bulan 12 bersama tim farmasi Universitas Alma Ata.</p>
                     </div>
                 </div>
             </div>
@@ -30,7 +30,7 @@
             <div class="row align-items-start g-4">
                 <div class="col-lg-7">
                     <p class="small fw-bold text-uppercase mb-2" style="color: var(--kf-primary); letter-spacing: 0.04em;">
-                        Program Pendampingan Keluarga â€¢ 12 Bulan
+                        Program Pendampingan Keluarga • 12 Bulan
                     </p>
                     <h2 class="h3 fw-bold mb-3" style="color: #0F172A;">
                         Edukasi Bertahap untuk Mengontrol Tekanan Darah di Rumah
@@ -60,8 +60,8 @@
                             <span class="fw-bold me-3 d-inline-flex align-items-center justify-content-center flex-shrink-0"
                                 style="width: 28px; height: 28px; border-radius: 6px; background-color: var(--kf-primary-soft); color: var(--kf-primary); border: 1px solid #99F6E4; font-size: 0.85rem;">3</span>
                             <div>
-                                <div class="fw-bold" style="color: #0F172A;">Ikuti Kelas (Bulan 1â€“6) &amp; Cek Bulanan (Bulan 1â€“12)</div>
-                                <div class="small" style="color: #475569;">Materi ringan 2â€“4 menit per langkah, dilanjutkan pencatatan bulanan hingga Rapor 12 Bulan siap cetak.</div>
+                                <div class="fw-bold" style="color: #0F172A;">Ikuti Kelas (Bulan 1–6) &amp; Cek Bulanan (Bulan 1–12)</div>
+                                <div class="small" style="color: #475569;">Materi ringan 2–4 menit per langkah, dilanjutkan pencatatan bulanan hingga Rapor 12 Bulan siap cetak.</div>
                             </div>
                         </div>
                     </div>
@@ -119,7 +119,7 @@
     <section class="section light-background py-5" style="border-top: 1px solid #E2E8F0;">
         <div class="container">
             <div class="section-title pb-3" data-aos="fade-up">
-                <h2>Kurikulum Kelas Hipertensi (Bulan 1â€“6)</h2>
+                <h2>Kurikulum Kelas Hipertensi (Bulan 1–6)</h2>
                 <p>Materi disusun bertahap dari pengenalan hipertensi hingga kemandirian keluarga</p>
             </div>
 

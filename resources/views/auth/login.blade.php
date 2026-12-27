@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk â€” Klik Farmasi</title>
+    <title>Masuk — Klik Farmasi</title>
     <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('assets/pwa/icon-192.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets/pwa/apple-touch-icon.png') }}">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
@@ -263,7 +263,7 @@
                             <div class="fw-semibold small text-dark">Kelas Hipertensi 6 Bulan</div>
                             <div class="text-muted" style="font-size: 0.8rem;">Materi mingguan bertahap bersama pendamping keluarga</div>
                         </div>
-                        <span class="feature-tag feature-tag-teal">Bulan 1â€“6</span>
+                        <span class="feature-tag feature-tag-teal">Bulan 1–6</span>
                     </div>
                     <div class="feature-row-card">
                         <div>

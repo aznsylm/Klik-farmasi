@@ -1,4 +1,4 @@
-﻿@extends('layouts.medicio')
+@extends('layouts.medicio')
 
 @section('title', 'Klik Farmasi — Pendampingan Hipertensi Berbasis Keluarga')
 

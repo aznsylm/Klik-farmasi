@@ -1,4 +1,4 @@
-﻿@extends('layouts.pasien')
+@extends('layouts.pasien')
 
 @section('title', 'Cek Bulanan')
 
@@ -138,7 +138,7 @@
                             @foreach ($periodes as $key => $label)
                                 @php $isFilled = $recordsByPeriode->has($key); @endphp
                                 <option value="{{ $key }}" {{ $selectedPeriode === $key ? 'selected' : '' }}>
-                                    {{ $label }} â€” {{ $isFilled ? 'Sudah diisi' : 'Belum diisi' }}
+                                    {{ $label }} — {{ $isFilled ? 'Sudah diisi' : 'Belum diisi' }}
                                 </option>
                             @endforeach
                         </select>

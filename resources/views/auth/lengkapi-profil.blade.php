@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lengkapi Profil â€” Klik Farmasi</title>
+    <title>Lengkapi Profil — Klik Farmasi</title>
     <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('assets/pwa/icon-192.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets/pwa/apple-touch-icon.png') }}">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
@@ -137,7 +137,7 @@
 
             <div class="auth-form-wrap">
                 <h1 class="h4 fw-bold mb-1">Lengkapi Data Diri</h1>
-                <p class="text-muted small mb-4">{{ $user->email }} â€” diisi sekali sebelum masuk ke dashboard.</p>
+                <p class="text-muted small mb-4">{{ $user->email }} — diisi sekali sebelum masuk ke dashboard.</p>
 
                 @if (session('info'))
                     <div class="alert alert-info small py-2 mb-3 rounded-2">{{ session('info') }}</div>

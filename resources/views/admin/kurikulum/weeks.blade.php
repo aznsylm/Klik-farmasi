@@ -1,6 +1,6 @@
-﻿@extends(Auth::user()->isSuperAdmin() ? 'layouts.superadmin' : 'layouts.admin')
+@extends(Auth::user()->isSuperAdmin() ? 'layouts.superadmin' : 'layouts.admin')
 
-@section('title', 'Materi Minggu â€” ' . $month->label)
+@section('title', 'Materi Minggu — ' . $month->label)
 
 @section('additional_css')
 <style>
@@ -163,7 +163,7 @@
                 @foreach ($weeks as $week)
                     <div class="border rounded p-3 mb-3 bg-light">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <strong class="small text-dark">{{ $week->label }} â€” {{ $week->title }}</strong>
+                            <strong class="small text-dark">{{ $week->label }} — {{ $week->title }}</strong>
                             <a href="{{ route($prefix . 'kurikulum.weeks.edit', $week) }}" class="small">Edit Isi</a>
                         </div>
                         <div class="step-drag-list" data-week-id="{{ $week->id }}">

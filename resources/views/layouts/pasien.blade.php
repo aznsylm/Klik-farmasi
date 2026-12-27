@@ -317,7 +317,7 @@
 
         <!-- Footer -->
         <footer class="main-footer">
-            <strong>&copy; <a href="{{ route('beranda') }}">Klik Farmasi</a></strong> â€” Program Studi S1 Farmasi, Universitas Alma Ata.
+            <strong>&copy; <a href="{{ route('beranda') }}">Klik Farmasi</a></strong> — Program Studi S1 Farmasi, Universitas Alma Ata.
             <div class="float-right d-none d-sm-inline-block">
                 <b>Versi</b> 2.1
             </div>
