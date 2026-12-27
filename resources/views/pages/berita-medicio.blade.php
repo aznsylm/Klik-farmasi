@@ -142,7 +142,7 @@
                         <h3>Mulai Kelola Hipertensi Anda Hari Ini</h3>
                         <p>Jangan biarkan hipertensi menguasai hidup Anda. Bergabunglah dengan pengguna yang telah
                             merasakan manfaat Klik Farmasi dalam mengelola tekanan darah tinggi.</p>
-                        <a class="cta-btn" href="{{ route('pengingat') }}">Buat Pengingat Obat</a>
+                        <a class="cta-btn" href="{{ route('kelas.preview') }}">Mulai Kelas Hipertensi</a>
                     </div>
                 </div>
             </div>

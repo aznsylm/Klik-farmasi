@@ -5,18 +5,18 @@
     <meta charset="UTF-8">
     <title>Laporan Klinis TD &amp; ESO — Klik Farmasi</title>
     <style>
-        body { font-family: Arial, sans-serif; padding: 32px; color: #0F172A; max-width: 840px; margin: auto; }
-        h1 { color: #0D5C8C; margin: 0 0 4px; font-size: 20px; }
-        p.sub { color: #64748B; font-size: 12px; margin: 0 0 20px; }
-        h3 { color: #115E59; font-size: 14px; margin: 20px 0 8px; }
+        body { font-family: "Times New Roman", Times, serif; padding: 32px; color: #000000; max-width: 840px; margin: auto; }
+        h1 { color: #000000; margin: 0 0 4px; font-size: 20px; }
+        p.sub { color: #333333; font-size: 12px; margin: 0 0 20px; }
+        h3 { color: #000000; font-size: 14px; margin: 20px 0 8px; }
         table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
         thead { display: table-header-group; }
         tr { page-break-inside: avoid; }
-        th, td { border: 1px solid #CBD5E1; padding: 8px 10px; font-size: 12px; text-align: left; }
-        th { background: #0D5C8C; color: #fff; }
-        .ok { color: #047857; font-weight: 700; }
-        .warn { color: #B45309; font-weight: 700; }
-        .print-btn { background: #0D5C8C; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-bottom: 16px; }
+        th, td { border: 1px solid #000000; padding: 8px 10px; font-size: 12px; text-align: left; }
+        th { background: #ffffff; color: #000000; font-weight: bold; }
+        .ok { color: #000000; font-weight: 700; }
+        .warn { color: #000000; font-weight: 700; }
+        .print-btn { background: #0F766E; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-bottom: 16px; font-family: Arial, sans-serif; }
         @media print { .no-print { display: none; } body { padding: 0; } }
     </style>
 </head>

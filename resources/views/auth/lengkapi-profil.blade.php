@@ -56,7 +56,8 @@
             justify-content: space-between;
             width: 100%;
         }
-        .auth-logo { height: 36px; width: auto; object-fit: contain; }
+        .auth-logo { height: 32px; width: auto; object-fit: contain; display: block; }
+        .auth-logo-wrap { display: inline-flex; align-items: center; background-color: #0F766E; padding: 7px 14px; border-radius: 8px; }
         .auth-form-wrap {
             width: 100%;
             max-width: 460px;
@@ -129,7 +130,7 @@
         {{-- Kolom Kiri: Form Profil Singkat --}}
         <section class="auth-left">
             <div class="auth-topbar">
-                <a href="{{ route('beranda') }}">
+                <a href="{{ route('beranda') }}" class="auth-logo-wrap">
                     <img src="{{ asset('assets/LOGO KLIKFARMASI VEKTOR MIRING.png') }}" alt="Klik Farmasi" class="auth-logo">
                 </a>
                 <form method="POST" action="{{ route('logout') }}">

@@ -379,7 +379,7 @@
                                 ini.</p>
 
                             <div class="d-flex flex-column gap-2">
-                                <a href="https://wa.me/6285280909235?text=Halo, saya ingin konsultasi terkait artikel: {{ urlencode($article->title) }}"
+                                <a href="https://wa.me/6287739981693?text=Halo, saya ingin konsultasi terkait artikel: {{ urlencode($article->title) }}"
                                     class="contact-button" target="_blank">
                                     <i class="bi bi-whatsapp"></i> WhatsApp
                                 </a>

@@ -562,7 +562,7 @@
                             kontribusi dalam bidang kesehatan digital.</p>
                         <div class="d-flex flex-wrap justify-content-center gap-3">
                             <a href="mailto:nurul.kusumawardani@almaata.ac.id" class="cta-btn">Kontak Pembimbing</a>
-                            <a href="https://wa.me/+6281292936247" class="cta-btn">WhatsApp Tim</a>
+                            <a href="https://wa.me/6287739981693" target="_blank" rel="noopener noreferrer" class="cta-btn">WhatsApp Tim</a>
                         </div>
                     </div>
                 </div>

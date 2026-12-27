@@ -144,8 +144,8 @@
         .btn-primary:hover,
         .cta-btn:hover,
         .btn-get-started:hover {
-            background-color: #094a75;
-            border-color: #094a75;
+            background-color: #115E59;
+            border-color: #115E59;
         }
 
         /* Section titles */
@@ -262,7 +262,7 @@
                     <i class="bi bi-clock me-1"></i> Konsultasi Tenaga Kesehatan 24 Jam
                 </div>
                 <div class="d-flex align-items-center gap-3">
-                    <span><i class="bi bi-phone me-1"></i> Hubungi kami: +62 852-8090-9235</span>
+                    <span><i class="bi bi-phone me-1"></i> Hubungi kami: +62 877-3998-1693</span>
 
                     @auth
                         <!-- Menu profil untuk user yang sudah login -->
@@ -302,78 +302,56 @@
 
                 <nav id="navmenu" class="navmenu">
                     <ul>
-                        <li><a href="{{ route('beranda') }}"
-                                class="{{ request()->routeIs('beranda') ? 'active' : '' }}">Beranda</a></li>
+                        <li>
+                            <a href="{{ route('beranda') }}"
+                                class="{{ request()->routeIs('beranda') ? 'active' : '' }}">Beranda</a>
+                        </li>
                         <li class="dropdown">
-                            <a href="#"><span>Artikel</span> <i
-                                    class="bi bi-chevron-down toggle-dropdown"></i></a>
+                            <a href="#" class="{{ request()->routeIs('artikel.*') ? 'active' : '' }}">
+                                <span>Artikel</span> <i class="bi bi-chevron-down toggle-dropdown"></i>
+                            </a>
                             <ul>
                                 <li><a href="{{ route('artikel.non-kehamilan') }}">Hipertensi Non-Kehamilan</a></li>
                                 <li><a href="{{ route('artikel.kehamilan') }}">Hipertensi Kehamilan</a></li>
                             </ul>
                         </li>
                         <li class="dropdown">
-                            <a href="#"><span>Tanya Jawab</span> <i
-                                    class="bi bi-chevron-down toggle-dropdown"></i></a>
-                            <ul>
-                                <li><a href="{{ route('tanya-jawab.non-kehamilan') }}">Hipertensi Non-Kehamilan</a>
-                                </li>
-                                <li><a href="{{ route('tanya-jawab.kehamilan') }}">Hipertensi Kehamilan</a></li>
-                            </ul>
-                        </li>
-                        <li><a href="{{ route('unduhan') }}"
-                                class="{{ request()->routeIs('unduhan') ? 'active' : '' }}">Unduhan</a></li>
-                        <li class="dropdown">
-                            <a href="{{ route('berita') }}" class="{{ request()->routeIs('berita') ? 'active' : '' }}">
-                                <span>Berita</span> <i class="bi bi-chevron-down toggle-dropdown"></i>
+                            <a href="#" class="{{ request()->routeIs('tanya-jawab.*') || request()->routeIs('unduhan') || request()->routeIs('berita') || request()->routeIs('petunjuk') || request()->routeIs('tim-pengelola') ? 'active' : '' }}">
+                                <span>Informasi</span> <i class="bi bi-chevron-down toggle-dropdown"></i>
                             </a>
                             <ul>
-                                <li><a href="{{ route('berita') }}">Informasi Kesehatan</a></li>
-                                <li><a href="{{ route('berita') }}#kegiatan">Kegiatan &amp; Program</a></li>
+                                <li><a href="{{ route('tanya-jawab.non-kehamilan') }}">Tanya Jawab Non-Kehamilan</a></li>
+                                <li><a href="{{ route('tanya-jawab.kehamilan') }}">Tanya Jawab Kehamilan</a></li>
+                                <li><a href="{{ route('unduhan') }}">Unduhan</a></li>
+                                <li><a href="{{ route('berita') }}">Berita</a></li>
+                                <li><a href="{{ route('petunjuk') }}">Petunjuk</a></li>
+                                <li><a href="{{ route('tim-pengelola') }}">Tim</a></li>
                             </ul>
                         </li>
-                        <li class="dropdown">
-                            <a href="{{ route('petunjuk') }}" class="{{ request()->routeIs('petunjuk') ? 'active' : '' }}">
-                                <span>Petunjuk</span> <i class="bi bi-chevron-down toggle-dropdown"></i>
+                        <li>
+                            <a href="{{ route('kelas.preview') }}"
+                                class="{{ request()->routeIs('kelas.*') || request()->routeIs('pasien.kelas.*') ? 'active' : '' }}">
+                                Kelas Hipertensi
                             </a>
-                            <ul>
-                                <li><a href="{{ route('petunjuk') }}">Cara Mengikuti Kelas</a></li>
-                                <li><a href="{{ route('petunjuk') }}#monitoring">Pengisian Monitoring &amp; Rapor</a></li>
-                                <li><a href="{{ route('petunjuk') }}#bantuan">Bantuan &amp; Kontak</a></li>
-                            </ul>
-                        </li>
-                        <li class="dropdown">
-                            <a href="{{ route('tim-pengelola') }}" class="{{ request()->routeIs('tim-pengelola') ? 'active' : '' }}">
-                                <span>Tim</span> <i class="bi bi-chevron-down toggle-dropdown"></i>
-                            </a>
-                            <ul>
-                                <li><a href="{{ route('tim-pengelola') }}">Tim Peneliti &amp; Apoteker</a></li>
-                                <li><a href="{{ route('tim-pengelola') }}#mitra">Mitra Puskesmas</a></li>
-                            </ul>
-                        </li>
-                        <li class="dropdown">
-                            <a href="{{ auth()->check() && auth()->user()->isPasien() ? route('pasien.kelas.index') : route('kelas.preview') }}"
-                                class="{{ request()->routeIs('kelas.*') || request()->routeIs('pasien.kelas.*') || request()->routeIs('pasien.sahabat.*') ? 'active' : '' }}">
-                                <span>Kelas Hipertensi</span> <i class="bi bi-chevron-down toggle-dropdown"></i>
-                            </a>
-                            <ul>
-                                <li><a href="{{ auth()->check() && auth()->user()->isPasien() ? route('pasien.kelas.index') : route('kelas.preview') }}">Edukasi Pendampingan Keluarga (Bln 1–6)</a></li>
-                                <li><a href="{{ route('pasien.rapor.index') }}">Rapor 12 Bulan</a></li>
-                            </ul>
                         </li>
 
-                        <li class="mobile-cta d-xl-none"><a href="{{ route('pengingat') }}" class="cta-btn-mobile">Buat
-                                Pengingat</a></li>
+                        {{-- Menu Buat Pengingat sementara dinonaktifkan --}}
+                        <li class="mobile-cta d-xl-none">
+                            @auth
+                                <a href="{{ route('dashboard') }}" class="cta-btn-mobile">Dashboard</a>
+                            @else
+                                <a href="{{ route('login') }}" class="cta-btn-mobile">Masuk</a>
+                            @endauth
+                        </li>
                     </ul>
                     <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
                 </nav>
 
                 @auth
-                    <!-- CTA Button untuk user login - bisa ke dashboard -->
                     <a class="cta-btn" href="{{ route('dashboard') }}">Dashboard</a>
                 @else
-                    <!-- CTA Button untuk user belum login -->
-                    <a class="cta-btn" href="{{ route('pengingat') }}">Buat Pengingat</a>
+                    {{-- CTA Buat Pengingat sementara dinonaktifkan, diarahkan ke Masuk --}}
+                    <a class="cta-btn" href="{{ route('login') }}">Masuk</a>
                 @endauth
 
             </div>
@@ -398,14 +376,14 @@
                     <div class="footer-contact pt-2">
                         <p class="mb-1">Program Studi Farmasi</p>
                         <p class="mb-2">Universitas Alma Ata</p>
-                        <p class="mb-1"><strong>Phone:</strong> <span>+62 852-8090-9235</span></p>
+                        <p class="mb-1"><strong>WhatsApp Admin:</strong> <span>+62 877-3998-1693</span></p>
                         <p class="mb-2"><strong>Email:</strong> <span>klikfarmasi.official@gmail.com</span></p>
                     </div>
                     <div class="social-links d-flex mt-2">
-                        <a href="#"><i class="bi bi-twitter-x"></i></a>
-                        <a href="#"><i class="bi bi-facebook"></i></a>
-                        <a href="#"><i class="bi bi-instagram"></i></a>
-                        <a href="#"><i class="bi bi-linkedin"></i></a>
+                        <a href="https://wa.me/6287739981693" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+                        <a href="https://www.instagram.com/klikfarmasi.official/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                        <a href="https://www.tiktok.com/@klikfarmasi.official" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><i class="bi bi-tiktok"></i></a>
+                        <a href="mailto:klikfarmasi.official@gmail.com" aria-label="Email"><i class="bi bi-envelope"></i></a>
                     </div>
                 </div>
 
@@ -413,9 +391,9 @@
                     <h4>Menu Utama</h4>
                     <ul>
                         <li><a href="{{ route('beranda') }}">Beranda</a></li>
-                        <li><a href="{{ route('pengingat') }}">Pengingat Obat</a></li>
-                        <li><a href="{{ auth()->check() && auth()->user()->isPasien() ? route('pasien.kelas.index') : route('kelas.preview') }}">Kelas Hipertensi (Bln 1–6)</a></li>
-                        <li><a href="{{ route('pasien.rapor.index') }}">Rapor 12 Bulan</a></li>
+                        <li><a href="{{ route('kelas.preview') }}">Kelas Hipertensi</a></li>
+                        <li><a href="{{ route('berita') }}">Berita</a></li>
+                        <li><a href="{{ route('petunjuk') }}">Petunjuk</a></li>
                         <li><a href="{{ route('unduhan') }}">Unduhan</a></li>
                     </ul>
                 </div>
@@ -433,16 +411,15 @@
 
                 <div class="col-lg-4 col-md-12 footer-newsletter">
                     <h4>Tentang Klik Farmasi</h4>
-                    <p>Platform digital untuk manajemen hipertensi yang dikelola oleh tim farmasi
-                        Universitas Alma Ata. Sistem ini membantu pasien dalam pengelolaan tekanan darah tinggi
-                        dan digunakan di Puskesmas Kalasan, Godean, dan Umbulharjo.</p>
+                    <p>Platform digital manajemen hipertensi yang dikelola oleh tim farmasi
+                        Universitas Alma Ata bersama berbagai Puskesmas mitra untuk mendampingi pasien dan keluarga.</p>
                     <div class="mt-3">
                         <h6 class="mb-2" style="color: #fff">Fitur Utama:</h6>
                         <ul class="list-unstyled small">
-                            <li><i class="bi bi-check-circle text-white me-2"></i>Pengingat Minum Obat</li>
-                            <li><i class="bi bi-check-circle text-white me-2"></i>Monitoring Tekanan Darah</li>
-                            <li><i class="bi bi-check-circle text-white me-2"></i>Edukasi Hipertensi</li>
-                            <li><i class="bi bi-check-circle text-white me-2"></i>Konsultasi Online</li>
+                            <li><i class="bi bi-check-circle text-white me-2"></i>Kelas Hipertensi (Bulan 1–6)</li>
+                            <li><i class="bi bi-check-circle text-white me-2"></i>Cek Bulanan &amp; Rapor 12 Bulan</li>
+                            <li><i class="bi bi-check-circle text-white me-2"></i>Pemantauan Keluhan Obat (ESO)</li>
+                            <li><i class="bi bi-check-circle text-white me-2"></i>Konsultasi Apoteker</li>
                         </ul>
                     </div>
                 </div>
@@ -452,7 +429,7 @@
 
         <!-- Strip Statistik Akses Publik (Terintegrasi Google Analytics 4 Data API + Cache Harian) -->
         @php $gaStats = app(\App\Services\GoogleAnalyticsService::class)->getPublicStats(); @endphp
-        <div style="background-color: #062c44; border-top: 1px solid rgba(255,255,255,0.12);">
+        <div style="background-color: #115E59; border-top: 1px solid rgba(255,255,255,0.14);">
             <div class="container py-3">
                 <div class="row align-items-center gy-3">
                     <div class="col-md-6 text-center text-md-start">

@@ -60,9 +60,17 @@
             width: 100%;
         }
         .auth-logo {
-            height: 36px;
+            height: 32px;
             width: auto;
             object-fit: contain;
+            display: block;
+        }
+        .auth-logo-wrap {
+            display: inline-flex;
+            align-items: center;
+            background-color: #0F766E;
+            padding: 7px 14px;
+            border-radius: 8px;
         }
         .auth-back-link {
             font-size: 0.875rem;
@@ -197,7 +205,7 @@
         {{-- Kolom Kiri: Aksi Login --}}
         <section class="auth-left">
             <div class="auth-topbar">
-                <a href="{{ route('beranda') }}">
+                <a href="{{ route('beranda') }}" class="auth-logo-wrap">
                     <img src="{{ asset('assets/LOGO KLIKFARMASI VEKTOR MIRING.png') }}" alt="Klik Farmasi" class="auth-logo">
                 </a>
                 <a href="{{ route('beranda') }}" class="auth-back-link">Kembali ke Beranda</a>
@@ -205,7 +213,7 @@
 
             <div class="auth-form-wrap">
                 <h1 class="h4 fw-bold mb-2">Masuk ke Klik Farmasi</h1>
-                <p class="text-muted small mb-4">Gunakan akun Google untuk mengakses pengingat obat, catatan tensi, dan Kelas Hipertensi.</p>
+                <p class="text-muted small mb-4">Gunakan akun Google untuk mengakses Kelas Hipertensi, Cek Bulanan, dan Rapor Kesehatan 12 Bulan.</p>
 
                 @if (!empty($selectedPuskesmas))
                     <div class="pkm-chip mb-3 d-flex align-items-center gap-2">

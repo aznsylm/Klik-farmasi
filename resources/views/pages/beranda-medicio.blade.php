@@ -166,10 +166,8 @@
                 <img src="{{ asset('assets/hero1.webp') }}" alt="Klik Farmasi Hero 1">
                 <div class="container">
                     <h2>Selamat Datang di Klik Farmasi</h2>
-                    <p>Platform digital untuk manajemen hipertensi yang membantu Anda mengelola tekanan darah tinggi dengan
-                        lebih mudah dan efektif. Dapatkan pengingat minum obat, artikel kesehatan terpercaya, dan konsultasi
-                        dari ahli farmasi.</p>
-                    <a href="{{ route('pengingat') }}" class="btn-get-started">Mulai Pengingat Obat</a>
+                    <p>Platform digital manajemen hipertensi berbasis pendampingan keluarga dengan Kelas Hipertensi bertahap, Cek Bulanan 12 bulan, dan Rapor Kesehatan terpadu dari tim farmasi Universitas Alma Ata.</p>
+                    <a href="{{ route('kelas.preview') }}" class="btn-get-started">Mulai Kelas Hipertensi</a>
                 </div>
             </div><!-- End Carousel Item -->
 
@@ -216,34 +214,37 @@
             <div class="row gy-4">
 
                 <div class="col-xl-3 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="100">
-                    <div class="service-item position-relative">
-                        <div class="icon"><i class="bi bi-alarm icon"></i></div>
-                        <h4><a href="{{ route('pengingat') }}" class="stretched-link">Pengingat Obat</a></h4>
-                        <p>Atur jadwal minum obat hipertensi dengan sistem pengingat otomatis via WhatsApp</p>
+                    <div class="service-item position-relative w-100">
+                        <div class="icon"><i class="bi bi-mortarboard icon"></i></div>
+                        <h4><a href="{{ route('kelas.preview') }}" class="stretched-link">Kelas Hipertensi</a></h4>
+                        <p>Program edukasi bertahap Bulan 1–6 berbasis pendampingan keluarga untuk mengontrol tekanan darah</p>
                     </div>
                 </div><!-- End Service Item -->
 
                 <div class="col-xl-3 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="200">
-                    <div class="service-item position-relative">
-                        <div class="icon"><i class="bi bi-journal-medical icon"></i></div>
-                        <h4><a href="{{ route('artikel.non-kehamilan') }}" class="stretched-link">Artikel Kesehatan</a></h4>
-                        <p>Informasi terpercaya seputar hipertensi dari ahli farmasi Universitas Alma Ata</p>
+                    <div class="service-item position-relative w-100">
+                        <div class="icon"><i class="bi bi-clipboard2-pulse icon"></i></div>
+                        <h4><a href="{{ auth()->check() && auth()->user()->isPasien() ? route('pasien.monitoring.index') : route('login') }}" class="stretched-link">Cek Bulanan &amp; Rapor</a></h4>
+                        <p>Pantau tekanan darah, obat, herbal, serta dugaan efek samping obat selama 12 bulan penuh</p>
                     </div>
                 </div><!-- End Service Item -->
 
                 <div class="col-xl-3 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="300">
-                    <div class="service-item position-relative">
-                        <div class="icon"><i class="bi bi-chat-dots icon"></i></div>
-                        <h4><a href="{{ route('tanya-jawab.non-kehamilan') }}" class="stretched-link">Tanya Jawab</a></h4>
-                        <p>Konsultasi gratis dengan tim farmasi untuk pertanyaan seputar hipertensi</p>
+                    <div class="service-item position-relative w-100">
+                        <div class="icon"><i class="bi bi-journal-medical icon"></i></div>
+                        <h4><a href="{{ route('artikel.non-kehamilan') }}" class="stretched-link">Artikel &amp; Tanya Jawab</a></h4>
+                        <p>Informasi terpercaya seputar hipertensi dan konsultasi gratis dari tim farmasi Universitas Alma Ata</p>
                     </div>
                 </div><!-- End Service Item -->
 
                 <div class="col-xl-3 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="400">
-                    <div class="service-item position-relative">
-                        <div class="icon"><i class="bi bi-download icon"></i></div>
-                        <h4><a href="{{ route('unduhan') }}" class="stretched-link">Materi Edukasi</a></h4>
-                        <p>Download gratis poster, panduan, dan materi edukasi hipertensi</p>
+                    <div class="service-item position-relative w-100" style="opacity: 0.72;">
+                        <div class="icon"><i class="bi bi-alarm icon text-secondary"></i></div>
+                        <div class="d-flex align-items-center justify-content-between mb-1">
+                            <h4 class="mb-0" style="color: #475569;">Pengingat Minum Obat</h4>
+                        </div>
+                        <span class="badge bg-secondary mb-2" style="font-size: 0.72rem;">Saat Ini Tidak Aktif</span>
+                        <p class="mb-0">Layanan pengingat jadwal minum obat otomatis via WhatsApp sementara sedang tidak aktif.</p>
                     </div>
                 </div><!-- End Service Item -->
 
@@ -257,29 +258,52 @@
     <!-- Banner Program Kelas Hipertensi Keluarga (Bulan 1–12) -->
     <section class="py-4">
         <div class="container" data-aos="fade-up">
-            <div class="p-4 p-lg-5 rounded-4 shadow-sm border"
-                style="background-color: #F0FDFA; border-color: #99F6E4 !important;">
+            <div class="p-4 p-lg-5 rounded-3 border bg-white shadow-sm"
+                style="border-color: #CBD5E1 !important; border-left: 5px solid #0F766E !important;">
                 <div class="row align-items-center g-4">
                     <div class="col-lg-8">
-                        <span class="badge rounded-pill px-3 py-2 mb-2 fw-bold"
-                            style="background-color: #F0FDFA; color: #0d5c8c;">
+                        <span class="badge rounded-2 px-3 py-2 mb-2 fw-semibold"
+                            style="background-color: #F0FDFA; color: #0F766E; border: 1px solid #99F6E4;">
                             Program Berkelanjutan Bulan 1–12
                         </span>
-                        <h2 class="h3 fw-bold mb-2" style="color: #115E59;">
-                            Edukasi Berbasis Pendampingan Keluarga (Kelas Hipertensi)
+                        <h2 class="h3 fw-bold mb-2" style="color: #0F172A;">
+                            Kelas Hipertensi Berbasis Pendampingan Keluarga
                         </h2>
-                        <p class="text-muted small mb-0" style="line-height: 1.7;">
-                            Program edukasi bertahap Bulan 1–6 dan pemantauan lanjutan <strong>Sahabat Hipertensi (Bulan 6–12)</strong> untuk membantu pasien &amp; keluarga membangun kesadaran, menjaga keteraturan obat, menerapkan etnomedisin rasional, serta memantau tekanan darah &amp; efek samping obat (ESO).
+                        <p class="mb-3" style="color: #475569; font-size: 0.95rem; line-height: 1.65;">
+                            Program edukasi terstruktur selama 6 bulan yang dilanjutkan pemantauan kesehatan hingga bulan ke-12 untuk membantu pasien dan keluarga menjaga keteraturan obat, penggunaan herbal yang aman, serta deteksi dini efek samping obat (ESO).
                         </p>
+                        <div class="row g-2 small" style="color: #0F172A;">
+                            <div class="col-sm-4">
+                                <div class="p-2 rounded-2" style="background-color: #F8FAFC; border: 1px solid #E2E8F0;">
+                                    <strong>Bulan 1–6</strong>
+                                    <div style="color: #475569;">Materi &amp; Evaluasi Bertahap</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="p-2 rounded-2" style="background-color: #F8FAFC; border: 1px solid #E2E8F0;">
+                                    <strong>Bulan 1–12</strong>
+                                    <div style="color: #475569;">Cek Tensi, Obat &amp; ESO</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="p-2 rounded-2" style="background-color: #F8FAFC; border: 1px solid #E2E8F0;">
+                                    <strong>Rapor 12 Bulan</strong>
+                                    <div style="color: #475569;">Ringkasan Siap Cetak</div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="col-lg-4 text-lg-end">
-                        <a href="{{ auth()->check() && auth()->user()->isPasien() ? route('pasien.kelas.index') : route('kelas.preview') }}" class="btn btn-primary btn-lg fw-bold rounded-3 px-4 py-3 mb-2 w-100 w-lg-auto"
-                            style="background-color: #0d5c8c; border-color: #0d5c8c;">
-                            Masuk Kelas Hipertensi <i class="bi bi-arrow-right ms-1"></i>
-                        </a>
-                        <div class="mt-1">
-                            <a href="{{ route('pasien.rapor.index') }}" class="small fw-bold text-decoration-none" style="color: #0F766E;">
-                                Buka Rapor Pemantauan 12 Bulan
+                        <div class="d-grid gap-2">
+                            <a href="{{ auth()->check() && auth()->user()->isPasien() ? route('pasien.kelas.index') : route('kelas.preview') }}"
+                                class="btn btn-lg fw-bold rounded-2 px-4 py-3 text-white"
+                                style="background-color: #0F766E; border-color: #0F766E;">
+                                Mulai Kelas Hipertensi <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                            <a href="{{ auth()->check() && auth()->user()->isPasien() ? route('pasien.rapor.index') : route('login') }}"
+                                class="btn btn-outline-secondary fw-semibold rounded-2 py-2"
+                                style="color: #0F172A; border-color: #CBD5E1;">
+                                Lihat Rapor 12 Bulan
                             </a>
                         </div>
                     </div>
@@ -309,14 +333,11 @@
                         Setiap penderita hipertensi berhak mendapat perawatan terbaik. Saatnya Anda mengambil kendali!
                     </p>
                     <ul>
-                        <li><i class="bi bi-check2-all"></i> <span>Pengingat minum obat otomatis via WhatsApp</span></li>
-                        <li><i class="bi bi-check2-all"></i> <span>Pencatatan dan pemantauan tekanan darah berkala</span>
-                        </li>
-                        <li><i class="bi bi-check2-all"></i> <span>Artikel kesehatan dari ahli farmasi berpengalaman</span>
-                        </li>
-                        <li><i class="bi bi-check2-all"></i> <span>Konsultasi gratis dan mudah diakses</span></li>
-                        <li><i class="bi bi-check2-all"></i> <span>Materi edukasi lengkap untuk pengelolaan
-                                hipertensi</span></li>
+                        <li><i class="bi bi-check2-all"></i> <span>Kelas Hipertensi bertahap Bulan 1–6 berbasis pendampingan keluarga</span></li>
+                        <li><i class="bi bi-check2-all"></i> <span>Cek Bulanan &amp; Rapor Pemantauan Kesehatan 12 Bulan siap cetak</span></li>
+                        <li><i class="bi bi-check2-all"></i> <span>Pemantauan dugaan efek samping obat (ESO) &amp; tindak lanjut apoteker</span></li>
+                        <li><i class="bi bi-check2-all"></i> <span>Artikel kesehatan dan tanya jawab gratis dari tim farmasi Universitas Alma Ata</span></li>
+                        <li><i class="bi bi-check2-all"></i> <span>Materi edukasi dan unduhan panduan pengelolaan hipertensi</span></li>
                     </ul>
                     <p>
                         Dikelola oleh tim farmasi Universitas Alma Ata dengan fokus pada peningkatan kualitas
@@ -330,6 +351,7 @@
     </section>
     <!-- /About Section -->
 
+    {{-- Stats Section (sementara dinonaktifkan)
     <!-- Stats Section -->
     <section id="stats" class="stats section">
         <div class="container" data-aos="fade-up" data-aos-delay="100">
@@ -383,6 +405,7 @@
         </div>
     </section>
     <!-- /Stats Section -->
+    --}}
 
     <!-- Services Section -->
     <section id="services" class="services section">
@@ -400,17 +423,28 @@
                 <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
                     <div class="service-item position-relative">
                         <div class="icon">
-                            <i class="fas fa-pills"></i>
+                            <i class="fas fa-graduation-cap"></i>
                         </div>
-                        <a href="{{ route('pengingat') }}" class="stretched-link">
-                            <h3>Manajemen Obat</h3>
+                        <a href="{{ route('kelas.preview') }}" class="stretched-link">
+                            <h3>Kelas Hipertensi (Bulan 1–6)</h3>
                         </a>
-                        <p>Kelola jadwal minum obat hipertensi dengan pengingat otomatis dan tracking konsumsi obat harian
-                        </p>
+                        <p>Edukasi bertahap melalui poster, artikel, tebak mitos/fakta, video singkat, dan evaluasi bulanan</p>
                     </div>
                 </div><!-- End Service Item -->
 
                 <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                    <div class="service-item position-relative">
+                        <div class="icon">
+                            <i class="fas fa-clipboard-check"></i>
+                        </div>
+                        <a href="{{ auth()->check() && auth()->user()->isPasien() ? route('pasien.monitoring.index') : route('login') }}" class="stretched-link">
+                            <h3>Cek Bulanan &amp; Rapor 12 Bulan</h3>
+                        </a>
+                        <p>Rekam perkembangan tekanan darah, obat rutin, herbal, dan keluhan obat (ESO) selama 12 bulan</p>
+                    </div>
+                </div><!-- End Service Item -->
+
+                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
                     <div class="service-item position-relative">
                         <div class="icon">
                             <i class="fas fa-stethoscope"></i>
@@ -423,7 +457,7 @@
                     </div>
                 </div><!-- End Service Item -->
 
-                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
+                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="400">
                     <div class="service-item position-relative">
                         <div class="icon">
                             <i class="fas fa-comments"></i>
@@ -435,7 +469,7 @@
                     </div>
                 </div><!-- End Service Item -->
 
-                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="400">
+                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="500">
                     <div class="service-item position-relative">
                         <div class="icon">
                             <i class="fas fa-heartbeat"></i>
@@ -447,27 +481,15 @@
                     </div>
                 </div><!-- End Service Item -->
 
-                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="500">
+                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="600">
                     <div class="service-item position-relative">
                         <div class="icon">
                             <i class="fas fa-download"></i>
                         </div>
                         <a href="{{ route('unduhan') }}" class="stretched-link">
-                            <h3>Materi Download</h3>
+                            <h3>Materi Unduhan</h3>
                         </a>
-                        <p>Download gratis poster, panduan, dan materi edukasi hipertensi untuk pembelajaran mandiri</p>
-                    </div>
-                </div><!-- End Service Item -->
-
-                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="600">
-                    <div class="service-item position-relative">
-                        <div class="icon">
-                            <i class="fas fa-users"></i>
-                        </div>
-                        <a href="{{ route('tim-pengelola') }}" class="stretched-link">
-                            <h3>Tim Ahli</h3>
-                        </a>
-                        <p>Kenali tim farmasi Universitas Alma Ata yang mengelola platform dan siap membantu Anda</p>
+                        <p>Unduh gratis poster, panduan, dan materi edukasi hipertensi untuk pembelajaran mandiri</p>
                     </div>
                 </div><!-- End Service Item -->
 
@@ -619,6 +641,13 @@
 
             </div>
 
+            <div class="text-center mt-4" data-aos="fade-up">
+                <a href="{{ route('artikel.non-kehamilan') }}" class="btn btn-outline-secondary px-4 py-2 fw-semibold"
+                    style="border-radius: 6px; color: #0F766E; border-color: #0F766E;">
+                    Lihat Semua Artikel <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+
         </div>
 
     </section>
@@ -644,29 +673,23 @@
                         <div class="faq-item faq-active">
                             <h3>Apa itu Klik Farmasi?</h3>
                             <div class="faq-content">
-                                <p>Klik Farmasi adalah platform kesehatan digital yang dikembangkan khusus untuk
-                                    membantu pengelolaan hipertensi melalui sistem pengingat obat, artikel
-                                    kesehatan, dan konsultasi dengan tim farmasi Universitas Alma Ata.</p>
+                                <p>Klik Farmasi adalah platform kesehatan digital dari Program Studi S1 Farmasi Universitas Alma Ata untuk membantu pasien dan keluarga mengelola hipertensi melalui Kelas Hipertensi (Bulan 1–6), Cek Bulanan &amp; Rapor 12 Bulan, serta konsultasi apoteker.</p>
                             </div>
                             <i class="faq-toggle bi bi-chevron-right"></i>
                         </div><!-- End Faq item-->
 
                         <div class="faq-item">
-                            <h3>Bagaimana cara menggunakan pengingat obat?</h3>
+                            <h3>Bagaimana cara mengikuti Kelas Hipertensi?</h3>
                             <div class="faq-content">
-                                <p>Anda dapat mengatur jadwal minum obat melalui formulir pengingat di website.
-                                    Sistem akan mengirimkan notifikasi via WhatsApp sesuai jadwal yang Anda tentukan.
-                                    Cukup isi nama obat, dosis, dan waktu minum obat.</p>
+                                <p>Cukup klik <strong>Masuk</strong> menggunakan akun Google Anda, lengkapi profil singkat &amp; Data Awal tekanan darah, lalu Anda langsung dapat mengikuti materi mingguan (Poster, Artikel, Mitos/Fakta, Video) dan evaluasi bulanan secara bertahap.</p>
                             </div>
                             <i class="faq-toggle bi bi-chevron-right"></i>
                         </div><!-- End Faq item-->
 
                         <div class="faq-item">
-                            <h3>Apakah layanan konsultasi berbayar?</h3>
+                            <h3>Apa fungsi Cek Bulanan dan Rapor 12 Bulan?</h3>
                             <div class="faq-content">
-                                <p>Tidak, semua layanan konsultasi dan tanya jawab di platform Klik Farmasi tersedia
-                                    secara gratis untuk membantu pengelolaan hipertensi Anda. Tim farmasi kami
-                                    siap membantu tanpa dipungut biaya.</p>
+                                <p>Cek Bulanan mencatat perkembangan tekanan darah, obat rutin, konsumsi herbal, dan dugaan efek samping obat (ESO) setiap bulan hingga bulan ke-12. Seluruh catatan terangkum otomatis dalam Rapor 12 Bulan yang dapat dicetak saat kontrol ke puskesmas/dokter.</p>
                             </div>
                             <i class="faq-toggle bi bi-chevron-right"></i>
                         </div><!-- End Faq item-->
@@ -735,8 +758,8 @@
                         <div class="col-md-6">
                             <div class="info-item text-center" data-aos="fade" data-aos-delay="300">
                                 <i class="bi bi-telephone"></i>
-                                <h3>Telepon</h3>
-                                <p>+62 852 8090 9235</p>
+                                <h3>WhatsApp Admin</h3>
+                                <p>+62 877-3998-1693</p>
                             </div>
                         </div><!-- End Info Item -->
 
@@ -827,7 +850,7 @@
                     const whatsappMessage =
                         `*Pesan dari Website Klik Farmasi*%0A%0A*Nama:* ${encodeForWhatsApp(name)}%0A*Email:* ${encodeForWhatsApp(email)}%0A*Subject:* ${encodeForWhatsApp(subject)}%0A*Pesan:* ${encodeForWhatsApp(message)}`;
 
-                    const whatsappNumber = '6285280909235';
+                    const whatsappNumber = '6287739981693';
 
                     window.open(`https://wa.me/${whatsappNumber}?text=${whatsappMessage}`, '_blank');
 

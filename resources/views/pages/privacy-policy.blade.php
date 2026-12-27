@@ -50,7 +50,7 @@
 
                         <h5 class="fw-bold mb-2" style="color: #115E59;">4. Kontak &amp; Permintaan Penghapusan Data</h5>
                         <p class="text-secondary mb-0">
-                            Untuk pertanyaan privasi atau permintaan penghapusan akun, hubungi Tim Klik Farmasi (Program Studi S1 Farmasi, Universitas Alma Ata) melalui email <strong>klikfarmasi.official@gmail.com</strong> atau WhatsApp <strong>+62 852-8090-9235</strong>.
+                            Untuk pertanyaan privasi atau permintaan penghapusan akun, hubungi Tim Klik Farmasi (Program Studi S1 Farmasi, Universitas Alma Ata) melalui email <strong>klikfarmasi.official@gmail.com</strong> atau WhatsApp <strong>+62 877-3998-1693</strong>.
                         </p>
                     </div>
                 </div>

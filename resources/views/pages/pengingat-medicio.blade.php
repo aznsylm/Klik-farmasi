@@ -130,6 +130,14 @@
     <section id="appointment" class="appointment section light-background">
 
         <div class="container" data-aos="fade-up" data-aos-delay="100">
+            <div class="alert alert-warning border mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                <div>
+                    <strong>Informasi:</strong> Layanan pengingat minum obat otomatis via WhatsApp sementara sedang tidak aktif. Anda tetap dapat menggunakan <strong>Kelas Hipertensi</strong> dan <strong>Cek Bulanan</strong> untuk memantau kesehatan Anda.
+                </div>
+                <a href="{{ route('kelas.preview') }}" class="btn btn-sm text-white fw-bold flex-shrink-0" style="background-color: #0F766E; border-color: #0F766E;">
+                    Buka Kelas Hipertensi
+                </a>
+            </div>
             <form id="formPengingat" method="POST" action="{{ route('pengingat.store') }}" role="form"
                 class="php-email-form">
                 @csrf
