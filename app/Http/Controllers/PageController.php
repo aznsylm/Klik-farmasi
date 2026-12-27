@@ -28,14 +28,16 @@ class PageController extends Controller
 
     public function berandaMedicio()
     {
-        // Ambil 3 artikel terbaru & batasi 10 testimoni terbaru agar slider Beranda tetap ringan
         $articles = Article::latest()->take(3)->get();
-        $testimonials = Testimonial::latest()->take(10)->get();
-        
-        // Ambil 5 FAQ acak dari database (gabungan kehamilan dan non-kehamilan)
+        $testimonials = Testimonial::latest()->take(3)->get();
         $faqs = Faq::inRandomOrder()->take(5)->get();
+        $months = \App\Models\KelasMonth::where('status', 'published')
+            ->orderBy('month_number')
+            ->get(['month_number', 'title']);
+        $mitraPuskesmas = \App\Models\Puskesmas::active()
+            ->orderBy('name')
+            ->pluck('name');
 
-        // Hitung statistik real dari database
         $stats = [
             'users' => User::where('role', 'pasien')->count(),
             'articles' => Article::count(),
@@ -43,8 +45,7 @@ class PageController extends Controller
             'testimonials' => Testimonial::count(),
         ];
 
-        // Kirim data ke view dengan template Medicio
-        return view('pages.beranda-medicio', compact('articles', 'testimonials', 'faqs', 'stats'));
+        return view('pages.beranda-medicio', compact('articles', 'testimonials', 'faqs', 'stats', 'months', 'mitraPuskesmas'));
     }
 
     public function artikel()
