@@ -67,10 +67,6 @@
             transition: width 0.35s ease, opacity 0.2s ease;
         }
 
-        img[loading="lazy"] {
-            background-color: #F1F5F9;
-        }
-
         /* Header styling */
         .header .topbar {
             background-color: #D97706;
