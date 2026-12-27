@@ -1,9 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 
 <head>
     <meta charset="UTF-8">
     <title>Laporan Klinis TD &amp; ESO — Klik Farmasi</title>
+    <link href="{{ asset('css/kf-theme.css') }}" rel="stylesheet">
     <style>
         body { font-family: "Times New Roman", Times, serif; padding: 32px; color: #000000; max-width: 840px; margin: auto; }
         h1 { color: #000000; margin: 0 0 4px; font-size: 20px; }
@@ -16,7 +17,7 @@
         th { background: #ffffff; color: #000000; font-weight: bold; }
         .ok { color: #000000; font-weight: 700; }
         .warn { color: #000000; font-weight: 700; }
-        .print-btn { background: #0F766E; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-bottom: 16px; font-family: Arial, sans-serif; }
+        .print-btn { background: var(--kf-primary); color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-bottom: 16px; font-family: Arial, sans-serif; }
         @media print { .no-print { display: none; } body { padding: 0; } }
     </style>
 </head>
@@ -26,7 +27,7 @@
         <button class="print-btn" onclick="window.print()">Cetak / Simpan sebagai PDF</button>
     </div>
 
-    <h1>KLÍK-FARMASÍ — Laporan Perkembangan TD &amp; Monitoring ESO</h1>
+    <h1>KLÃK-FARMASÃ â€” Laporan Perkembangan TD &amp; Monitoring ESO</h1>
     <p class="sub">
         Nama: <strong>{{ $user->name }}</strong> | Puskesmas: <strong>{{ $user->puskesmasName() }}</strong> |
         Dicetak: {{ $printedAt }} WIB | Target Terkendali: &lt;140/90 mmHg

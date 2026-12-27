@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id" class="h-100">
 
 <head>
@@ -29,15 +29,11 @@
         href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.min.css">
     <!-- AdminLTE -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css">
+    <link rel="stylesheet" href="{{ asset('css/kf-theme.css') }}">
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
-        :root {
-            --primary-color: #0F766E;
-            --primary-hover: #115E59;
-        }
-
         /* Custom Klik Farmasi Colors */
         .bg-primary {
             background-color: var(--primary-color) !important;
@@ -189,7 +185,7 @@
             margin-bottom: 2px;
         }
         .kf-mobile-nav a.active {
-            color: #0F766E;
+            color: var(--kf-primary);
         }
         @media print {
             .kf-mobile-nav { display: none !important; }
@@ -321,7 +317,7 @@
 
         <!-- Footer -->
         <footer class="main-footer">
-            <strong>&copy; <a href="{{ route('beranda') }}">Klik Farmasi</a></strong> — Program Studi S1 Farmasi, Universitas Alma Ata.
+            <strong>&copy; <a href="{{ route('beranda') }}">Klik Farmasi</a></strong> â€” Program Studi S1 Farmasi, Universitas Alma Ata.
             <div class="float-right d-none d-sm-inline-block">
                 <b>Versi</b> 2.1
             </div>

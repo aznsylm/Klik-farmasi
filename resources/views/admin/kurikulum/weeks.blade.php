@@ -1,6 +1,6 @@
-@extends(Auth::user()->isSuperAdmin() ? 'layouts.superadmin' : 'layouts.admin')
+﻿@extends(Auth::user()->isSuperAdmin() ? 'layouts.superadmin' : 'layouts.admin')
 
-@section('title', 'Materi Minggu — ' . $month->label)
+@section('title', 'Materi Minggu â€” ' . $month->label)
 
 @section('additional_css')
 <style>
@@ -18,8 +18,8 @@
     }
     .step-drag-item.dragging {
         opacity: 0.45;
-        border-color: #0F766E;
-        background: #F0FDFA;
+        border-color: var(--kf-primary);
+        background: var(--kf-primary-soft);
     }
     .step-drag-handle {
         color: #64748b;
@@ -163,7 +163,7 @@
                 @foreach ($weeks as $week)
                     <div class="border rounded p-3 mb-3 bg-light">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <strong class="small text-dark">{{ $week->label }} — {{ $week->title }}</strong>
+                            <strong class="small text-dark">{{ $week->label }} â€” {{ $week->title }}</strong>
                             <a href="{{ route($prefix . 'kurikulum.weeks.edit', $week) }}" class="small">Edit Isi</a>
                         </div>
                         <div class="step-drag-list" data-week-id="{{ $week->id }}">

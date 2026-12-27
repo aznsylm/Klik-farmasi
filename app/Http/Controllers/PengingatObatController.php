@@ -92,32 +92,6 @@ class PengingatObatController extends Controller
         ));
     }
 
-    public function create()
-    {
-        $user = auth()->user();
-        
-        // Cek pengingat aktif
-        $activePengingat = PengingatObat::where('user_id', $user->id)
-            ->where('status', 'aktif')
-            ->first();
-
-        if ($activePengingat) {
-            // Cek apakah masih ada obat aktif
-            $hasActiveObat = $activePengingat->detailObat()->where('status_obat', 'aktif')->exists();
-            
-            if ($hasActiveObat) {
-                // Masih ada obat aktif - tidak boleh buat pengingat baru
-                return redirect()->route('pasien.dashboard')
-                    ->with('error', 'Anda masih memiliki pengingat aktif. Ubah status obat menjadi tidak aktif untuk membuat pengingat baru.');
-            } else {
-                // Tidak ada obat aktif - update status pengingat jadi tidak_aktif
-                $activePengingat->update(['status' => 'tidak_aktif']);
-            }
-        }
-
-        return view('pages.pengingat');
-    }
-
     public function store(Request $request)
     {
         // Validasi hanya pasien yang bisa simpan

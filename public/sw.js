@@ -13,6 +13,7 @@ const PRECACHE_URLS = [
     "/assets/hero1.webp",
     "/assets/hero2.webp",
     "/assets/hero3.webp",
+    "/css/kf-theme.css",
     "/css/main.css",
     "/medicio/css/main.css",
     "/medicio/vendor/bootstrap/css/bootstrap.min.css",

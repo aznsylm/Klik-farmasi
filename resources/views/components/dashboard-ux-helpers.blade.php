@@ -1,4 +1,4 @@
-{{-- Global Dashboard UX Helpers: .btn-aksi, scrollable modal, Toast, 1-Click Copy, Anti Double-Submit, Live Search --}}
+﻿{{-- Global Dashboard UX Helpers: .btn-aksi, scrollable modal, Toast, 1-Click Copy, Anti Double-Submit, Live Search --}}
 <style>
     .aksi-group {
         display: inline-flex;
@@ -49,7 +49,7 @@
         background: #ffffff;
         color: #0F172A;
         border: 1px solid #E2E8F0;
-        border-left: 4px solid #0F766E;
+        border-left: 4px solid var(--kf-primary);
         border-radius: 6px;
         padding: 10px 14px;
         font-size: 0.875rem;
@@ -60,7 +60,7 @@
         gap: 10px;
     }
     .kf-toast-item.kf-toast-error { border-left-color: #DC2626; }
-    .kf-toast-item.kf-toast-warning { border-left-color: #D97706; }
+    .kf-toast-item.kf-toast-warning { border-left-color: var(--kf-accent); }
     .kf-toast-item.kf-toast-info { border-left-color: #0284C7; }
     .kf-loading-fade {
         opacity: 0.55;
@@ -86,7 +86,7 @@
         left: 0;
         height: 3px;
         width: 0;
-        background-color: #D97706;
+        background-color: var(--kf-accent);
         z-index: 9999;
         opacity: 0;
         pointer-events: none;

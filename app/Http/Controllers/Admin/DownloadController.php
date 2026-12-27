@@ -59,7 +59,7 @@ class DownloadController extends Controller
     
         Download::create($data);
     
-        return redirect()->route((auth()->user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'unduhan.index')->with('success', 'Unduhan berhasil ditambahkan. Silahkan Reload Halaman ini untuk menambahkan kembali !!!');
+        return redirect()->route((auth()->user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'unduhan.index')->with('success', 'Unduhan berhasil ditambahkan.');
     }
 
     public function edit(Download $download)

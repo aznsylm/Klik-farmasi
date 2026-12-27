@@ -1,4 +1,4 @@
-@extends('layouts.medicio')
+﻿@extends('layouts.medicio')
 
 @section('title', 'Kelas Hipertensi - Klik Farmasi')
 
@@ -9,7 +9,7 @@
                 <div class="row d-flex justify-content-center text-center">
                     <div class="col-lg-8">
                         <h1>Kelas Hipertensi</h1>
-                        <p class="mb-0">Program edukasi bertahap Bulan 1–6 dan pemantauan kesehatan hingga Bulan 12 bersama tim farmasi Universitas Alma Ata.</p>
+                        <p class="mb-0">Program edukasi bertahap Bulan 1â€“6 dan pemantauan kesehatan hingga Bulan 12 bersama tim farmasi Universitas Alma Ata.</p>
                     </div>
                 </div>
             </div>
@@ -29,8 +29,8 @@
         <div class="container">
             <div class="row align-items-start g-4">
                 <div class="col-lg-7">
-                    <p class="small fw-bold text-uppercase mb-2" style="color: #0F766E; letter-spacing: 0.04em;">
-                        Program Pendampingan Keluarga • 12 Bulan
+                    <p class="small fw-bold text-uppercase mb-2" style="color: var(--kf-primary); letter-spacing: 0.04em;">
+                        Program Pendampingan Keluarga â€¢ 12 Bulan
                     </p>
                     <h2 class="h3 fw-bold mb-3" style="color: #0F172A;">
                         Edukasi Bertahap untuk Mengontrol Tekanan Darah di Rumah
@@ -42,7 +42,7 @@
                     <div class="mb-4">
                         <div class="d-flex align-items-start mb-3">
                             <span class="fw-bold me-3 d-inline-flex align-items-center justify-content-center flex-shrink-0"
-                                style="width: 28px; height: 28px; border-radius: 6px; background-color: #F0FDFA; color: #0F766E; border: 1px solid #99F6E4; font-size: 0.85rem;">1</span>
+                                style="width: 28px; height: 28px; border-radius: 6px; background-color: var(--kf-primary-soft); color: var(--kf-primary); border: 1px solid #99F6E4; font-size: 0.85rem;">1</span>
                             <div>
                                 <div class="fw-bold" style="color: #0F172A;">Masuk dengan Akun Google</div>
                                 <div class="small" style="color: #475569;">Daftar dan masuk langsung tanpa formulir panjang, lalu pilih unit Puskesmas Anda.</div>
@@ -50,7 +50,7 @@
                         </div>
                         <div class="d-flex align-items-start mb-3">
                             <span class="fw-bold me-3 d-inline-flex align-items-center justify-content-center flex-shrink-0"
-                                style="width: 28px; height: 28px; border-radius: 6px; background-color: #F0FDFA; color: #0F766E; border: 1px solid #99F6E4; font-size: 0.85rem;">2</span>
+                                style="width: 28px; height: 28px; border-radius: 6px; background-color: var(--kf-primary-soft); color: var(--kf-primary); border: 1px solid #99F6E4; font-size: 0.85rem;">2</span>
                             <div>
                                 <div class="fw-bold" style="color: #0F172A;">Isi Data Awal Tekanan Darah</div>
                                 <div class="small" style="color: #475569;">Catat angka tensi awal dan daftar obat yang sedang diminum sebagai dasar pemantauan.</div>
@@ -58,10 +58,10 @@
                         </div>
                         <div class="d-flex align-items-start">
                             <span class="fw-bold me-3 d-inline-flex align-items-center justify-content-center flex-shrink-0"
-                                style="width: 28px; height: 28px; border-radius: 6px; background-color: #F0FDFA; color: #0F766E; border: 1px solid #99F6E4; font-size: 0.85rem;">3</span>
+                                style="width: 28px; height: 28px; border-radius: 6px; background-color: var(--kf-primary-soft); color: var(--kf-primary); border: 1px solid #99F6E4; font-size: 0.85rem;">3</span>
                             <div>
-                                <div class="fw-bold" style="color: #0F172A;">Ikuti Kelas (Bulan 1–6) &amp; Cek Bulanan (Bulan 1–12)</div>
-                                <div class="small" style="color: #475569;">Materi ringan 2–4 menit per langkah, dilanjutkan pencatatan bulanan hingga Rapor 12 Bulan siap cetak.</div>
+                                <div class="fw-bold" style="color: #0F172A;">Ikuti Kelas (Bulan 1â€“6) &amp; Cek Bulanan (Bulan 1â€“12)</div>
+                                <div class="small" style="color: #475569;">Materi ringan 2â€“4 menit per langkah, dilanjutkan pencatatan bulanan hingga Rapor 12 Bulan siap cetak.</div>
                             </div>
                         </div>
                     </div>
@@ -70,13 +70,13 @@
                         @auth
                             <a href="{{ Auth::user()->isPasien() ? route('pasien.kelas.index') : route('dashboard') }}"
                                 class="btn fw-bold px-4 py-2 text-white"
-                                style="background-color: #0F766E; border-color: #0F766E; border-radius: 6px;">
+                                style="background-color: var(--kf-primary); border-color: var(--kf-primary); border-radius: 6px;">
                                 Buka Kelas Hipertensi
                             </a>
                         @else
                             <a href="{{ route('login') }}"
                                 class="btn fw-bold px-4 py-2 text-white"
-                                style="background-color: #0F766E; border-color: #0F766E; border-radius: 6px;">
+                                style="background-color: var(--kf-primary); border-color: var(--kf-primary); border-radius: 6px;">
                                 Masuk dengan Google
                             </a>
                         @endauth
@@ -88,7 +88,7 @@
                 </div>
 
                 <div class="col-lg-5">
-                    <div class="p-4 h-100" style="background-color: #F8FAFC; border: 1px solid #CBD5E1; border-left: 4px solid #0F766E; border-radius: 8px;">
+                    <div class="p-4 h-100" style="background-color: #F8FAFC; border: 1px solid #CBD5E1; border-left: 4px solid var(--kf-primary); border-radius: 8px;">
                         <h3 class="h6 fw-bold text-uppercase mb-3" style="color: #0F172A; letter-spacing: 0.03em;">
                             Isi Program di Dalam Kelas
                         </h3>
@@ -119,7 +119,7 @@
     <section class="section light-background py-5" style="border-top: 1px solid #E2E8F0;">
         <div class="container">
             <div class="section-title pb-3" data-aos="fade-up">
-                <h2>Kurikulum Kelas Hipertensi (Bulan 1–6)</h2>
+                <h2>Kurikulum Kelas Hipertensi (Bulan 1â€“6)</h2>
                 <p>Materi disusun bertahap dari pengenalan hipertensi hingga kemandirian keluarga</p>
             </div>
 
@@ -128,7 +128,7 @@
                     <div class="col-md-6 col-lg-4" data-aos="fade-up">
                         <div class="bg-white h-100 p-4" style="border: 1px solid #CBD5E1; border-radius: 8px;">
                             <div class="d-flex justify-content-between align-items-center pb-2 mb-3 border-bottom" style="border-color: #E2E8F0 !important;">
-                                <strong class="small text-uppercase" style="color: #0F766E;">{{ $m->label }}</strong>
+                                <strong class="small text-uppercase" style="color: var(--kf-primary);">{{ $m->label }}</strong>
                                 <span class="small" style="color: #475569;">{{ $m->cadence }}</span>
                             </div>
                             <h3 class="h6 fw-bold mb-2" style="color: #0F172A;">{{ $m->title }}</h3>

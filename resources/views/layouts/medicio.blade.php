@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -46,21 +46,17 @@
 
     <!-- Main CSS File -->
     <link href="{{ asset('medicio/css/main.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/kf-theme.css') }}" rel="stylesheet">
 
     <!-- Klik Farmasi Custom Colors -->
     <style>
-        :root {
-            --accent-color: #0F766E;
-            --contrast-color: #ffffff;
-        }
-
         #kf-pub-progress {
             position: fixed;
             top: 0;
             left: 0;
             height: 3px;
             width: 0;
-            background-color: #0F766E;
+            background-color: var(--kf-primary);
             z-index: 9999;
             opacity: 0;
             pointer-events: none;
@@ -69,7 +65,7 @@
 
         /* Header styling */
         .header .topbar {
-            background-color: #D97706;
+            background-color: var(--kf-accent);
             color: #ffffff;
         }
 
@@ -98,11 +94,11 @@
 
         .header .topbar .dropdown-item:hover {
             background-color: #f8f9fa;
-            color: #0F766E;
+            color: var(--kf-primary);
         }
 
         .header .branding {
-            background-color: #0F766E;
+            background-color: var(--kf-primary);
             color: #ffffff;
         }
 
@@ -115,24 +111,24 @@
         }
 
         .header .branding .cta-btn {
-            background-color: #D97706;
+            background-color: var(--kf-accent);
             color: #ffffff;
-            border-color: #D97706;
+            border-color: var(--kf-accent);
         }
 
         .header .branding .cta-btn:hover {
-            background-color: #B45309;
-            border-color: #B45309;
+            background-color: var(--kf-accent-dark);
+            border-color: var(--kf-accent-dark);
         }
 
         /* Footer styling */
         #footer {
-            background-color: #0F766E;
+            background-color: var(--kf-primary);
             color: #ffffff;
         }
 
         #footer .footer-top {
-            background-color: #0F766E;
+            background-color: var(--kf-primary);
         }
 
         #footer h4,
@@ -152,31 +148,31 @@
         .btn-primary,
         .cta-btn,
         .btn-get-started {
-            background-color: #0F766E;
-            border-color: #0F766E;
+            background-color: var(--kf-primary);
+            border-color: var(--kf-primary);
             color: #ffffff;
         }
 
         .btn-primary:hover,
         .cta-btn:hover,
         .btn-get-started:hover {
-            background-color: #115E59;
-            border-color: #115E59;
+            background-color: var(--kf-primary-dark);
+            border-color: var(--kf-primary-dark);
         }
 
         /* Section titles */
         .section-title h2 {
-            color: #0F766E;
+            color: var(--kf-primary);
         }
 
         /* Service items accent */
         .service-item .icon i {
-            color: #0F766E;
+            color: var(--kf-primary);
         }
 
         /* Navigation active state */
         .navmenu a.active {
-            color: #0F766E;
+            color: var(--kf-primary);
         }
 
         /* Desktop submenu styling - override white text */
@@ -187,7 +183,7 @@
         .navmenu .dropdown ul a:hover,
         .navmenu .dropdown ul .active:hover,
         .navmenu .dropdown ul li:hover>a {
-            color: #0F766E !important;
+            color: var(--kf-primary) !important;
         }
 
         /* Custom styling for logout button in dropdown */
@@ -203,7 +199,7 @@
         }
 
         .navmenu .dropdown ul .dropdown-item:hover {
-            color: #0F766E !important;
+            color: var(--kf-primary) !important;
             background-color: transparent;
         }
 
@@ -223,7 +219,7 @@
             }
 
             .navmenu a:hover {
-                color: #0F766E !important;
+                color: var(--kf-primary) !important;
             }
 
             .navmenu .dropdown ul {
@@ -247,7 +243,7 @@
             }
 
             .cta-btn-mobile {
-                background-color: #D97706;
+                background-color: var(--kf-accent);
                 color: #ffffff;
                 padding: 10px 20px;
                 border-radius: 25px;
@@ -259,7 +255,7 @@
             }
 
             .cta-btn-mobile:hover {
-                background-color: #B45309;
+                background-color: var(--kf-accent-dark);
                 color: #ffffff;
             }
         }
@@ -432,7 +428,7 @@
                     <div class="mt-3">
                         <h6 class="mb-2" style="color: #fff">Fitur Utama:</h6>
                         <ul class="list-unstyled small">
-                            <li><i class="bi bi-check-circle text-white me-2"></i>Kelas Hipertensi (Bulan 1–6)</li>
+                            <li><i class="bi bi-check-circle text-white me-2"></i>Kelas Hipertensi (Bulan 1â€“6)</li>
                             <li><i class="bi bi-check-circle text-white me-2"></i>Cek Bulanan &amp; Rapor 12 Bulan</li>
                             <li><i class="bi bi-check-circle text-white me-2"></i>Pemantauan Keluhan Obat (ESO)</li>
                             <li><i class="bi bi-check-circle text-white me-2"></i>Konsultasi Apoteker</li>
@@ -445,7 +441,7 @@
 
         <!-- Strip Statistik Akses Publik (Terintegrasi Google Analytics 4 Data API + Cache Harian) -->
         @php $gaStats = app(\App\Services\GoogleAnalyticsService::class)->getPublicStats(); @endphp
-        <div style="background-color: #115E59; border-top: 1px solid rgba(255,255,255,0.14);">
+        <div style="background-color: var(--kf-primary-dark); border-top: 1px solid rgba(255,255,255,0.14);">
             <div class="container py-3">
                 <div class="row align-items-center gy-3">
                     <div class="col-md-6 text-center text-md-start">
@@ -478,7 +474,7 @@
         </div>
 
         <div class="container copyright text-center py-3">
-            <p class="mb-1">&copy; <strong class="px-1 sitename">Klik Farmasi</strong> — Program Studi S1 Farmasi, Universitas Alma Ata</p>
+            <p class="mb-1">&copy; <strong class="px-1 sitename">Klik Farmasi</strong> â€” Program Studi S1 Farmasi, Universitas Alma Ata</p>
             <div class="credits small">
                 <a href="{{ route('privacy-policy') }}" class="opacity-75">Kebijakan Privasi</a>
                 <span class="mx-2 opacity-50">|</span>

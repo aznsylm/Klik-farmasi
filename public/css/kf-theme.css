@@ -1,0 +1,28 @@
+/*
+ * Klik Farmasi — Single Source of Truth Design Tokens (100% Solid, Tanpa Gradient)
+ * Ubah palet warna di file ini saja untuk menyelaraskan seluruh halaman publik, auth, dan dashboard.
+ */
+:root {
+    --kf-primary: #0F766E;
+    --kf-primary-dark: #115E59;
+    --kf-primary-soft: #F0FDFA;
+
+    --kf-accent: #D97706;
+    --kf-accent-dark: #B45309;
+    --kf-accent-soft: #FFFBEB;
+
+    --kf-text: #0F172A;
+    --kf-muted: #64748B;
+    --kf-border: #E2E8F0;
+    --kf-surface: #F8FAFC;
+    --kf-bg: #FFFFFF;
+
+    --kf-danger: #DC2626;
+    --kf-info: #0284C7;
+
+    /* Compatibility aliases for AdminLTE & Medicio */
+    --primary-color: var(--kf-primary);
+    --primary-hover: var(--kf-primary-dark);
+    --accent-color: var(--kf-primary);
+    --contrast-color: #FFFFFF;
+}

@@ -1,4 +1,4 @@
-@extends('layouts.medicio')
+﻿@extends('layouts.medicio')
 
 @section('title', 'Tanya Jawab Hipertensi Kehamilan - Klik Farmasi')
 
@@ -33,7 +33,7 @@
             line-height: 24px;
             margin: 0 35px 0 0;
             font-weight: 700;
-            color: #0F766E;
+            color: var(--kf-primary);
             cursor: pointer;
         }
 
@@ -62,7 +62,7 @@
             font-size: 16px;
             line-height: 24px;
             cursor: pointer;
-            color: #0F766E;
+            color: var(--kf-primary);
             transition: transform 0.3s ease;
         }
 
@@ -79,7 +79,7 @@
         }
 
         .quick-help-card {
-            background: #0F766E;
+            background: var(--kf-primary);
             color: white;
             border-radius: 15px;
             padding: 30px;
@@ -147,7 +147,7 @@
         }
 
         .social-link.instagram {
-            background: #D97706;
+            background: var(--kf-accent);
         }
 
         .social-link.tiktok {
@@ -223,7 +223,7 @@
 
                         <div class="text-center mt-3">
                             <small class="text-muted">
-                                Menampilkan {{ $faqs->firstItem() }}–{{ $faqs->lastItem() }} dari {{ $faqs->total() }} FAQ
+                                Menampilkan {{ $faqs->firstItem() }}â€“{{ $faqs->lastItem() }} dari {{ $faqs->total() }} FAQ
                                 (Halaman {{ $faqs->currentPage() }} dari {{ $faqs->lastPage() }})
                             </small>
                         </div>

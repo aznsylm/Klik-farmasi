@@ -1,4 +1,4 @@
-@extends('layouts.pasien')
+﻿@extends('layouts.pasien')
 
 @section('title', 'Cek Bulanan')
 
@@ -57,7 +57,7 @@
 
         @if ($showSummaryOnly)
             {{-- Tampilan Khusus Saat Pemantauan 12 Bulan + Data Awal Sudah Lengkap --}}
-            <div class="card mb-3" style="border-left: 4px solid #0F766E;">
+            <div class="card mb-3" style="border-left: 4px solid var(--kf-primary);">
                 <div class="card-body d-flex flex-column flex-md-row justify-content-between align-items-md-center" style="gap: 12px;">
                     <div>
                         <div class="small font-weight-bold text-muted text-uppercase">Pemantauan 12 Bulan Lengkap</div>
@@ -138,7 +138,7 @@
                             @foreach ($periodes as $key => $label)
                                 @php $isFilled = $recordsByPeriode->has($key); @endphp
                                 <option value="{{ $key }}" {{ $selectedPeriode === $key ? 'selected' : '' }}>
-                                    {{ $label }} — {{ $isFilled ? 'Sudah diisi' : 'Belum diisi' }}
+                                    {{ $label }} â€” {{ $isFilled ? 'Sudah diisi' : 'Belum diisi' }}
                                 </option>
                             @endforeach
                         </select>

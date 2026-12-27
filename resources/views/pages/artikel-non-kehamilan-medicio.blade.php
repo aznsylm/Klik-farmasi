@@ -1,4 +1,4 @@
-@extends('layouts.medicio')
+﻿@extends('layouts.medicio')
 
 @section('title', 'Artikel Hipertensi Non-Kehamilan - Klik Farmasi')
 
@@ -18,7 +18,7 @@
     <!-- Custom CSS for articles -->
     <style>
         .article-hero {
-            background: #0F766E;
+            background: var(--kf-primary);
             padding: 80px 0;
             color: white;
         }

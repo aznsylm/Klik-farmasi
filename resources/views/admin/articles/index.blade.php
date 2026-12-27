@@ -186,18 +186,8 @@
                                         @forelse($readers as $index => $read)
                                             <tr class="reader-row" data-article="{{ $article->id }}"
                                                 style="{{ $index >= 10 ? 'display: none;' : '' }}">
-                                                <td>{{ $read->user->name }}</td>
-                                                <td>
-                                                    @if ($read->user->puskesmas == 'kalasan')
-                                                        Puskesmas Kalasan
-                                                    @elseif($read->user->puskesmas == 'godean_2')
-                                                        Puskesmas Godean 2
-                                                    @elseif($read->user->puskesmas == 'umbulharjo')
-                                                        Puskesmas Umbulharjo
-                                                    @else
-                                                        {{ $read->user->puskesmas }}
-                                                    @endif
-                                                </td>
+                                                <td>{{ $read->user?->name ?? 'Pengguna terhapus' }}</td>
+                                                <td>{{ $read->user?->puskesmasName() ?? '-' }}</td>
                                                 <td>{{ $read->access_count }}x</td>
                                             </tr>
                                         @empty

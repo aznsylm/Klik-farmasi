@@ -36,9 +36,9 @@
 
     <section class="content">
         <div class="container-fluid">
-            {{-- Prioritas Utama: Apoteker Unit Puskesmas Pasien --}}
+            {{-- Prioritas Utama: Apoteker Unit Puskesmas Pasien (atau Admin Resmi Klik Farmasi) --}}
             @if ($userPkm && $pkmWa)
-                <div class="card mb-3" style="border-left: 4px solid #0F766E;">
+                <div class="card mb-3" style="border-left: 4px solid var(--kf-primary, #0F766E);">
                     <div class="card-body d-flex flex-column flex-sm-row justify-content-between align-items-sm-center" style="gap: 12px;">
                         <div>
                             <div class="small font-weight-bold text-muted text-uppercase">Apoteker Unit Anda</div>
@@ -48,6 +48,20 @@
                         <a href="https://wa.me/{{ $pkmWa }}?text={{ $waGreeting }}" target="_blank" rel="noopener noreferrer"
                            class="btn btn-primary font-weight-bold px-4" style="min-height: 44px; display: inline-flex; align-items: center;">
                             <i class="fab fa-whatsapp mr-2"></i> Chat Apoteker Puskesmas
+                        </a>
+                    </div>
+                </div>
+            @else
+                <div class="card mb-3" style="border-left: 4px solid var(--kf-primary, #0F766E);">
+                    <div class="card-body d-flex flex-column flex-sm-row justify-content-between align-items-sm-center" style="gap: 12px;">
+                        <div>
+                            <div class="small font-weight-bold text-muted text-uppercase">Layanan Admin Resmi</div>
+                            <h5 class="font-weight-bold text-dark mb-1">Admin Klik Farmasi UAA</h5>
+                            <div class="small text-muted">WhatsApp Admin: +62 877-3998-1693</div>
+                        </div>
+                        <a href="https://wa.me/6287739981693?text={{ $waGreeting }}" target="_blank" rel="noopener noreferrer"
+                           class="btn btn-primary font-weight-bold px-4" style="min-height: 44px; display: inline-flex; align-items: center;">
+                            <i class="fab fa-whatsapp mr-2"></i> Chat Admin Klik Farmasi
                         </a>
                     </div>
                 </div>

@@ -1,4 +1,4 @@
-@extends(Auth::user()->isSuperAdmin() ? 'layouts.superadmin' : 'layouts.admin')
+﻿@extends(Auth::user()->isSuperAdmin() ? 'layouts.superadmin' : 'layouts.admin')
 
 @section('content')
 <!-- Content Header -->
@@ -47,7 +47,7 @@
                         </div>
                     </div>
                     <div class="col-6 col-md-3">
-                        <div class="p-3 rounded text-white h-100" style="cursor: pointer; background-color: #D97706;" data-toggle="modal" data-target="#modalSangatTinggi">
+                        <div class="p-3 rounded text-white h-100" style="cursor: pointer; background-color: var(--kf-accent);" data-toggle="modal" data-target="#modalSangatTinggi">
                             <div class="h3 font-weight-bold mb-0">{{ $tdStats['sangat_tinggi']['count'] ?? 0 }}</div>
                             <div class="font-weight-bold small">Stage 1</div>
                             <small>130-139 / 80-89</small>
@@ -57,7 +57,7 @@
                         <div class="p-3 rounded text-white h-100" style="cursor: pointer; background-color: #DC2626;" data-toggle="modal" data-target="#modalStage2">
                             <div class="h3 font-weight-bold mb-0">{{ $tdStats['stage_2']['count'] ?? 0 }}</div>
                             <div class="font-weight-bold small">Stage 2</div>
-                            <small>≥ 140/90 mmHg</small>
+                            <small>â‰¥ 140/90 mmHg</small>
                         </div>
                     </div>
                 </div>

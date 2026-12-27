@@ -1,4 +1,4 @@
-@extends('layouts.pasien')
+﻿@extends('layouts.pasien')
 @section('title', 'Beranda')
 
 @section('additional_css')
@@ -137,7 +137,7 @@
 
             {{-- Catatan Apoteker Terbaru (bila ada) --}}
             @if ($latestTindakLanjut)
-                <div class="card kf-card mb-3" style="border-left: 4px solid #0F766E;">
+                <div class="card kf-card mb-3" style="border-left: 4px solid var(--kf-primary);">
                     <div class="card-body py-2 px-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center" style="gap: 8px;">
                         <div class="small text-dark">
                             <strong>Catatan Apoteker ({{ $latestTindakLanjut->periodeLabel() }}):</strong>
@@ -151,11 +151,11 @@
             @endif
 
             {{-- ================================================================ --}}
-            {{-- 1. TAMPILAN KHUSUS: RISET — INTERVENSI (Fokus Progres Kelas -> Rapor) --}}
+            {{-- 1. TAMPILAN KHUSUS: RISET â€” INTERVENSI (Fokus Progres Kelas -> Rapor) --}}
             {{-- ================================================================ --}}
             @if ($isIntervensi)
                 @if (!$hasBaselineData)
-                    <div class="card kf-card mb-3" style="border-left: 4px solid #0F766E;">
+                    <div class="card kf-card mb-3" style="border-left: 4px solid var(--kf-primary);">
                         <div class="card-body">
                             <div class="kf-label mb-1">LANGKAH AWAL</div>
                             <h5 class="font-weight-bold text-dark mb-1">Isi Data Awal Tekanan Darah</h5>
@@ -166,8 +166,8 @@
                         </div>
                     </div>
                 @elseif (!$hasGraduated)
-                    {{-- Masih dalam proses Kelas (Bulan 1–6) --}}
-                    <div class="card kf-card mb-3" style="border-left: 4px solid #0F766E;">
+                    {{-- Masih dalam proses Kelas (Bulan 1â€“6) --}}
+                    <div class="card kf-card mb-3" style="border-left: 4px solid var(--kf-primary);">
                         <div class="card-body">
                             <div class="d-flex justify-content-between align-items-center mb-1">
                                 <span class="kf-label text-uppercase">Progres Kelas Hipertensi</span>
@@ -181,7 +181,7 @@
                             </h5>
                             <p class="small text-muted mb-3">
                                 @if ($activeWeekLabel)
-                                    Materi berikutnya: <strong class="text-dark">{{ $activeWeekLabel }} — {{ $activeWeekTitle }}</strong>
+                                    Materi berikutnya: <strong class="text-dark">{{ $activeWeekLabel }} â€” {{ $activeWeekTitle }}</strong>
                                 @else
                                     Semua materi bulan ini selesai. Lanjutkan ke <strong class="text-dark">Evaluasi Pindah Bulan</strong>.
                                 @endif
@@ -192,8 +192,8 @@
                         </div>
                     </div>
                 @else
-                    {{-- Sudah lulus Kelas 6 Bulan -> langsung fokus Rapor & Cek Bulanan 7–12 --}}
-                    <div class="card kf-card mb-3" style="border-left: 4px solid #0F766E;">
+                    {{-- Sudah lulus Kelas 6 Bulan -> langsung fokus Rapor & Cek Bulanan 7â€“12 --}}
+                    <div class="card kf-card mb-3" style="border-left: 4px solid var(--kf-primary);">
                         <div class="card-body">
                             <div class="kf-label text-uppercase mb-1">Kelas Hipertensi Selesai (6/6 Bulan)</div>
                             <h5 class="font-weight-bold text-dark mb-1">
@@ -253,10 +253,10 @@
                 </div>
 
             {{-- ================================================================ --}}
-            {{-- 2. TAMPILAN KHUSUS: RISET — KONTROL (Fokus Cek Bulanan & Rapor) --}}
+            {{-- 2. TAMPILAN KHUSUS: RISET â€” KONTROL (Fokus Cek Bulanan & Rapor) --}}
             {{-- ================================================================ --}}
             @elseif ($isKontrol)
-                <div class="card kf-card mb-3" style="border-left: 4px solid #0F766E;">
+                <div class="card kf-card mb-3" style="border-left: 4px solid var(--kf-primary);">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-center mb-1">
                             <span class="kf-label text-uppercase">Pemantauan Kesehatan 12 Bulan</span>
@@ -320,12 +320,12 @@
                 </div>
 
             {{-- ================================================================ --}}
-            {{-- 3. TAMPILAN KHUSUS: UMUM (Non-Riset — Ringkas & Fleksibel)       --}}
+            {{-- 3. TAMPILAN KHUSUS: UMUM (Non-Riset â€” Ringkas & Fleksibel)       --}}
             {{-- ================================================================ --}}
             @else
                 <div class="row mb-3">
                     <div class="col-md-6 mb-3 mb-md-0">
-                        <div class="card kf-card mb-0 h-100" style="border-left: 4px solid #0F766E;">
+                        <div class="card kf-card mb-0 h-100" style="border-left: 4px solid var(--kf-primary);">
                             <div class="card-body d-flex flex-column justify-content-between">
                                 <div>
                                     <div class="kf-label text-uppercase">Kelas Hipertensi</div>
@@ -334,9 +334,9 @@
                                         @if ($hasGraduated)
                                             Semua materi 6 bulan selesai. Anda bebas membaca ulang kapan saja.
                                         @elseif ($activeWeekLabel)
-                                            Lanjut ke <strong class="text-dark">{{ $activeMonthLabel }} — {{ $activeWeekLabel }}</strong>.
+                                            Lanjut ke <strong class="text-dark">{{ $activeMonthLabel }} â€” {{ $activeWeekLabel }}</strong>.
                                         @else
-                                            Belajar bertahap 2–4 menit per langkah bersama keluarga.
+                                            Belajar bertahap 2â€“4 menit per langkah bersama keluarga.
                                         @endif
                                     </p>
                                 </div>

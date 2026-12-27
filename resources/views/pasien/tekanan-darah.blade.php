@@ -115,6 +115,8 @@
                                                     <td>{{ $record->diastol }}</td>
                                                     <td>
                                                         @php
+                                                            $customStyle = null;
+                                                            $textColor = '';
                                                             // Klasifikasi berdasarkan panduan medis: ambil kategori tertinggi
                                                             if ($record->sistol < 120 && $record->diastol < 80) {
                                                                 $category = 'NORMAL';
@@ -131,14 +133,13 @@
                                                                 ($record->diastol >= 80 && $record->diastol <= 89)
                                                             ) {
                                                                 $category = 'HIPERTENSI STAGE 1';
-                                                                $textColor = '';
                                                                 $customStyle = 'color: #fd7e14; font-weight: bold;';
                                                             } else {
                                                                 $category = 'HIPERTENSI STAGE 2';
                                                                 $textColor = 'text-danger';
                                                             }
                                                         @endphp
-                                                        @if (isset($customStyle))
+                                                        @if ($customStyle)
                                                             <strong
                                                                 style="{{ $customStyle }}">{{ $category }}</strong>
                                                         @else

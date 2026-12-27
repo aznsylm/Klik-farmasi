@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk — Klik Farmasi</title>
+    <title>Masuk â€” Klik Farmasi</title>
     <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('assets/pwa/icon-192.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets/pwa/apple-touch-icon.png') }}">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
@@ -12,18 +12,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="{{ asset('css/kf-theme.css') }}" rel="stylesheet">
     <style>
-        :root {
-            --kf-primary: #0F766E;
-            --kf-primary-dark: #115E59;
-            --kf-primary-soft: #F0FDFA;
-            --kf-accent: #D97706;
-            --kf-accent-soft: #FFFBEB;
-            --kf-text: #0F172A;
-            --kf-muted: #64748B;
-            --kf-border: #E2E8F0;
-            --kf-surface: #F8FAFC;
-        }
         * { box-sizing: border-box; }
         body {
             font-family: 'Roboto', system-ui, -apple-system, sans-serif;
@@ -71,7 +61,7 @@
         .auth-logo-wrap {
             display: inline-flex;
             align-items: center;
-            background-color: #0F766E;
+            background-color: var(--kf-primary);
             padding: 7px 14px;
             border-radius: 8px;
         }
@@ -194,7 +184,7 @@
         }
         .feature-tag-amber {
             background-color: var(--kf-accent-soft);
-            color: #B45309;
+            color: var(--kf-accent-dark);
         }
         @media (max-width: 991.98px) {
             .auth-left { padding: 20px 20px; }
@@ -273,7 +263,7 @@
                             <div class="fw-semibold small text-dark">Kelas Hipertensi 6 Bulan</div>
                             <div class="text-muted" style="font-size: 0.8rem;">Materi mingguan bertahap bersama pendamping keluarga</div>
                         </div>
-                        <span class="feature-tag feature-tag-teal">Bulan 1–6</span>
+                        <span class="feature-tag feature-tag-teal">Bulan 1â€“6</span>
                     </div>
                     <div class="feature-row-card">
                         <div>

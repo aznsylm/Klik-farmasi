@@ -439,6 +439,17 @@ class TekananDarahController extends Controller
     {
         try {
             $catatan = $this->findAuthorizedCatatan($id);
+
+            // Sinkronisasi balik ke monitoring_bulanan jika catatan berasal dari Cek Bulanan
+            if ($catatan->sumber === 'monitoring_bulanan' && !empty($catatan->periode)) {
+                $periodeKey = array_search($catatan->periode, MonitoringBulanan::PERIODES, true);
+                if ($periodeKey !== false) {
+                    MonitoringBulanan::where('user_id', $catatan->user_id)
+                        ->where('periode', $periodeKey)
+                        ->update(['sistol' => null, 'diastol' => null]);
+                }
+            }
+
             $catatan->delete();
 
             return response()->json(['success' => true, 'message' => 'Data berhasil dihapus']);

@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lengkapi Profil — Klik Farmasi</title>
+    <title>Lengkapi Profil â€” Klik Farmasi</title>
     <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('assets/pwa/icon-192.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets/pwa/apple-touch-icon.png') }}">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
@@ -12,17 +12,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="{{ asset('css/kf-theme.css') }}" rel="stylesheet">
     <style>
-        :root {
-            --kf-primary: #0F766E;
-            --kf-primary-dark: #115E59;
-            --kf-primary-soft: #F0FDFA;
-            --kf-accent-soft: #FFFBEB;
-            --kf-text: #0F172A;
-            --kf-muted: #64748B;
-            --kf-border: #E2E8F0;
-            --kf-surface: #F8FAFC;
-        }
         * { box-sizing: border-box; }
         body {
             font-family: 'Roboto', system-ui, -apple-system, sans-serif;
@@ -60,7 +51,7 @@
             width: 100%;
         }
         .auth-logo { height: 32px; width: auto; object-fit: contain; display: block; }
-        .auth-logo-wrap { display: inline-flex; align-items: center; background-color: #0F766E; padding: 7px 14px; border-radius: 8px; }
+        .auth-logo-wrap { display: inline-flex; align-items: center; background-color: var(--kf-primary); padding: 7px 14px; border-radius: 8px; }
         .auth-form-wrap {
             width: 100%;
             max-width: 460px;
@@ -146,7 +137,7 @@
 
             <div class="auth-form-wrap">
                 <h1 class="h4 fw-bold mb-1">Lengkapi Data Diri</h1>
-                <p class="text-muted small mb-4">{{ $user->email }} — diisi sekali sebelum masuk ke dashboard.</p>
+                <p class="text-muted small mb-4">{{ $user->email }} â€” diisi sekali sebelum masuk ke dashboard.</p>
 
                 @if (session('info'))
                     <div class="alert alert-info small py-2 mb-3 rounded-2">{{ session('info') }}</div>

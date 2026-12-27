@@ -1,4 +1,4 @@
-{{-- Komponen Pencarian Publik (Bootstrap 5 / Medicio) --}}
+﻿{{-- Komponen Pencarian Publik (Bootstrap 5 / Medicio) --}}
 <div class="container mt-4 mb-2">
     <form method="GET" action="{{ $action }}" class="row justify-content-center">
         <div class="col-12 col-md-8 col-lg-6">
@@ -7,7 +7,7 @@
                        placeholder="{{ $placeholder ?? 'Cari...' }}"
                        value="{{ request('search') }}"
                        style="min-height: 44px; border-color: #CBD5E1;">
-                <button type="submit" class="btn btn-primary px-3" style="background-color: #0F766E; border-color: #0F766E;" aria-label="Cari">
+                <button type="submit" class="btn btn-primary px-3" style="background-color: var(--kf-primary); border-color: var(--kf-primary);" aria-label="Cari">
                     <i class="bi bi-search"></i>
                 </button>
                 @if (request()->filled('search'))

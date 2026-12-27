@@ -1,4 +1,4 @@
-@extends('layouts.medicio')
+﻿@extends('layouts.medicio')
 @section('title', 'Beranda - Klik Farmasi')
 
 @push('head')
@@ -52,7 +52,7 @@
         }
 
         .blog-card .post-category {
-            background: #0F766E;
+            background: var(--kf-primary);
             color: #ffffff;
             padding: 5px 12px;
             border-radius: 15px;
@@ -81,7 +81,7 @@
         }
 
         .blog-card .title a:hover {
-            color: #0F766E;
+            color: var(--kf-primary);
         }
 
         .blog-card .post-meta {
@@ -97,7 +97,7 @@
 
         .blog-card .post-author {
             font-weight: 600;
-            color: #0F766E;
+            color: var(--kf-primary);
         }
 
         /* Responsive Google Maps Wrapper */
@@ -126,7 +126,7 @@
 
         .info-item i {
             font-size: 2rem;
-            color: #0F766E;
+            color: var(--kf-primary);
             margin-bottom: 10px;
             display: flex;
             align-items: center;
@@ -217,7 +217,7 @@
                     <div class="service-item position-relative w-100">
                         <div class="icon"><i class="bi bi-mortarboard icon"></i></div>
                         <h4><a href="{{ route('kelas.preview') }}" class="stretched-link">Kelas Hipertensi</a></h4>
-                        <p>Program edukasi bertahap Bulan 1–6 berbasis pendampingan keluarga untuk mengontrol tekanan darah</p>
+                        <p>Program edukasi bertahap Bulan 1â€“6 berbasis pendampingan keluarga untuk mengontrol tekanan darah</p>
                     </div>
                 </div><!-- End Service Item -->
 
@@ -255,16 +255,16 @@
     </section>
     <!-- /Featured Services Section -->
 
-    <!-- Banner Program Kelas Hipertensi Keluarga (Bulan 1–12) -->
+    <!-- Banner Program Kelas Hipertensi Keluarga (Bulan 1â€“12) -->
     <section class="py-4">
         <div class="container" data-aos="fade-up">
             <div class="p-4 p-lg-5 rounded-3 border bg-white shadow-sm"
-                style="border-color: #CBD5E1 !important; border-left: 5px solid #0F766E !important;">
+                style="border-color: #CBD5E1 !important; border-left: 5px solid var(--kf-primary) !important;">
                 <div class="row align-items-center g-4">
                     <div class="col-lg-8">
                         <span class="badge rounded-2 px-3 py-2 mb-2 fw-semibold"
-                            style="background-color: #F0FDFA; color: #0F766E; border: 1px solid #99F6E4;">
-                            Program Berkelanjutan Bulan 1–12
+                            style="background-color: var(--kf-primary-soft); color: var(--kf-primary); border: 1px solid #99F6E4;">
+                            Program Berkelanjutan Bulan 1â€“12
                         </span>
                         <h2 class="h3 fw-bold mb-2" style="color: #0F172A;">
                             Kelas Hipertensi Berbasis Pendampingan Keluarga
@@ -275,13 +275,13 @@
                         <div class="row g-2 small" style="color: #0F172A;">
                             <div class="col-sm-4">
                                 <div class="p-2 rounded-2" style="background-color: #F8FAFC; border: 1px solid #E2E8F0;">
-                                    <strong>Bulan 1–6</strong>
+                                    <strong>Bulan 1â€“6</strong>
                                     <div style="color: #475569;">Materi &amp; Evaluasi Bertahap</div>
                                 </div>
                             </div>
                             <div class="col-sm-4">
                                 <div class="p-2 rounded-2" style="background-color: #F8FAFC; border: 1px solid #E2E8F0;">
-                                    <strong>Bulan 1–12</strong>
+                                    <strong>Bulan 1â€“12</strong>
                                     <div style="color: #475569;">Cek Tensi, Obat &amp; ESO</div>
                                 </div>
                             </div>
@@ -297,7 +297,7 @@
                         <div class="d-grid gap-2">
                             <a href="{{ auth()->check() && auth()->user()->isPasien() ? route('pasien.kelas.index') : route('kelas.preview') }}"
                                 class="btn btn-lg fw-bold rounded-2 px-4 py-3 text-white"
-                                style="background-color: #0F766E; border-color: #0F766E;">
+                                style="background-color: var(--kf-primary); border-color: var(--kf-primary);">
                                 Mulai Kelas Hipertensi <i class="bi bi-arrow-right ms-1"></i>
                             </a>
                             <a href="{{ auth()->check() && auth()->user()->isPasien() ? route('pasien.rapor.index') : route('login') }}"
@@ -333,7 +333,7 @@
                         Setiap penderita hipertensi berhak mendapat perawatan terbaik. Saatnya Anda mengambil kendali!
                     </p>
                     <ul>
-                        <li><i class="bi bi-check2-all"></i> <span>Kelas Hipertensi bertahap Bulan 1–6 berbasis pendampingan keluarga</span></li>
+                        <li><i class="bi bi-check2-all"></i> <span>Kelas Hipertensi bertahap Bulan 1â€“6 berbasis pendampingan keluarga</span></li>
                         <li><i class="bi bi-check2-all"></i> <span>Cek Bulanan &amp; Rapor Pemantauan Kesehatan 12 Bulan siap cetak</span></li>
                         <li><i class="bi bi-check2-all"></i> <span>Pemantauan dugaan efek samping obat (ESO) &amp; tindak lanjut apoteker</span></li>
                         <li><i class="bi bi-check2-all"></i> <span>Artikel kesehatan dan tanya jawab gratis dari tim farmasi Universitas Alma Ata</span></li>
@@ -426,7 +426,7 @@
                             <i class="fas fa-graduation-cap"></i>
                         </div>
                         <a href="{{ route('kelas.preview') }}" class="stretched-link">
-                            <h3>Kelas Hipertensi (Bulan 1–6)</h3>
+                            <h3>Kelas Hipertensi (Bulan 1â€“6)</h3>
                         </a>
                         <p>Edukasi bertahap melalui poster, artikel, tebak mitos/fakta, video singkat, dan evaluasi bulanan</p>
                     </div>
@@ -643,7 +643,7 @@
 
             <div class="text-center mt-4" data-aos="fade-up">
                 <a href="{{ route('artikel.non-kehamilan') }}" class="btn btn-outline-secondary px-4 py-2 fw-semibold"
-                    style="border-radius: 6px; color: #0F766E; border-color: #0F766E;">
+                    style="border-radius: 6px; color: var(--kf-primary); border-color: var(--kf-primary);">
                     Lihat Semua Artikel <i class="bi bi-arrow-right ms-1"></i>
                 </a>
             </div>
@@ -673,7 +673,7 @@
                         <div class="faq-item faq-active">
                             <h3>Apa itu Klik Farmasi?</h3>
                             <div class="faq-content">
-                                <p>Klik Farmasi adalah platform kesehatan digital dari Program Studi S1 Farmasi Universitas Alma Ata untuk membantu pasien dan keluarga mengelola hipertensi melalui Kelas Hipertensi (Bulan 1–6), Cek Bulanan &amp; Rapor 12 Bulan, serta konsultasi apoteker.</p>
+                                <p>Klik Farmasi adalah platform kesehatan digital dari Program Studi S1 Farmasi Universitas Alma Ata untuk membantu pasien dan keluarga mengelola hipertensi melalui Kelas Hipertensi (Bulan 1â€“6), Cek Bulanan &amp; Rapor 12 Bulan, serta konsultasi apoteker.</p>
                             </div>
                             <i class="faq-toggle bi bi-chevron-right"></i>
                         </div><!-- End Faq item-->

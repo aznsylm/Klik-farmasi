@@ -438,7 +438,7 @@ class AdminController extends Controller
 
     private function getWhatsappTrackingData($userId, $period = 'week')
     {
-        $user = \App\Models\User::findOrFail($userId);
+        $user = $this->findAuthorizedPasien($userId);
         $pengingat = $user->pengingatObat()->latest()->first();
         
         if (!$pengingat) {

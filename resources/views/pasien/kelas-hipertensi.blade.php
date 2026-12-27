@@ -1,6 +1,6 @@
-@extends('layouts.pasien')
+﻿@extends('layouts.pasien')
 
-@section('title', 'Kelas Hipertensi (Bulan 1–6)')
+@section('title', 'Kelas Hipertensi (Bulan 1â€“6)')
 
 @section('additional_css')
 <style>
@@ -30,8 +30,8 @@
         justify-content: center;
     }
     .month-pill.active-month {
-        border: 2px solid #0F766E !important;
-        background-color: #F0FDFA !important;
+        border: 2px solid var(--kf-primary) !important;
+        background-color: var(--kf-primary-soft) !important;
     }
     .week-btn {
         border-radius: 8px;
@@ -40,9 +40,9 @@
         color: #0F172A;
     }
     .week-btn.active-week {
-        background-color: #0F766E !important;
+        background-color: var(--kf-primary) !important;
         color: #ffffff !important;
-        border-color: #0F766E !important;
+        border-color: var(--kf-primary) !important;
     }
     .poster-frame {
         background-color: #F8FAFC;
@@ -79,9 +79,9 @@
         margin-bottom: 8px;
     }
     .quiz-option-btn.selected {
-        background: #0F766E;
+        background: var(--kf-primary);
         color: #ffffff;
-        border-color: #0F766E;
+        border-color: var(--kf-primary);
     }
     .week-progress-box {
         display: inline-flex;
@@ -105,9 +105,9 @@
         color: #475569 !important;
     }
     .qna-fact-box {
-        background: #F0FDFA;
+        background: var(--kf-primary-soft);
         border: 1px solid #99F6E4;
-        border-left: 4px solid #0F766E;
+        border-left: 4px solid var(--kf-primary);
         border-radius: 6px;
         padding: 14px 16px;
         font-size: 1.04rem;
@@ -163,7 +163,7 @@
     <div class="container-fluid">
         <div class="row mb-2">
             <div class="col-sm-6">
-                <h1 class="m-0">Kelas Hipertensi (Bulan 1–6)</h1>
+                <h1 class="m-0">Kelas Hipertensi (Bulan 1â€“6)</h1>
             </div>
             <div class="col-sm-6">
                 <ol class="breadcrumb float-sm-right">
@@ -183,7 +183,7 @@
             $overallPct = (int) round(($passedMonthsCount / $totalMonthsCount) * 100);
         @endphp
 
-        {{-- Baris Progres Ringkas + Navigasi Bulan 1–6 Kompak (Langsung Masuk Materi di HP) --}}
+        {{-- Baris Progres Ringkas + Navigasi Bulan 1â€“6 Kompak (Langsung Masuk Materi di HP) --}}
         <div class="card mb-3">
             <div class="card-body py-2 px-3">
                 <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
@@ -290,7 +290,7 @@
                                class="d-block text-decoration-none p-3 rounded border {{ $activeView === 'quiz' ? 'bg-primary text-white border-primary' : 'bg-light border-secondary kf-text' }}">
                                 <div class="font-weight-bold small">Evaluasi Pindah Bulan + TD &amp; ESO</div>
                                 <small class="{{ $activeView === 'quiz' ? 'text-white' : 'kf-muted' }}">
-                                    {{ $curMonthPassed ? 'Lulus (klik untuk lihat/ulang)' : 'Terbuka — mulai evaluasi 3 langkah' }}
+                                    {{ $curMonthPassed ? 'Lulus (klik untuk lihat/ulang)' : 'Terbuka â€” mulai evaluasi 3 langkah' }}
                                 </small>
                             </a>
                         @else
@@ -324,11 +324,11 @@
                         <div class="card-body p-4">
                             <div class="d-flex flex-wrap justify-content-between align-items-start border-bottom pb-3 mb-4">
                                 <div>
-                                    <span class="badge badge-warning mb-2">Kuis Pindah Bulan • {{ $selectedMonth->label }}</span>
+                                    <span class="badge badge-warning mb-2">Kuis Pindah Bulan â€¢ {{ $selectedMonth->label }}</span>
                                     <h4 class="font-weight-bold kf-text mb-1">
                                         Siap Pindah ke {{ $selectedMonth->month_number < 6 ? 'Bulan ' . ($selectedMonth->month_number + 1) : 'Rapor Pemantauan 12 Bulan' }}?
                                     </h4>
-                                    <small class="text-muted">Selesaikan 3 langkah: Kuis Pengetahuan → Follow-Up TD → Monitoring ESO.</small>
+                                    <small class="text-muted">Selesaikan 3 langkah: Kuis Pengetahuan â†’ Follow-Up TD â†’ Monitoring ESO.</small>
                                 </div>
                                 <div class="text-right mt-2 mt-md-0">
                                     <div class="small font-weight-bold text-navy" id="quizStepLabel">Langkah 1 dari 3</div>
@@ -384,7 +384,7 @@
                                     </div>
                                 </div>
                                 <div class="d-flex justify-content-between mt-3">
-                                    <button type="button" class="btn btn-light font-weight-bold" onclick="goQuizStep(1)">← Kembali</button>
+                                    <button type="button" class="btn btn-light font-weight-bold" onclick="goQuizStep(1)">â† Kembali</button>
                                     <button type="button" class="btn btn-primary font-weight-bold px-4" onclick="goQuizStep(3)">
                                         Lanjut: Monitoring ESO <i class="fas fa-arrow-right ml-1"></i>
                                     </button>
@@ -457,7 +457,7 @@
                                     </button>
                                 </div>
 
-                                <button type="button" class="btn btn-light font-weight-bold" onclick="goQuizStep(2)">← Kembali</button>
+                                <button type="button" class="btn btn-light font-weight-bold" onclick="goQuizStep(2)">â† Kembali</button>
                             </div>
 
                             {{-- Result Panel --}}

@@ -516,3 +516,56 @@ Audit pengalaman pengguna (*User Journey*, *Information Architecture*, Tata Leta
    - **Validasi Backend Sinkron:** `herbal_nama` menjadi `required_if:herbal_status,ya` (seragam dengan frontend).
    - **Redirect Cerdas Setelah Data Awal:** Setelah menyimpan `baseline`, bila pasien berhak ikut Kelas (`canAccessKelas()`) dan belum lulus 6 bulan, langsung arahkan ke `/pasien/kelas-hipertensi` dengan toast singkat *"Data Awal tersimpan. Selamat belajar!"*.
    - **Label Ramah Awam di `MonitoringBulanan::PERIODES`:** Ubah tampilan label `'baseline' => 'Data Awal'`, `'bulan_1' => 'Bulan 1'` s/d `'bulan_12' => 'Bulan 12'` tanpa mengubah key database (`baseline`, `bulan_1`..`bulan_12`) agar CSV SPSS tetap 100% kompatibel.
+
+
+---
+
+## 15. Audit Final Pra-Rilis: Bug Dashboard, Sinkronisasi v1 ↔ v2, Sentralisasi Warna & Kerapihan File
+
+> **Status:** Selesai dieksekusi & terverifikasi (PHP lint, Blade compile, 15 Feature Tests).
+> **Hasil Smoke Test:** 52 halaman lintas 4 role (Super Admin, Admin, Mahasiswa Peneliti, Pasien) = **0 error 500**; PHP lint 21 Controller & 23 Model = **0 error**; Blade compile = **0 error**; Validasi 168 route = **0 route hilang**.
+
+### 15.1. Bug & Celah Keamanan (View, Controller, Model)
+1. **Bug Warna Kategori Tensi Bocor ke Baris Bawah (`resources/views/pasien/tekanan-darah.blade.php:117-143`)**
+   - `$customStyle` di-set pada `HIPERTENSI STAGE 1` namun tidak pernah di-reset (`$customStyle = null;`) di awal iterasi `@foreach`, sehingga seluruh baris setelah Stage 1 ikut berwarna oranye.
+2. **Crash Null-Pointer + Hardcode Puskesmas di Modal Detail Pembaca (`admin/articles/index.blade.php:189-201` & `admin/downloads/index.blade.php:155-166`)**
+   - Mengakses `$read->user->name` dan `$read->user->puskesmas` tanpa null-safe (`?->`) serta masih hardcode `'kalasan'`, `'godean_2'`, `'umbulharjo'`.
+   - **Perbaikan:** Ubah ke `$read->user?->name ?? 'Pengguna terhapus'` dan `$read->user?->puskesmas_name ?? '-'`.
+3. **Hardening Helper `getWhatsappTrackingData()` (`app/Http/Controllers/AdminController.php:441`)**
+   - Ganti `\App\Models\User::findOrFail($userId)` menjadi `$this->findAuthorizedPasien($userId)` agar 100% terproteksi dari IDOR.
+4. **Pesan Flash Legacy (`app/Http/Controllers/Admin/DownloadController.php:62`)**
+   - Ringkas `"Unduhan berhasil ditambahkan. Silahkan Reload Halaman ini untuk menambahkan kembali !!!"` menjadi `"Unduhan berhasil ditambahkan."`.
+
+### 15.2. Sinkronisasi Sistem Versi 1 ↔ Versi 2
+1. **Sinkronisasi Hapus Tekanan Darah (`TekananDarahController::adminDelete`)**
+   - `MonitoringBulananController::staffDestroy()` sudah ikut menghapus `catatan_tekanan_darah` bertipe `monitoring_bulanan`, tetapi sebaliknya `TekananDarahController::adminDelete()` belum menyinkronkan balik ke `monitoring_bulanan` jika catatan yang dihapus berasal dari `sumber = 'monitoring_bulanan'`.
+   - **Perbaikan:** Jika `sumber === 'monitoring_bulanan'`, kosongkan `sistol` & `diastol` pada baris `MonitoringBulanan` terkait (atau arahkan penghapusan lewat CRUD Monitoring Bulanan) agar Grafik v1 dan Rapor 12 Bulan v2 selalu identik.
+2. **Konsistensi Prefix `/superadmin/*` pada Form Shared View `admin/*`**
+   - Beberapa form/tombol di `admin/pasien/index`, `admin/pasien/detail`, `admin/articles/*`, `admin/downloads/*`, `admin/faqs/*`, `admin/news/*`, `admin/testimonials/*` masih menembak `route('admin.*')` saat dibuka Super Admin.
+   - **Perbaikan:** Gunakan `$routePrefix = auth()->user()->isSuperAdmin() ? 'superadmin.' : 'admin.';` secara seragam.
+3. **Kontak Konsultasi Pasien v1 (`resources/views/pasien/konsultasi.blade.php`)**
+   - Masih mencantumkan 5 nomor HP lama yang ter-hardcode dan belum mencantumkan nomor resmi WhatsApp Admin Klik Farmasi `+62 877-3998-1693` sebagai fallback jika puskesmas pasien belum mengatur `nomor_wa_konsultasi`.
+4. **Status Route v1 `/pengingat`**
+   - Menu "Buat Pengingat" di navbar publik sudah dinonaktifkan sementara, namun URL `/pengingat` masih terbuka langsung. Perlu keputusan apakah `/pengingat` tetap bisa diakses langsung (dan disinkronkan ke `monitoring_bulanan` saat simpan) atau ditampilkan status nonaktif sementara agar konsisten dengan Beranda & Navbar.
+
+### 15.3. Sentralisasi Warna (Single Source of Truth CSS)
+- **Temuan saat ini:** Warna palet tersebar di puluhan file:
+  - `#0F766E`: **115 kali** di **31 file**
+  - `#115E59`: **18 kali** di **10 file**
+  - `#D97706`: **16 kali** di **9 file**
+  - `#F0FDFA`: **10 kali** di **7 file**
+- **Rencana Perapihan:**
+  - Buat **1 file token tema terpusat** `public/css/kf-theme.css` berisi `:root` CSS Custom Properties (`--kf-primary`, `--kf-primary-dark`, `--kf-primary-soft`, `--kf-accent`, `--kf-accent-dark`, `--kf-accent-soft`, `--kf-text`, `--kf-muted`, `--kf-border`, `--kf-surface`) + utility class dasar.
+  - Muat `kf-theme.css` di semua layout (`medicio`, `pasien`, `admin`, `superadmin`, serta halaman `auth/*`) dan ganti hardcode hex di seluruh view dengan `var(--kf-*)`. Mengubah tema warna ke depan cukup edit **1 file**.
+
+### 15.4. Kerapihan Folder & Penghapusan Kode/Aset Yatim (Dead Code)
+- **9 file aset CSS/JS yatim (0 referensi di seluruh Blade):**
+  - `public/css/artikel-pages.css`, `berita-pages.css`, `critical-optimized.css`, `faq-pages.css`, `mobile-responsive.css`, `petunjuk-mobile.css`
+  - `public/js/artikel-pages.js`, `berita-pages.js`, `faq-pages.js`
+- **Controller & method yatim:**
+  - `app/Http/Controllers/Admin/KeluhanPasienController.php` (0 route)
+  - `PengingatObatController::create()` (0 route, menunjuk view `pages.pengingat` yang sudah dihapus)
+- **3 Model legacy v1 (0 referensi di luar filenya sendiri):**
+  - `app/Models/KodePendaftaran.php`, `app/Models/LogWhatsapp.php`, `app/Models/NotificationLog.php`
+- **Route legacy di `routes/web.php`:**
+  - Bersihkan 10 baris komentar route `*-original` & alias duplikat `/beranda-medicio`.

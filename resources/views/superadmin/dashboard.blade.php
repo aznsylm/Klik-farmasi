@@ -1,4 +1,4 @@
-@extends('layouts.superadmin')
+﻿@extends('layouts.superadmin')
 @section('title', 'Dashboard Super Admin')
 
 @section('content')
@@ -25,7 +25,7 @@
                 <div class="card h-100 mb-0">
                     <div class="card-body">
                         <div class="text-muted small font-weight-bold text-uppercase mb-1">Puskesmas</div>
-                        <div class="h2 font-weight-bold mb-1" style="color: #0F766E;">{{ $totalPuskesmas ?? 0 }}</div>
+                        <div class="h2 font-weight-bold mb-1" style="color: var(--kf-primary);">{{ $totalPuskesmas ?? 0 }}</div>
                         <div class="small text-muted mb-2">{{ $activePuskesmas ?? 0 }} unit aktif</div>
                         <a href="{{ route('superadmin.puskesmas.index') }}" class="small font-weight-bold">Kelola Puskesmas &rarr;</a>
                     </div>
@@ -36,7 +36,7 @@
                 <div class="card h-100 mb-0">
                     <div class="card-body">
                         <div class="text-muted small font-weight-bold text-uppercase mb-1">Staf (Admin &amp; Mahasiswa)</div>
-                        <div class="h2 font-weight-bold mb-1" style="color: #0F766E;">{{ $totalAdmin }}</div>
+                        <div class="h2 font-weight-bold mb-1" style="color: var(--kf-primary);">{{ $totalAdmin }}</div>
                         <div class="small text-muted mb-2">Pengelola &amp; peneliti</div>
                         <a href="{{ route('superadmin.admin') }}" class="small font-weight-bold">Kelola Staf &rarr;</a>
                     </div>
@@ -47,7 +47,7 @@
                 <div class="card h-100 mb-0">
                     <div class="card-body">
                         <div class="text-muted small font-weight-bold text-uppercase mb-1">Akun Pasien</div>
-                        <div class="h2 font-weight-bold mb-1" style="color: #0F766E;">{{ $totalPasien }}</div>
+                        <div class="h2 font-weight-bold mb-1" style="color: var(--kf-primary);">{{ $totalPasien }}</div>
                         <div class="small text-muted mb-2">Terdaftar lintas unit</div>
                         <a href="{{ route('superadmin.pasien') }}" class="small font-weight-bold">Kelola Pasien &rarr;</a>
                     </div>

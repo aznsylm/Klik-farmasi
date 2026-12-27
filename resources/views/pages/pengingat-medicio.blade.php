@@ -1,4 +1,4 @@
-@extends('layouts.medicio')
+﻿@extends('layouts.medicio')
 
 @section('title', 'Pengingat Minum Obat - Klik Farmasi')
 
@@ -134,7 +134,7 @@
                 <div>
                     <strong>Informasi:</strong> Layanan pengingat minum obat otomatis via WhatsApp sementara sedang tidak aktif. Anda tetap dapat menggunakan <strong>Kelas Hipertensi</strong> dan <strong>Cek Bulanan</strong> untuk memantau kesehatan Anda.
                 </div>
-                <a href="{{ route('kelas.preview') }}" class="btn btn-sm text-white fw-bold flex-shrink-0" style="background-color: #0F766E; border-color: #0F766E;">
+                <a href="{{ route('kelas.preview') }}" class="btn btn-sm text-white fw-bold flex-shrink-0" style="background-color: var(--kf-primary); border-color: var(--kf-primary);">
                     Buka Kelas Hipertensi
                 </a>
             </div>

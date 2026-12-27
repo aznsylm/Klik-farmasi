@@ -1,4 +1,4 @@
-@extends('layouts.medicio')
+﻿@extends('layouts.medicio')
 
 @section('title', 'Artikel Hipertensi Kehamilan - Klik Farmasi')
 
@@ -18,7 +18,7 @@
     <!-- Custom CSS for articles -->
     <style>
         .article-hero {
-            background: #0F766E;
+            background: var(--kf-primary);
             padding: 80px 0;
             color: white;
         }
@@ -59,7 +59,7 @@
         }
 
         .article-category {
-            background: #0F766E;
+            background: var(--kf-primary);
             color: white;
             padding: 5px 12px;
             border-radius: 15px;
@@ -82,7 +82,7 @@
         }
 
         .article-title a:hover {
-            color: #0F766E;
+            color: var(--kf-primary);
         }
 
         .article-excerpt {
@@ -92,7 +92,7 @@
         }
 
         .read-more {
-            background: #0F766E;
+            background: var(--kf-primary);
             color: white;
             padding: 10px 20px;
             border-radius: 25px;
@@ -129,7 +129,7 @@
         }
 
         .breadcrumb-style .breadcrumb-item a {
-            color: #0F766E;
+            color: var(--kf-primary);
             text-decoration: none;
         }
 

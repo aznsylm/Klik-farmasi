@@ -27,15 +27,11 @@
         href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.min.css">
     <!-- AdminLTE -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css">
+    <link rel="stylesheet" href="{{ asset('css/kf-theme.css') }}">
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
-        :root {
-            --primary-color: #0F766E;
-            --primary-hover: #115E59;
-        }
-
         /* Custom Klik Farmasi Colors */
         .bg-primary {
             background-color: var(--primary-color) !important;
