@@ -8,141 +8,13 @@
     <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('assets/pwa/icon-192.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets/pwa/apple-touch-icon.png') }}">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
-    <meta name="theme-color" content="#0F766E">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#0B1F3A">
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="{{ asset('css/kf-theme.css') }}" rel="stylesheet">
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            font-family: 'Roboto', system-ui, -apple-system, sans-serif;
-            color: var(--kf-text);
-            background-color: #FFFFFF;
-            margin: 0;
-        }
-        h1, h2, h3, .heading-font {
-            font-family: 'Poppins', system-ui, sans-serif;
-        }
-        .auth-split {
-            min-height: 100vh;
-            display: flex;
-            flex-wrap: wrap;
-        }
-        .auth-left {
-            flex: 1 1 50%;
-            min-width: 320px;
-            background-color: #FFFFFF;
-            display: flex;
-            flex-direction: column;
-            padding: 28px 36px;
-        }
-        .auth-right {
-            flex: 1 1 50%;
-            background-color: var(--kf-surface);
-            border-left: 1px solid var(--kf-border);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            padding: 40px 48px;
-        }
-        .auth-topbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            width: 100%;
-        }
-        .auth-logo {
-            height: 32px;
-            width: auto;
-            object-fit: contain;
-            display: block;
-        }
-        .auth-logo-wrap {
-            display: inline-flex;
-            align-items: center;
-            background-color: var(--kf-primary);
-            padding: 7px 14px;
-            border-radius: 8px;
-        }
-        .auth-back-link {
-            font-size: 0.875rem;
-            font-weight: 500;
-            color: var(--kf-muted);
-            text-decoration: none;
-        }
-        .auth-back-link:hover { color: var(--kf-primary); }
-        .auth-form-wrap {
-            width: 100%;
-            max-width: 400px;
-            margin: auto;
-            padding: 32px 0;
-        }
-        .form-control {
-            border-radius: 8px;
-            min-height: 46px;
-            border-color: #CBD5E1;
-            font-size: 0.94rem;
-        }
-        .form-control:focus {
-            border-color: var(--kf-primary);
-            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
-        }
-        .input-group .btn {
-            border-radius: 0 8px 8px 0;
-            border-color: #CBD5E1;
-        }
-        .btn-kf-primary {
-            background-color: var(--kf-primary);
-            border: 1px solid var(--kf-primary);
-            color: #FFFFFF;
-            border-radius: 8px;
-            min-height: 46px;
-            font-weight: 600;
-            font-size: 0.95rem;
-        }
-        .btn-kf-primary:hover {
-            background-color: var(--kf-primary-dark);
-            border-color: var(--kf-primary-dark);
-            color: #FFFFFF;
-        }
-        .showcase-wrap {
-            max-width: 520px;
-            width: 100%;
-            margin: 0 auto;
-        }
-        .showcase-img {
-            width: 100%;
-            aspect-ratio: 16 / 10;
-            object-fit: cover;
-            border-radius: 10px;
-            border: 1px solid var(--kf-border);
-            display: block;
-        }
-        .role-row-card {
-            background-color: #FFFFFF;
-            border: 1px solid var(--kf-border);
-            border-radius: 8px;
-            padding: 14px 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-        .role-tag {
-            font-size: 0.75rem;
-            font-weight: 600;
-            padding: 4px 10px;
-            border-radius: 6px;
-            white-space: nowrap;
-        }
-        .role-tag-teal { background-color: var(--kf-primary-soft); color: var(--kf-primary); }
-        .role-tag-amber { background-color: var(--kf-accent-soft); color: var(--kf-accent-dark); }
-        @media (max-width: 991.98px) {
-            .auth-left { padding: 20px 20px; }
-            .auth-right { display: none; }
-        }
-    </style>
+    <link href="{{ asset('css/kf-auth.css') }}" rel="stylesheet">
 </head>
 
 <body>
@@ -150,15 +22,15 @@
         {{-- Kolom Kiri: Form Login Staff --}}
         <section class="auth-left">
             <div class="auth-topbar">
-                <a href="{{ route('beranda') }}" class="auth-logo-wrap">
-                    <img src="{{ asset('assets/logo-navbar.webp') }}" alt="Klik Farmasi" class="auth-logo" width="161" height="36">
+                <a href="{{ route('beranda') }}" class="auth-logo-wrap" aria-label="Klik Farmasi - Beranda">
+                    <img src="{{ asset('assets/logo-navbar.webp') }}" alt="Klik Farmasi" class="auth-logo" width="144" height="32">
                 </a>
                 <a href="{{ route('beranda') }}" class="auth-back-link">Kembali ke Beranda</a>
             </div>
 
             <div class="auth-form-wrap">
-                <h1 class="h4 fw-bold mb-2">Portal Tenaga Kesehatan</h1>
-                <p class="text-muted small mb-4">Masuk untuk Admin Puskesmas, Mahasiswa Peneliti, dan Super Admin.</p>
+                <h1 class="auth-title">Portal Tenaga Kesehatan</h1>
+                <p class="auth-subtitle">Masuk untuk Admin Puskesmas, Mahasiswa Peneliti, dan Super Admin.</p>
 
                 @if (session('success'))
                     <div class="alert alert-success small py-2 mb-3 rounded-2">{{ session('success') }}</div>
@@ -179,13 +51,13 @@
                 <form method="POST" action="{{ route('portal.nakes.login.process') }}">
                     @csrf
                     <div class="mb-3">
-                        <label for="loginInput" class="form-label small fw-semibold">Email atau Nomor WhatsApp</label>
+                        <label for="loginInput" class="form-label">Email atau Nomor WhatsApp</label>
                         <input type="text" id="loginInput" name="login" class="form-control" value="{{ old('login') }}"
                                placeholder="admin@klikfarmasi.com" required autofocus>
                     </div>
 
                     <div class="mb-3">
-                        <label for="staffPassword" class="form-label small fw-semibold">Kata Sandi</label>
+                        <label for="staffPassword" class="form-label">Kata Sandi</label>
                         <div class="input-group">
                             <input type="password" name="password" id="staffPassword" class="form-control"
                                    placeholder="Masukkan kata sandi" required minlength="8">
@@ -205,44 +77,48 @@
 
                 <div class="text-center small text-muted">
                     Pasien / Masyarakat?
-                    <a href="{{ route('login') }}" class="text-decoration-none fw-semibold ms-1" style="color: var(--kf-primary);">Masuk dengan Google</a>
+                    <a href="{{ route('login') }}" class="text-decoration-none fw-bold ms-1" style="color: var(--auth-emerald);">Masuk dengan Google</a>
                 </div>
+            </div>
+
+            <div class="auth-foot">
+                Program Studi S1 Farmasi &bull; Universitas Alma Ata
             </div>
         </section>
 
-        {{-- Kolom Kanan: Visual & Ringkasan Akses --}}
+        {{-- Kolom Kanan: Visual Editorial & Ringkasan Akses --}}
         <aside class="auth-right">
             <div class="showcase-wrap">
-                <img src="{{ asset('assets/prevalensi.webp') }}"
-                     alt="Layanan Farmasi Klinis"
-                     loading="lazy" decoding="async"
-                     class="showcase-img mb-4">
+                <img src="{{ asset('assets/auth-nakes.webp') }}"
+                     alt="Apoteker klinis memantau data kesehatan pasien"
+                     width="1000" height="563"
+                     decoding="async"
+                     class="showcase-photo">
 
-                <div class="mb-3">
-                    <span class="heading-font fw-semibold small" style="color: var(--kf-primary-dark);">Tingkat Akses Pengelola</span>
-                </div>
+                <span class="showcase-eyebrow">Akses Pengelola &amp; Riset</span>
+                <h2 class="showcase-heading">Pemantauan klinis terpadu lintas puskesmas mitra.</h2>
 
                 <div class="d-flex flex-column gap-2">
-                    <div class="role-row-card">
+                    <div class="showcase-card">
                         <div>
-                            <div class="fw-semibold small text-dark">Admin Puskesmas</div>
-                            <div class="text-muted" style="font-size: 0.8rem;">Monitoring pasien unit, tindak lanjut ESO &amp; pengingat WA</div>
+                            <div class="showcase-card-title">Admin Puskesmas</div>
+                            <div class="showcase-card-desc">Monitoring pasien unit, tindak lanjut ESO &amp; pengingat WA</div>
                         </div>
-                        <span class="role-tag role-tag-teal">Per Unit</span>
+                        <span class="showcase-pill showcase-pill-emerald">Per Unit</span>
                     </div>
-                    <div class="role-row-card">
+                    <div class="showcase-card">
                         <div>
-                            <div class="fw-semibold small text-dark">Mahasiswa Peneliti</div>
-                            <div class="text-muted" style="font-size: 0.8rem;">Kurikulum kelas, kelompok RCT &amp; ekspor CSV SPSS</div>
+                            <div class="showcase-card-title">Mahasiswa Peneliti</div>
+                            <div class="showcase-card-desc">Kurikulum kelas, kelompok responden &amp; ekspor CSV SPSS</div>
                         </div>
-                        <span class="role-tag role-tag-amber">Lintas Unit</span>
+                        <span class="showcase-pill showcase-pill-gold">Lintas Unit</span>
                     </div>
-                    <div class="role-row-card">
+                    <div class="showcase-card">
                         <div>
-                            <div class="fw-semibold small text-dark">Super Admin</div>
-                            <div class="text-muted" style="font-size: 0.8rem;">Kelola puskesmas, akun staff &amp; seluruh fitur sistem</div>
+                            <div class="showcase-card-title">Super Admin</div>
+                            <div class="showcase-card-desc">Kelola puskesmas, akun staf &amp; seluruh modul sistem</div>
                         </div>
-                        <span class="role-tag role-tag-teal">Penuh</span>
+                        <span class="showcase-pill showcase-pill-emerald">Penuh</span>
                     </div>
                 </div>
             </div>

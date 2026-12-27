@@ -8,189 +8,13 @@
     <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('assets/pwa/icon-192.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets/pwa/apple-touch-icon.png') }}">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
-    <meta name="theme-color" content="#0F766E">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#0B1F3A">
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="{{ asset('css/kf-theme.css') }}" rel="stylesheet">
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            font-family: 'Roboto', system-ui, -apple-system, sans-serif;
-            color: var(--kf-text);
-            background-color: #FFFFFF;
-            margin: 0;
-        }
-        h1, h2, h3, .heading-font {
-            font-family: 'Poppins', system-ui, sans-serif;
-        }
-        .auth-split {
-            min-height: 100vh;
-            display: flex;
-            flex-wrap: wrap;
-        }
-        .auth-left {
-            flex: 1 1 50%;
-            min-width: 320px;
-            background-color: #FFFFFF;
-            display: flex;
-            flex-direction: column;
-            padding: 28px 36px;
-        }
-        .auth-right {
-            flex: 1 1 50%;
-            background-color: var(--kf-surface);
-            border-left: 1px solid var(--kf-border);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            padding: 40px 48px;
-        }
-        .auth-topbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            width: 100%;
-        }
-        .auth-logo {
-            height: 32px;
-            width: auto;
-            object-fit: contain;
-            display: block;
-        }
-        .auth-logo-wrap {
-            display: inline-flex;
-            align-items: center;
-            background-color: var(--kf-primary);
-            padding: 7px 14px;
-            border-radius: 8px;
-        }
-        .auth-back-link {
-            font-size: 0.875rem;
-            font-weight: 500;
-            color: var(--kf-muted);
-            text-decoration: none;
-        }
-        .auth-back-link:hover {
-            color: var(--kf-primary);
-        }
-        .auth-form-wrap {
-            width: 100%;
-            max-width: 400px;
-            margin: auto;
-            padding: 36px 0;
-        }
-        .btn-google {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            width: 100%;
-            min-height: 48px;
-            padding: 12px 18px;
-            border-radius: 8px;
-            border: 1.5px solid #CBD5E1;
-            background-color: #FFFFFF;
-            color: var(--kf-text);
-            font-weight: 600;
-            font-size: 0.95rem;
-            text-decoration: none;
-            transition: border-color 0.15s ease, background-color 0.15s ease;
-        }
-        .btn-google:hover {
-            border-color: var(--kf-primary);
-            background-color: var(--kf-primary-soft);
-            color: var(--kf-primary-dark);
-        }
-        .pkm-chip {
-            background-color: var(--kf-primary-soft);
-            border: 1px solid #99F6E4;
-            color: var(--kf-primary-dark);
-            border-radius: 8px;
-            padding: 10px 14px;
-            font-size: 0.875rem;
-        }
-        .auth-divider {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            color: #94A3B8;
-            font-size: 0.78rem;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            margin: 24px 0;
-        }
-        .auth-divider::before,
-        .auth-divider::after {
-            content: '';
-            flex: 1;
-            height: 1px;
-            background-color: var(--kf-border);
-        }
-        .btn-nakes-link {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            width: 100%;
-            min-height: 44px;
-            padding: 10px 16px;
-            border-radius: 8px;
-            border: 1px solid var(--kf-border);
-            background-color: var(--kf-surface);
-            color: #334155;
-            font-weight: 500;
-            font-size: 0.875rem;
-            text-decoration: none;
-            transition: border-color 0.15s ease, color 0.15s ease;
-        }
-        .btn-nakes-link:hover {
-            border-color: var(--kf-primary);
-            color: var(--kf-primary);
-        }
-        .showcase-wrap {
-            max-width: 520px;
-            width: 100%;
-            margin: 0 auto;
-        }
-        .showcase-img {
-            width: 100%;
-            aspect-ratio: 16 / 10;
-            object-fit: cover;
-            border-radius: 10px;
-            border: 1px solid var(--kf-border);
-            display: block;
-        }
-        .feature-row-card {
-            background-color: #FFFFFF;
-            border: 1px solid var(--kf-border);
-            border-radius: 8px;
-            padding: 14px 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-        .feature-tag {
-            font-size: 0.75rem;
-            font-weight: 600;
-            padding: 4px 10px;
-            border-radius: 6px;
-            white-space: nowrap;
-        }
-        .feature-tag-teal {
-            background-color: var(--kf-primary-soft);
-            color: var(--kf-primary);
-        }
-        .feature-tag-amber {
-            background-color: var(--kf-accent-soft);
-            color: var(--kf-accent-dark);
-        }
-        @media (max-width: 991.98px) {
-            .auth-left { padding: 20px 20px; }
-            .auth-right { display: none; }
-        }
-    </style>
+    <link href="{{ asset('css/kf-auth.css') }}" rel="stylesheet">
 </head>
 
 <body>
@@ -198,15 +22,15 @@
         {{-- Kolom Kiri: Aksi Login --}}
         <section class="auth-left">
             <div class="auth-topbar">
-                <a href="{{ route('beranda') }}" class="auth-logo-wrap">
-                    <img src="{{ asset('assets/logo-navbar.webp') }}" alt="Klik Farmasi" class="auth-logo" width="161" height="36">
+                <a href="{{ route('beranda') }}" class="auth-logo-wrap" aria-label="Klik Farmasi - Beranda">
+                    <img src="{{ asset('assets/logo-navbar.webp') }}" alt="Klik Farmasi" class="auth-logo" width="144" height="32">
                 </a>
                 <a href="{{ route('beranda') }}" class="auth-back-link">Kembali ke Beranda</a>
             </div>
 
             <div class="auth-form-wrap">
-                <h1 class="h4 fw-bold mb-2">Masuk ke Klik Farmasi</h1>
-                <p class="text-muted small mb-4">Gunakan akun Google untuk mengakses Kelas Hipertensi, Cek Bulanan, dan Rapor Kesehatan 12 Bulan.</p>
+                <h1 class="auth-title">Masuk ke Klik Farmasi</h1>
+                <p class="auth-subtitle">Gunakan akun Google Anda untuk mengakses Kelas Hipertensi, Cek Bulanan, dan Rapor Kesehatan 12 Bulan.</p>
 
                 @if (!empty($selectedPuskesmas))
                     <div class="pkm-chip mb-3 d-flex align-items-center gap-2">
@@ -242,42 +66,45 @@
                     <span>Masuk Portal Tenaga Kesehatan</span>
                 </a>
             </div>
+
+            <div class="auth-foot">
+                Program Studi S1 Farmasi &bull; Universitas Alma Ata
+            </div>
         </section>
 
-        {{-- Kolom Kanan: Visual & Ringkasan Layanan --}}
+        {{-- Kolom Kanan: Visual Editorial & Ringkasan Layanan --}}
         <aside class="auth-right">
             <div class="showcase-wrap">
-                <img src="{{ asset('assets/pencegahan.webp') }}"
-                     alt="Edukasi Kesehatan Klik Farmasi"
-                     loading="lazy" decoding="async"
-                     class="showcase-img mb-4">
+                <img src="{{ asset('assets/auth-pasien.webp') }}"
+                     alt="Pendampingan keluarga memantau tekanan darah di rumah"
+                     width="1000" height="563"
+                     decoding="async"
+                     class="showcase-photo">
 
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="heading-font fw-semibold small" style="color: var(--kf-primary-dark);">Layanan Pasien &amp; Keluarga</span>
-                    <a href="{{ route('petunjuk') }}" class="small text-decoration-none" style="color: var(--kf-muted);">Lihat Panduan</a>
-                </div>
+                <span class="showcase-eyebrow">Layanan Pasien &amp; Keluarga</span>
+                <h2 class="showcase-heading">Pendampingan hipertensi terarah langsung dari rumah.</h2>
 
                 <div class="d-flex flex-column gap-2">
-                    <div class="feature-row-card">
+                    <div class="showcase-card">
                         <div>
-                            <div class="fw-semibold small text-dark">Kelas Hipertensi 6 Bulan</div>
-                            <div class="text-muted" style="font-size: 0.8rem;">Materi mingguan bertahap bersama pendamping keluarga</div>
+                            <div class="showcase-card-title">Kelas Hipertensi 6 Bulan</div>
+                            <div class="showcase-card-desc">Materi mingguan bertahap bersama pendamping keluarga</div>
                         </div>
-                        <span class="feature-tag feature-tag-teal">Bulan 1–6</span>
+                        <span class="showcase-pill showcase-pill-emerald">Bulan 1–6</span>
                     </div>
-                    <div class="feature-row-card">
+                    <div class="showcase-card">
                         <div>
-                            <div class="fw-semibold small text-dark">Monitoring TD, Herbal &amp; ESO</div>
-                            <div class="text-muted" style="font-size: 0.8rem;">Pencatatan bulanan terpadu dari Baseline s/d Bulan 12</div>
+                            <div class="showcase-card-title">Cek Bulanan, Herbal &amp; ESO</div>
+                            <div class="showcase-card-desc">Pencatatan rutin dari Data Awal hingga Bulan 12</div>
                         </div>
-                        <span class="feature-tag feature-tag-amber">Terpantau</span>
+                        <span class="showcase-pill showcase-pill-gold">Terpantau</span>
                     </div>
-                    <div class="feature-row-card">
+                    <div class="showcase-card">
                         <div>
-                            <div class="fw-semibold small text-dark">Rapor Kesehatan 12 Bulan</div>
-                            <div class="text-muted" style="font-size: 0.8rem;">Grafik tren &amp; ringkasan siap cetak untuk kontrol dokter</div>
+                            <div class="showcase-card-title">Rapor Kesehatan 12 Bulan</div>
+                            <div class="showcase-card-desc">Ringkasan perkembangan siap cetak untuk kontrol dokter</div>
                         </div>
-                        <span class="feature-tag feature-tag-teal">Siap Cetak</span>
+                        <span class="showcase-pill showcase-pill-emerald">Siap Cetak</span>
                     </div>
                 </div>
             </div>
