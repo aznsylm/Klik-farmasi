@@ -29,8 +29,8 @@
 
     <style>
         :root {
-            --primary-color: #0b5e91;
-            --primary-hover: #094b74;
+            --primary-color: #0F766E;
+            --primary-hover: #115E59;
         }
 
         /* Custom Klik Farmasi Colors */
@@ -146,16 +146,6 @@
 
 <body class="hold-transition sidebar-mini layout-fixed">
     <div class="wrapper">
-        <!-- Preloader -->
-        <div class="preloader flex-column justify-content-center align-items-center">
-            <div class="dots-loader">
-                <div class="dot"></div>
-                <div class="dot"></div>
-                <div class="dot"></div>
-            </div>
-            <div class="mt-3 font-weight-bold" style="color: #0b5e91;">Memuat...</div>
-        </div>
-
         <!-- Navbar -->
         <nav class="main-header navbar navbar-expand navbar-primary navbar-dark">
             <!-- Left navbar links -->
@@ -216,18 +206,88 @@
                                 <p>Dashboard</p>
                             </a>
                         </li>
+                        <li class="nav-header">MANAJEMEN SISTEM</li>
+                        <li class="nav-item">
+                            <a href="{{ route('superadmin.puskesmas.index') }}"
+                                class="nav-link {{ request()->routeIs('superadmin.puskesmas.*') ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-hospital"></i>
+                                <p>Kelola Puskesmas</p>
+                            </a>
+                        </li>
                         <li class="nav-item">
                             <a href="{{ route('superadmin.admin') }}"
                                 class="nav-link {{ request()->routeIs('superadmin.admin') ? 'active' : '' }}">
                                 <i class="nav-icon fas fa-user-shield"></i>
-                                <p>Data Admin</p>
+                                <p>Data Staf</p>
                             </a>
                         </li>
                         <li class="nav-item">
                             <a href="{{ route('superadmin.pasien') }}"
-                                class="nav-link {{ request()->routeIs('superadmin.pasien') ? 'active' : '' }}">
+                                class="nav-link {{ request()->routeIs('superadmin.pasien*') || request()->routeIs('admin.pasien*') ? 'active' : '' }}">
                                 <i class="nav-icon fas fa-users"></i>
                                 <p>Data Pasien</p>
+                            </a>
+                        </li>
+                        <li class="nav-header">MONITORING &amp; KONTEN</li>
+                        @php
+                            $saEsoPending = \App\Models\MonitoringBulanan::whereIn('eso_status', ['ada', 'tidak_yakin'])
+                                ->where(function ($q) {
+                                    $q->whereNull('tindak_lanjut_apoteker')->orWhere('tindak_lanjut_apoteker', '');
+                                })
+                                ->count();
+                        @endphp
+                        <li class="nav-item">
+                            <a href="{{ route('superadmin.riset.status-kelas') }}"
+                                class="nav-link {{ request()->routeIs('superadmin.riset.*') || request()->routeIs('admin.riset.*') ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-clipboard-check"></i>
+                                <p>
+                                    Status Kelas &amp; Ekspor
+                                    @if ($saEsoPending > 0)
+                                        <span class="badge badge-warning right">{{ $saEsoPending }}</span>
+                                    @endif
+                                </p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ route('superadmin.kurikulum.index') }}"
+                                class="nav-link {{ request()->routeIs('superadmin.kurikulum.*') || request()->routeIs('admin.kurikulum.*') ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-book-medical"></i>
+                                <p>Kurikulum Kelas</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ route('superadmin.artikel.index') }}"
+                                class="nav-link {{ request()->routeIs('superadmin.artikel.*') || request()->routeIs('admin.artikel.*') ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-file-alt"></i>
+                                <p>Artikel</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ route('superadmin.berita.index') }}"
+                                class="nav-link {{ request()->routeIs('superadmin.berita.*') || request()->routeIs('admin.berita.*') ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-newspaper"></i>
+                                <p>Berita</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ route('superadmin.tanya-jawab.index') }}"
+                                class="nav-link {{ request()->routeIs('superadmin.tanya-jawab.*') || request()->routeIs('admin.tanya-jawab.*') ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-question-circle"></i>
+                                <p>Tanya Jawab</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ route('superadmin.unduhan.index') }}"
+                                class="nav-link {{ request()->routeIs('superadmin.unduhan.*') || request()->routeIs('admin.unduhan.*') ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-download"></i>
+                                <p>Unduhan</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ route('superadmin.testimoni.index') }}"
+                                class="nav-link {{ request()->routeIs('superadmin.testimoni.*') || request()->routeIs('admin.testimoni.*') ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-quote-left"></i>
+                                <p>Testimoni</p>
                             </a>
                         </li>
                     </ul>
@@ -242,12 +302,9 @@
 
         <!-- Footer -->
         <footer class="main-footer">
-            <strong>Copyright &copy; 2025 <a href="{{ route('beranda') }}">Klik Farmasi</a>.</strong>
-            Platform Kesehatan Digital untuk Manajemen Hipertensi.
+            <strong>&copy; <a href="{{ route('beranda') }}">Klik Farmasi</a></strong> — Program Studi S1 Farmasi, Universitas Alma Ata.
             <div class="float-right d-none d-sm-inline-block">
-                <b>Version</b> 1.1.0 | Developed by <a href="https://github.com/aznsylm" target="_blank"
-                    style="color: black;">Aizan</a> | <a href="https://www.linkedin.com/in/aizansyalim/" target="_blank"
-                    style="color: black;"></a>
+                <b>Versi</b> 2.1
             </div>
         </footer>
     </div>
@@ -259,17 +316,9 @@
     <!-- AdminLTE App -->
     <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
 
+    @include('components.dashboard-ux-helpers')
+
     <script>
-        // Remove preloader after page load
-        $(window).on('load', function() {
-            $('.preloader').fadeOut('slow');
-        });
-
-        // Fallback: remove preloader after 3 seconds
-        setTimeout(function() {
-            $('.preloader').fadeOut('slow');
-        }, 3000);
-
         // Toggle password visibility function (preserve existing functionality)
         function togglePassword(inputId) {
             const input = document.getElementById(inputId);
@@ -295,9 +344,9 @@
                 // Add hide icons
                 icon.classList.add('bi-eye-slash', 'fa-eye-slash');
             }
-        })
-        @yield('additional_scripts')
+        }
     </script>
+    @yield('additional_scripts')
 
     <!-- Modal Profil Super Admin -->
     <div class="modal fade" id="modalProfilSuperAdmin" tabindex="-1">

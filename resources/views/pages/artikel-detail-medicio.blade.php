@@ -248,7 +248,7 @@
         }
 
         .contact-admin {
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            background: #F8FAFC;
             border-radius: 15px;
             padding: 25px;
             margin-top: 30px;

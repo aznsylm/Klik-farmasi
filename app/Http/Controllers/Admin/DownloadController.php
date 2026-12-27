@@ -7,23 +7,32 @@ use Illuminate\Http\Request;
 
 class DownloadController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $downloads = Download::orderBy('created_at', 'desc')
-            ->get()
-            ->map(function($download) {
-                $download->views = $download->getViewsByPuskesmas();
-                return $download;
+        $isSuperAdmin = auth()->user()->hasCrossPuskesmasAccess();
+        $puskesmas = auth()->user()->puskesmas;
+
+        $query = Download::withCount(['reads as views' => function ($query) use ($isSuperAdmin, $puskesmas) {
+                $query->whereHas('user', function ($q) use ($isSuperAdmin, $puskesmas) {
+                    $q->where('role', 'pasien');
+                    if (!$isSuperAdmin) {
+                        $q->where('puskesmas', $puskesmas);
+                    }
+                });
+            }]);
+
+        if ($request->filled('search')) {
+            $s = trim((string) $request->search);
+            $query->where(function ($q) use ($s) {
+                $q->where('title', 'like', "%{$s}%")
+                  ->orWhere('description', 'like', "%{$s}%");
             });
-        
-        $downloads = new \Illuminate\Pagination\LengthAwarePaginator(
-            $downloads->forPage(request()->get('page', 1), 10),
-            $downloads->count(),
-            10,
-            request()->get('page', 1),
-            ['path' => request()->url(), 'pageName' => 'page']
-        );
-        
+        }
+
+        $downloads = $query->orderBy('created_at', 'desc')
+            ->paginate(10)
+            ->withQueryString();
+
         return view('admin.downloads.index', compact('downloads'));
     }
 
@@ -34,7 +43,7 @@ class DownloadController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+        $data = $request->validate([
             'title' => 'required|string|max:255|unique:downloads,title',
             'description' => 'required|string',
             'file_link' => 'required|url',
@@ -44,15 +53,13 @@ class DownloadController extends Controller
             'image.mimes' => 'Format gambar harus webp.'
         ]);
     
-        $data = $request->all();
-    
         if ($request->hasFile('image')) {
             $data['image'] = $request->file('image')->store('downloads', 'public');
         }
     
         Download::create($data);
     
-        return redirect()->route('admin.unduhan.index')->with('success', 'Unduhan berhasil ditambahkan. Silahkan Reload Halaman ini untuk menambahkan kembali !!!');
+        return redirect()->route((auth()->user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'unduhan.index')->with('success', 'Unduhan berhasil ditambahkan. Silahkan Reload Halaman ini untuk menambahkan kembali !!!');
     }
 
     public function edit(Download $download)
@@ -62,7 +69,7 @@ class DownloadController extends Controller
 
     public function update(Request $request, Download $download)
     {
-        $request->validate([
+        $data = $request->validate([
             'title' => 'required|string|max:255|unique:downloads,title,' . $download->id,
             'description' => 'required|string',
             'file_link' => 'required|url',
@@ -72,15 +79,13 @@ class DownloadController extends Controller
             'image.mimes' => 'Format gambar harus webp.'
         ]);
     
-        $data = $request->all();
-    
         if ($request->hasFile('image')) {
             $data['image'] = $request->file('image')->store('downloads', 'public');
         }
     
         $download->update($data);
     
-        return redirect()->route('admin.unduhan.index')->with('success', 'Unduhan berhasil diperbarui.');
+        return redirect()->route((auth()->user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'unduhan.index')->with('success', 'Unduhan berhasil diperbarui.');
     }
 
     public function destroy(Download $download)
@@ -91,6 +96,6 @@ class DownloadController extends Controller
 
         $download->delete();
 
-        return redirect()->route('admin.unduhan.index')->with('success', 'Unduhan berhasil dihapus.');
+        return redirect()->route((auth()->user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'unduhan.index')->with('success', 'Unduhan berhasil dihapus.');
     }
 }

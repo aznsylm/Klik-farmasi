@@ -6,28 +6,39 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\News;
+use App\Support\HtmlSanitizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class ArticleController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $articles = Article::orderBy('created_at', 'desc')
-            ->get()
-            ->map(function($article) {
-                $article->views = $article->getViewsByPuskesmas();
-                return $article;
+        $isSuperAdmin = Auth::user()->hasCrossPuskesmasAccess();
+        $puskesmas = Auth::user()->puskesmas;
+
+        $query = Article::withCount(['reads as views' => function ($query) use ($isSuperAdmin, $puskesmas) {
+                $query->whereHas('user', function ($q) use ($isSuperAdmin, $puskesmas) {
+                    $q->where('role', 'pasien');
+                    if (!$isSuperAdmin) {
+                        $q->where('puskesmas', $puskesmas);
+                    }
+                });
+            }]);
+
+        if ($request->filled('search')) {
+            $s = trim((string) $request->search);
+            $query->where(function ($q) use ($s) {
+                $q->where('title', 'like', "%{$s}%")
+                  ->orWhere('category', 'like', "%{$s}%")
+                  ->orWhere('author', 'like', "%{$s}%");
             });
-        
-        $articles = new \Illuminate\Pagination\LengthAwarePaginator(
-            $articles->forPage(request()->get('page', 1), 10),
-            $articles->count(),
-            10,
-            request()->get('page', 1),
-            ['path' => request()->url(), 'pageName' => 'page']
-        );
-        
+        }
+
+        $articles = $query->orderBy('created_at', 'desc')
+            ->paginate(10)
+            ->withQueryString();
+
         return view('admin.articles.index', compact('articles'));
     }
 
@@ -53,6 +64,7 @@ class ArticleController extends Controller
             'published_at' => 'nullable|date',
             'image' => 'nullable|image|mimes:webp|max:2048',
         ]);
+        $validated['content'] = HtmlSanitizer::clean($validated['content']);
         $validated['slug'] = $this->generateSlug($validated['title']);
     
         if ($request->hasFile('image')) {
@@ -61,7 +73,7 @@ class ArticleController extends Controller
     
         Article::create($validated);
     
-        return redirect()->route('admin.artikel.index')->with('success', 'Artikel berhasil ditambahkan.');
+        return redirect()->route((auth()->user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'artikel.index')->with('success', 'Artikel berhasil ditambahkan.');
     }
 
     public function edit(Article $article)
@@ -80,6 +92,7 @@ class ArticleController extends Controller
             'published_at' => 'nullable|date',
             'image' => 'nullable|image|mimes:webp|max:2048',
         ]);
+        $validated['content'] = HtmlSanitizer::clean($validated['content']);
         $validated['slug'] = $this->generateSlug($validated['title']);
     
         if ($request->hasFile('image')) {
@@ -93,13 +106,13 @@ class ArticleController extends Controller
     
         $article->update($validated);
     
-        return redirect()->route('admin.artikel.index')->with('success', 'Artikel berhasil diperbarui.');
+        return redirect()->route((auth()->user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'artikel.index')->with('success', 'Artikel berhasil diperbarui.');
     }
 
     public function destroy(Article $article)
     {
         $article->delete();
-        return redirect()->route('admin.artikel.index')->with('success', 'Artikel berhasil dihapus.');
+        return redirect()->route((auth()->user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'artikel.index')->with('success', 'Artikel berhasil dihapus.');
     }
 
     

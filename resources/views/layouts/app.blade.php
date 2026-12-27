@@ -89,7 +89,7 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: linear-gradient(135deg, #0b5e91 0%, #1a6fa0 50%, #baa971 100%);
+            background: #0F766E;
             z-index: 1
         }
 
@@ -200,7 +200,7 @@
             width: 12px;
             height: 12px;
             border-radius: 50%;
-            background: #0b5e91;
+            background: #0F766E;
             animation: bounce 1.4s ease-in-out infinite both;
         }
 
@@ -276,7 +276,7 @@
             <div class="dot"></div>
             <div class="dot"></div>
         </div>
-        <div class="mt-3 font-weight-bold" style="color: #0b5e91;">Memuat...</div>
+        <div class="mt-3 font-weight-bold" style="color: #0F766E;">Memuat...</div>
     </div>
 
     <!-- Navbar -->

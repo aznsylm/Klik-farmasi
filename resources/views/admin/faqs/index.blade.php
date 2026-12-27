@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends(Auth::user()->isSuperAdmin() ? 'layouts.superadmin' : 'layouts.admin')
 
 @section('title', 'Kelola Tanya Jawab')
 
@@ -12,7 +12,7 @@
                 </div>
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="{{ route((Auth::user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'dashboard') }}">Dashboard</a></li>
                         <li class="breadcrumb-item active">Tanya Jawab</li>
                     </ol>
                 </div>
@@ -23,31 +23,24 @@
     <!-- Main content -->
     <section class="content">
         <div class="container-fluid">
-            @if (session('success'))
-                <script>
-                    document.addEventListener('DOMContentLoaded', function() {
-                        showToast('success', '{{ session('success') }}');
-                    });
-                </script>
-            @endif
-
             <div class="card">
                 <div class="card-header">
-                    <h3 class="card-title">Daftar FAQ</h3>
-                    <div class="card-tools">
-                        <a href="{{ route('admin.tanya-jawab.create') }}" class="btn btn-primary btn-sm">
-                            <i class="fas fa-plus"></i> Tambah Tanya Jawab
-                        </a>
+                    <div class="row align-items-center">
+                        <div class="col-10 col-md-8">
+                            <form id="filterFaqsForm" method="GET" action="{{ route((Auth::user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'tanya-jawab.index') }}">
+                                <input type="search" name="search" class="form-control form-control-sm"
+                                       placeholder="Cari pertanyaan, jawaban, atau kategori..." value="{{ request('search') }}" autocomplete="off">
+                            </form>
+                        </div>
+                        <div class="col-2 col-md-4 text-right">
+                            <a href="{{ route((Auth::user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'tanya-jawab.create') }}" class="btn btn-primary btn-aksi" title="Tambah Tanya Jawab" aria-label="Tambah Tanya Jawab">
+                                <i class="fas fa-plus"></i>
+                            </a>
+                        </div>
                     </div>
                 </div>
+                <div id="faqsTableContainer">
                 <div class="card-body">
-                    @if (session('success'))
-                        <div class="alert alert-success alert-dismissible">
-                            <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
-                            {{ session('success') }}
-                        </div>
-                    @endif
-
                     <div class="table-responsive">
                         <table class="table table-bordered table-striped">
                             <thead>
@@ -62,26 +55,23 @@
                             <tbody>
                                 @foreach ($faqs as $faq)
                                     <tr>
-                                        <td>{{ $loop->iteration }}</td>
+                                        <td>{{ $faqs->firstItem() + $loop->index }}</td>
                                         <td>{{ $faq->category }}</td>
-                                        <td>{!! Str::limit(strip_tags($faq->question), 80) !!}</td>
-                                        <td>{!! Str::limit(strip_tags($faq->answer), 100) !!}</td>
-                                        <td>
-                                            <div class="btn-group" role="group">
-                                                <a href="{{ route('admin.tanya-jawab.edit', $faq) }}"
-                                                    class="btn btn-warning btn-sm" title="Edit">
+                                        <td>{{ Str::limit(strip_tags($faq->question), 80) }}</td>
+                                        <td>{{ Str::limit(strip_tags($faq->answer), 100) }}</td>
+                                        <td class="text-center">
+                                            <div class="aksi-group">
+                                                <a href="{{ route((Auth::user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'tanya-jawab.edit', $faq) }}"
+                                                    class="btn btn-warning btn-aksi" title="Edit FAQ" aria-label="Edit FAQ">
                                                     <i class="fas fa-edit"></i>
                                                 </a>
-                                                <form action="{{ route('admin.tanya-jawab.destroy', $faq) }}" method="POST"
-                                                    class="d-inline">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="btn btn-danger btn-sm"
-                                                        onclick="return confirm('Yakin ingin menghapus FAQ ini?')"
-                                                        title="Hapus">
-                                                        <i class="fas fa-trash"></i>
-                                                    </button>
-                                                </form>
+                                                <button type="button" class="btn btn-danger btn-aksi"
+                                                    data-delete-url="{{ route('admin.tanya-jawab.destroy', $faq) }}"
+                                                    data-delete-label="{{ Str::limit(strip_tags($faq->question), 50) }}"
+                                                    onclick="window.kfConfirmDeleteBtn(this)"
+                                                    title="Hapus FAQ" aria-label="Hapus FAQ">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
                                             </div>
                                         </td>
                                     </tr>
@@ -97,7 +87,13 @@
                         </div>
                     </div>
                 @endif
+                </div>
             </div>
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    window.kfBindLiveSearch('#filterFaqsForm', '#faqsTableContainer');
+                });
+            </script>
         </div>
     </section>
 

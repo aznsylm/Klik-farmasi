@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends(Auth::user()->isSuperAdmin() ? 'layouts.superadmin' : 'layouts.admin')
 
 @section('title', 'Kelola Testimoni')
 
@@ -12,7 +12,7 @@
                 </div>
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="{{ route((Auth::user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'dashboard') }}">Dashboard</a></li>
                         <li class="breadcrumb-item active">Testimoni</li>
                     </ol>
                 </div>
@@ -25,22 +25,22 @@
         <div class="container-fluid">
             <div class="card">
                 <div class="card-header">
-                    <h3 class="card-title">Daftar Testimoni</h3>
-                    <div class="card-tools">
-                        <a href="{{ route('admin.testimoni.create') }}" class="btn btn-primary btn-sm">
-                            <i class="fas fa-plus"></i> Tambah Testimoni
-                        </a>
+                    <div class="row align-items-center">
+                        <div class="col-10 col-md-8">
+                            <form id="filterTestimonialsForm" method="GET" action="{{ route((Auth::user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'testimoni.index') }}">
+                                <input type="search" name="search" class="form-control form-control-sm"
+                                       placeholder="Cari nama atau isi testimoni..." value="{{ request('search') }}" autocomplete="off">
+                            </form>
+                        </div>
+                        <div class="col-2 col-md-4 text-right">
+                            <a href="{{ route((Auth::user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'testimoni.create') }}" class="btn btn-primary btn-aksi" title="Tambah Testimoni" aria-label="Tambah Testimoni">
+                                <i class="fas fa-plus"></i>
+                            </a>
+                        </div>
                     </div>
                 </div>
+                <div id="testimonialsTableContainer">
                 <div class="card-body">
-                    @if (session('success'))
-                        <script>
-                            document.addEventListener('DOMContentLoaded', function() {
-                                showToast('success', '{{ session('success') }}');
-                            });
-                        </script>
-                    @endif
-
                     <div class="table-responsive">
                         <table class="table table-bordered table-striped">
                             <thead>
@@ -54,25 +54,22 @@
                             <tbody>
                                 @foreach ($testimonials as $testimonial)
                                     <tr>
-                                        <td>{{ $loop->iteration }}</td>
-                                        <td>{!! Str::limit($testimonial->quote, 100) !!}</td>
+                                        <td>{{ $testimonials->firstItem() + $loop->index }}</td>
+                                        <td>{{ Str::limit(strip_tags($testimonial->quote), 100) }}</td>
                                         <td>{{ $testimonial->name }}</td>
-                                        <td>
-                                            <div class="btn-group" role="group">
-                                                <a href="{{ route('admin.testimoni.edit', $testimonial->id) }}"
-                                                    class="btn btn-warning btn-sm" title="Edit">
+                                        <td class="text-center">
+                                            <div class="aksi-group">
+                                                <a href="{{ route((Auth::user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'testimoni.edit', $testimonial->id) }}"
+                                                    class="btn btn-warning btn-aksi" title="Edit Testimoni" aria-label="Edit Testimoni">
                                                     <i class="fas fa-edit"></i>
                                                 </a>
-                                                <form action="{{ route('admin.testimoni.destroy', $testimonial->id) }}"
-                                                    method="POST" class="d-inline">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="btn btn-danger btn-sm"
-                                                        onclick="return confirm('Yakin ingin menghapus testimonial ini?')"
-                                                        title="Hapus">
-                                                        <i class="fas fa-trash"></i>
-                                                    </button>
-                                                </form>
+                                                <button type="button" class="btn btn-danger btn-aksi"
+                                                    data-delete-url="{{ route('admin.testimoni.destroy', $testimonial->id) }}"
+                                                    data-delete-label="{{ $testimonial->name }}"
+                                                    onclick="window.kfConfirmDeleteBtn(this)"
+                                                    title="Hapus Testimoni" aria-label="Hapus Testimoni">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
                                             </div>
                                         </td>
                                     </tr>
@@ -88,7 +85,13 @@
                         </div>
                     </div>
                 @endif
+                </div>
             </div>
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    window.kfBindLiveSearch('#filterTestimonialsForm', '#testimonialsTableContainer');
+                });
+            </script>
         </div>
     </section>
 

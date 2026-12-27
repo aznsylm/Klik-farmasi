@@ -178,7 +178,7 @@
                     <button type="button" class="btn btn-primary w-100" id="tambahObat">
                         <i class="bi bi-plus-circle me-2"></i>
                         @auth
-                            {{ auth()->user()->puskesmas === 'godean_2' ? 'Tambah Suplemen Pertama' : 'Tambah Obat Pertama' }}
+                            {{ auth()->user()->isSuplemenMode() ? 'Tambah Suplemen Pertama' : 'Tambah Obat Pertama' }}
                         @else
                             Tambah Obat Pertama
                         @endauth
@@ -218,7 +218,7 @@
                     <small class="text-muted">
                         <span id="obatCounter">
                             @auth
-                                {{ auth()->user()->puskesmas === 'godean_2' ? '0/5 suplemen' : '0/5 obat' }}
+                                {{ auth()->user()->isSuplemenMode() ? '0/5 suplemen' : '0/5 obat' }}
                             @else
                                 0/5 obat
                             @endauth
@@ -300,12 +300,8 @@
                     <p class="text-muted mb-4">Masuk untuk menyimpan dan mengelola pengingat obat Anda dengan aman</p>
                     <div class="d-grid gap-3">
                         <a href="{{ route('login') }}" class="btn btn-primary btn-lg">
-                            <i class="bi bi-box-arrow-in-right me-2"></i>
-                            Masuk ke Akun
-                        </a>
-                        <a href="{{ route('register') }}" class="btn btn-outline-primary btn-lg">
-                            <i class="bi bi-person-plus me-2"></i>
-                            Daftar Gratis
+                            <i class="bi bi-google me-2"></i>
+                            Masuk dengan Google
                         </a>
                     </div>
                 </div>
@@ -336,14 +332,18 @@
             const tekananDarahHidden = document.getElementById('tekananDarah');
             const obatCounter = document.getElementById('obatCounter');
 
-            // Check user's puskesmas for conditional logic
+            // Check user's puskesmas mode (obat | suplemen | keduanya)
             @auth
-            const isGodean2 = {{ auth()->user()->puskesmas === 'godean_2' ? 'true' : 'false' }};
+            const reminderMode = '{{ auth()->user()->modePengingat() }}';
+            const isGodean2 = reminderMode === 'suplemen';
+            const isKeduanya = reminderMode === 'keduanya';
         @else
+            const reminderMode = 'obat';
             const isGodean2 = false;
+            const isKeduanya = false;
         @endauth
 
-        // Set required attributes based on puskesmas
+        // Set required attributes based on puskesmas mode
         const suplemenRequired = isGodean2 ? 'required' : '';
 
         // Daftar obat
@@ -411,8 +411,8 @@
             const obatDiv = document.createElement('div');
             obatDiv.className = 'medicine-item border rounded p-3 mb-3';
 
-            const itemType = isGodean2 ? 'Suplemen' : 'Obat';
-            const obatRequired = isGodean2 ? '' : 'required';
+            const itemType = isGodean2 ? 'Suplemen' : (isKeduanya ? 'Obat / Suplemen' : 'Obat');
+            const obatRequired = (isGodean2 || isKeduanya) ? '' : 'required';
             const suplemenRequired = isGodean2 ? 'required' : '';
 
             obatDiv.innerHTML = `
@@ -430,7 +430,7 @@
                     <div class="row g-2">
                         <div class="col-md-12 form-group">
                             <select class="form-select" name="namaObat[]" ${obatRequired}>
-                                <option value="">-- ${isGodean2 ? 'Pilih Obat (Opsional)' : 'Pilih Obat'} --</option>
+                                <option value="">-- ${(isGodean2 || isKeduanya) ? 'Pilih Obat (Opsional)' : 'Pilih Obat'} --</option>
                                 ${daftarObat.map(obat => `<option value="${obat}">${obat}</option>`).join('')}
                             </select>
                         </div>

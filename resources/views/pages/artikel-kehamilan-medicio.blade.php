@@ -18,7 +18,7 @@
     <!-- Custom CSS for articles -->
     <style>
         .article-hero {
-            background: linear-gradient(135deg, #0d7d8c 0%, #89cef4 100%);
+            background: #0F766E;
             padding: 80px 0;
             color: white;
         }
@@ -59,7 +59,7 @@
         }
 
         .article-category {
-            background: #0b5e91;
+            background: #0F766E;
             color: white;
             padding: 5px 12px;
             border-radius: 15px;
@@ -82,7 +82,7 @@
         }
 
         .article-title a:hover {
-            color: #0b5e91;
+            color: #0F766E;
         }
 
         .article-excerpt {
@@ -92,7 +92,7 @@
         }
 
         .read-more {
-            background: #0b5e91;
+            background: #0F766E;
             color: white;
             padding: 10px 20px;
             border-radius: 25px;
@@ -129,7 +129,7 @@
         }
 
         .breadcrumb-style .breadcrumb-item a {
-            color: #0b5e91;
+            color: #0F766E;
             text-decoration: none;
         }
 
@@ -208,7 +208,7 @@
                                     </a>
                                 </h3>
                                 <div class="article-excerpt">
-                                    {!! Str::words($latestArticle->content, 30, '...') !!}
+                                    {{ Str::words(strip_tags($latestArticle->content), 30, '...') }}
                                 </div>
                                 <div class="article-meta">
                                     <small class="text-muted">
@@ -227,6 +227,8 @@
                 </div>
             </div>
         </section>
+
+@include('components.public-search-bar', ['action' => route('artikel.kehamilan'), 'placeholder' => 'Cari artikel hipertensi kehamilan...'])
     @endif
 
     <!-- Articles Grid Section -->
@@ -254,7 +256,7 @@
                                     </a>
                                 </h4>
                                 <div class="article-excerpt">
-                                    {!! Str::words($article->content, 20, '...') !!}
+                                    {{ Str::words(strip_tags($article->content), 20, '...') }}
                                 </div>
                                 <div class="article-meta">
                                     <small class="text-muted">
@@ -282,53 +284,8 @@
 
             <!-- Pagination -->
             @if ($otherArticles->hasPages())
-                <div class="pagination-wrapper text-center mt-5" data-aos="fade-up">
-                    <nav aria-label="Page navigation">
-                        <ul class="pagination justify-content-center">
-                            {{-- Previous Page Link --}}
-                            @if ($otherArticles->onFirstPage())
-                                <li class="page-item disabled">
-                                    <span class="page-link">
-                                        <i class="bi bi-chevron-left"></i>
-                                    </span>
-                                </li>
-                            @else
-                                <li class="page-item">
-                                    <a class="page-link" href="{{ $otherArticles->previousPageUrl() }}">
-                                        <i class="bi bi-chevron-left"></i>
-                                    </a>
-                                </li>
-                            @endif
-
-                            {{-- Pagination Elements --}}
-                            @foreach ($otherArticles->getUrlRange(1, $otherArticles->lastPage()) as $page => $url)
-                                @if ($page == $otherArticles->currentPage())
-                                    <li class="page-item active">
-                                        <span class="page-link">{{ $page }}</span>
-                                    </li>
-                                @else
-                                    <li class="page-item">
-                                        <a class="page-link" href="{{ $url }}">{{ $page }}</a>
-                                    </li>
-                                @endif
-                            @endforeach
-
-                            {{-- Next Page Link --}}
-                            @if ($otherArticles->hasMorePages())
-                                <li class="page-item">
-                                    <a class="page-link" href="{{ $otherArticles->nextPageUrl() }}">
-                                        <i class="bi bi-chevron-right"></i>
-                                    </a>
-                                </li>
-                            @else
-                                <li class="page-item disabled">
-                                    <span class="page-link">
-                                        <i class="bi bi-chevron-right"></i>
-                                    </span>
-                                </li>
-                            @endif
-                        </ul>
-                    </nav>
+                <div class="pagination-wrapper d-flex justify-content-center mt-5" data-aos="fade-up">
+                    {{ $otherArticles->onEachSide(1)->links('pagination::bootstrap-5') }}
                 </div>
             @endif
         </div>

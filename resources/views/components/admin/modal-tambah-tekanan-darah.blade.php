@@ -8,7 +8,7 @@
                     <span>&times;</span>
                 </button>
             </div>
-            <form id="tambahTekananDarahForm" action="{{ route('admin.tekanan-darah.store') }}" method="POST">
+            <form id="tambahTekananDarahForm" action="{{ route('admin.tekanan-darah.store') }}" method="POST" data-no-lock="true">
                 @csrf
                 <input type="hidden" name="user_id" id="hiddenUserId" value="{{ $user->id ?? '' }}">
                 <div class="modal-body">
@@ -22,7 +22,7 @@
                             <div class="form-group">
                                 <label class="form-label">Sistol (mmHg)</label>
                                 <input type="number" class="form-control" id="tambahSistol" name="sistol"
-                                    min="70" max="250" required placeholder="120">
+                                    min="60" max="260" required placeholder="120">
                                 <div class="invalid-feedback" id="tambahSistolError"></div>
                             </div>
                         </div>
@@ -30,7 +30,7 @@
                             <div class="form-group">
                                 <label class="form-label">Diastol (mmHg)</label>
                                 <input type="number" class="form-control" id="tambahDiastol" name="diastol"
-                                    min="40" max="150" required placeholder="80">
+                                    min="40" max="160" required placeholder="80">
                                 <div class="invalid-feedback" id="tambahDiastolError"></div>
                             </div>
                         </div>
@@ -40,8 +40,8 @@
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">
                         Batal
                     </button>
-                    <button type="submit" class="btn btn-success" id="tambahTekananBtn">
-                        Tambah Data
+                    <button type="submit" class="btn btn-primary font-weight-bold" id="tambahTekananBtn">
+                        Simpan
                     </button>
                 </div>
             </form>

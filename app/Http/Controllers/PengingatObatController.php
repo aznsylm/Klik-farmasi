@@ -149,25 +149,29 @@ class PengingatObatController extends Controller
         }
 
         $rules = [
-            'sistol' => 'required|integer|min:50|max:250',
-            'diastol' => 'required|integer|min:50|max:150',
+            'sistol' => 'required|integer|min:60|max:260|gt:diastol',
+            'diastol' => 'required|integer|min:40|max:160',
             'tanggal_mulai' => 'nullable|date|after_or_equal:today',
             'waktuMinum' => 'required|array|min:1|max:5',
             'jumlahObat' => 'required|array|min:1|max:5',
         ];
 
-        // Conditional validation based on puskesmas
-        if ($user->puskesmas === 'godean_2') {
-            // For Godean 2: suplemen is required, namaObat is optional
+        // Validasi 3 mode pengingat (obat, suplemen, keduanya)
+        $mode = $user->modePengingat();
+        if ($mode === 'suplemen') {
             $rules['suplemen'] = 'required|array|min:1|max:5';
             $rules['namaObat'] = 'nullable|array|max:5';
+        } elseif ($mode === 'keduanya') {
+            $rules['namaObat'] = 'required_without:suplemen|nullable|array|max:5';
+            $rules['suplemen'] = 'required_without:namaObat|nullable|array|max:5';
         } else {
-            // For others: namaObat is required, suplemen is optional
             $rules['namaObat'] = 'required|array|min:1|max:5';
             $rules['suplemen'] = 'nullable|array|max:5';
         }
-        
-        $request->validate($rules);
+
+        $request->validate($rules, [
+            'sistol.gt' => 'Nilai Sistol harus lebih besar daripada Diastol.',
+        ]);
         
         // Combine sistol and diastol
         $request->merge([
@@ -239,8 +243,8 @@ class PengingatObatController extends Controller
 
             // For Godean 2: suplemen is primary, namaObat is optional
             // For others: namaObat is primary, suplemen is optional
-            if ($user->puskesmas === 'godean_2') {
-                // Skip if suplemen is empty (required for Godean 2)
+            if ($user->isSuplemenMode()) {
+                // Skip if suplemen is empty (required for suplemen mode)
                 if (empty($suplemen)) continue;
             } else {
                 // Skip if namaObat is empty (required for others)

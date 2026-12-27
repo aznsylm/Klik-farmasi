@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends(Auth::user()->isSuperAdmin() ? 'layouts.superadmin' : 'layouts.admin')
 
 @section('title', 'Edit Artikel')
 
@@ -12,8 +12,8 @@
                 </div>
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
-                        <li class="breadcrumb-item"><a href="{{ route('admin.artikel.index') }}">Artikel</a></li>
+                        <li class="breadcrumb-item"><a href="{{ route((Auth::user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'dashboard') }}">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="{{ route((Auth::user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'artikel.index') }}">Artikel</a></li>
                         <li class="breadcrumb-item active">Edit</li>
                     </ol>
                 </div>
@@ -29,7 +29,7 @@
                 <div class="card-header">
                     <h3 class="card-title"><i class="fas fa-edit mr-1"></i> Form Edit Artikel</h3>
                     <div class="card-tools">
-                        <a href="{{ route('admin.artikel.index') }}" class="btn btn-secondary btn-sm">
+                        <a href="{{ route((Auth::user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'artikel.index') }}" class="btn btn-secondary btn-sm">
                             <i class="fas fa-arrow-left"></i> Kembali
                         </a>
                     </div>
@@ -122,7 +122,7 @@
 
                         <div class="text-right mt-4">
                             <button type="submit" class="btn btn-success">
-                                <i class="fas fa-save mr-1"></i> Simpan Perubahan
+                                <i class="fas fa-save mr-1"></i> Simpan
                             </button>
                         </div>
                     </form>

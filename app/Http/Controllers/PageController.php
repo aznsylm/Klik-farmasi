@@ -28,9 +28,9 @@ class PageController extends Controller
 
     public function berandaMedicio()
     {
-        // Ambil semua artikel dari database
+        // Ambil 3 artikel terbaru & batasi 10 testimoni terbaru agar slider Beranda tetap ringan
         $articles = Article::latest()->take(3)->get();
-        $testimonials = Testimonial::latest()->get();
+        $testimonials = Testimonial::latest()->take(10)->get();
         
         // Ambil 5 FAQ acak dari database (gabungan kehamilan dan non-kehamilan)
         $faqs = Faq::inRandomOrder()->take(5)->get();
@@ -154,9 +154,12 @@ class PageController extends Controller
 
     public function trackDownload($id)
     {
+        // Validasi keberadaan data unduhan terlebih dahulu sebelum mencatat log akses
+        $download = Download::findOrFail($id);
+
         // Track download access untuk pasien yang login
         if (Auth::check() && Auth::user()->role === 'pasien') {
-            $existingRead = DownloadRead::where('download_id', $id)
+            $existingRead = DownloadRead::where('download_id', $download->id)
                                       ->where('user_id', Auth::id())
                                       ->first();
             
@@ -166,7 +169,7 @@ class PageController extends Controller
             } else {
                 // Create new record for first-time reader
                 DownloadRead::create([
-                    'download_id' => $id,
+                    'download_id' => $download->id,
                     'user_id' => Auth::id(),
                     'access_count' => 1
                 ]);
@@ -174,7 +177,6 @@ class PageController extends Controller
         }
 
         // Redirect to actual download file
-        $download = Download::findOrFail($id);
         return redirect()->away($download->file_link);
     }
 
@@ -202,66 +204,101 @@ class PageController extends Controller
     }
 
     // Medicio Template Methods
-    public function artikelKehamilanMedicio()
+    public function artikelKehamilanMedicio(Request $request)
     {
-        // Ambil artikel terbaru untuk hipertensi kehamilan
-        $latestArticle = Article::where('article_type', 'kehamilan')->latest()->first();
+        $search = trim((string) $request->query('search', ''));
+        $latestArticle = $search === ''
+            ? Article::where('article_type', 'kehamilan')->latest()->first()
+            : null;
 
-        // Ambil artikel lainnya untuk hipertensi kehamilan dengan pagination
         $otherArticles = Article::where('article_type', 'kehamilan')
-                        ->latest()
-                        ->when($latestArticle, function($query) use ($latestArticle) {
-                            return $query->where('id', '!=', $latestArticle->id);
-                        })
-                        ->paginate(9); // 9 artikel per halaman
+            ->when($search !== '', function ($q) use ($search) {
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('title', 'like', "%{$search}%")
+                        ->orWhere('category', 'like', "%{$search}%")
+                        ->orWhere('content', 'like', "%{$search}%");
+                });
+            })
+            ->when($latestArticle, fn($q) => $q->where('id', '!=', $latestArticle->id))
+            ->latest()
+            ->paginate(9)
+            ->withQueryString();
 
         return view('pages.artikel-kehamilan-medicio', compact('latestArticle', 'otherArticles'));
     }
 
-    public function artikelNonKehamilanMedicio()
+    public function artikelNonKehamilanMedicio(Request $request)
     {
-        // Ambil artikel terbaru untuk hipertensi non-kehamilan
-        $latestArticle = Article::where('article_type', 'non-kehamilan')->latest()->first();
+        $search = trim((string) $request->query('search', ''));
+        $latestArticle = $search === ''
+            ? Article::where('article_type', 'non-kehamilan')->latest()->first()
+            : null;
 
-        // Ambil artikel lainnya untuk hipertensi non-kehamilan dengan pagination
         $otherArticles = Article::where('article_type', 'non-kehamilan')
-                        ->latest()
-                        ->when($latestArticle, function($query) use ($latestArticle) {
-                            return $query->where('id', '!=', $latestArticle->id);
-                        })
-                        ->paginate(9); // 9 artikel per halaman
+            ->when($search !== '', function ($q) use ($search) {
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('title', 'like', "%{$search}%")
+                        ->orWhere('category', 'like', "%{$search}%")
+                        ->orWhere('content', 'like', "%{$search}%");
+                });
+            })
+            ->when($latestArticle, fn($q) => $q->where('id', '!=', $latestArticle->id))
+            ->latest()
+            ->paginate(9)
+            ->withQueryString();
 
         return view('pages.artikel-non-kehamilan-medicio', compact('latestArticle', 'otherArticles'));
     }
 
-    public function tanyaJawabKehamilanMedicio()
+    public function tanyaJawabKehamilanMedicio(Request $request)
     {
-        // Ambil FAQ untuk hipertensi kehamilan
+        $search = trim((string) $request->query('search', ''));
         $faqs = Faq::where('category', 'Hipertensi Kehamilan')
-                   ->orderBy('created_at', 'desc')
-                   ->get();
+            ->when($search !== '', function ($q) use ($search) {
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('question', 'like', "%{$search}%")
+                        ->orWhere('answer', 'like', "%{$search}%");
+                });
+            })
+            ->orderBy('created_at', 'desc')
+            ->paginate(10)
+            ->withQueryString();
 
         return view('pages.tanya-jawab-kehamilan-medicio', compact('faqs'));
     }
 
-    public function tanyaJawabNonKehamilanMedicio()
+    public function tanyaJawabNonKehamilanMedicio(Request $request)
     {
-        // Ambil FAQ untuk hipertensi non-kehamilan
+        $search = trim((string) $request->query('search', ''));
         $faqs = Faq::where('category', 'Hipertensi Non-Kehamilan')
-                   ->orderBy('created_at', 'desc')
-                   ->get();
+            ->when($search !== '', function ($q) use ($search) {
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('question', 'like', "%{$search}%")
+                        ->orWhere('answer', 'like', "%{$search}%");
+                });
+            })
+            ->orderBy('created_at', 'desc')
+            ->paginate(10)
+            ->withQueryString();
 
         return view('pages.tanya-jawab-non-kehamilan-medicio', compact('faqs'));
     }
 
-    public function unduhanMedicio()
+    public function unduhanMedicio(Request $request)
     {
-        // Ambil data unduhan dengan pagination (9 items per page untuk 3x3 grid)
-        $downloads = Download::orderBy('created_at', 'desc')->paginate(9);
-        
-        // Total count untuk stats
+        $search = trim((string) $request->query('search', ''));
+        $downloads = Download::when($search !== '', function ($q) use ($search) {
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('title', 'like', "%{$search}%")
+                        ->orWhere('description', 'like', "%{$search}%");
+                });
+            })
+            ->orderBy('created_at', 'desc')
+            ->paginate(9)
+            ->withQueryString();
+
         $totalDownloads = Download::count();
-        
+
         return view('pages.unduhan-medicio', compact('downloads', 'totalDownloads'));
     }
 
@@ -275,11 +312,19 @@ class PageController extends Controller
         return view('pages.pengingat-medicio');
     }
 
-    public function beritaMedicio()
+    public function beritaMedicio(Request $request)
     {
-        // Ambil berita terbaru dengan pagination
-        $news = News::latest()->paginate(9);
-        
+        $search = trim((string) $request->query('search', ''));
+        $news = News::when($search !== '', function ($q) use ($search) {
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('title', 'like', "%{$search}%")
+                        ->orWhere('source', 'like', "%{$search}%");
+                });
+            })
+            ->latest()
+            ->paginate(9)
+            ->withQueryString();
+
         return view('pages.berita-medicio', compact('news'));
     }
 

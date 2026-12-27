@@ -29,8 +29,8 @@
 
     <style>
         :root {
-            --primary-color: #0b5e91;
-            --primary-hover: #094b74;
+            --primary-color: #0F766E;
+            --primary-hover: #115E59;
         }
 
         /* Custom Klik Farmasi Colors */
@@ -46,6 +46,19 @@
         .btn-primary:hover {
             background-color: var(--primary-hover);
             border-color: var(--primary-hover);
+        }
+
+        .btn-outline-primary {
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .btn-outline-primary:hover,
+        .btn-outline-primary:focus,
+        .btn-outline-primary.active {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
         }
 
         .navbar-primary {
@@ -135,10 +148,46 @@
         }
 
         /* Responsive adjustments */
-        @media (max-width: 768px) {
+        @media (max-width: 767.98px) {
             .content-wrapper {
                 margin-left: 0 !important;
+                padding-bottom: 72px;
             }
+            .main-footer {
+                margin-bottom: 60px;
+            }
+        }
+        .kf-mobile-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: #ffffff;
+            border-top: 1px solid #E2E8F0;
+            display: flex;
+            z-index: 1035;
+        }
+        .kf-mobile-nav a {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #64748B;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .kf-mobile-nav a i {
+            font-size: 1.05rem;
+            margin-bottom: 2px;
+        }
+        .kf-mobile-nav a.active {
+            color: #0F766E;
+        }
+        @media print {
+            .kf-mobile-nav { display: none !important; }
         }
     </style>
     @yield('additional_css')
@@ -146,16 +195,6 @@
 
 <body class="hold-transition sidebar-mini layout-fixed">
     <div class="wrapper">
-        <!-- Preloader -->
-        <div class="preloader flex-column justify-content-center align-items-center">
-            <div class="dots-loader">
-                <div class="dot"></div>
-                <div class="dot"></div>
-                <div class="dot"></div>
-            </div>
-            <div class="mt-3 font-weight-bold" style="color: #0b5e91;">Memuat...</div>
-        </div>
-
         <!-- Navbar -->
         <nav class="main-header navbar navbar-expand navbar-primary navbar-dark">
             <!-- Left navbar links -->
@@ -213,29 +252,56 @@
                         <li class="nav-item">
                             <a href="{{ route('pasien.dashboard') }}"
                                 class="nav-link {{ request()->routeIs('pasien.dashboard') ? 'active' : '' }}">
-                                <i class="nav-icon fas fa-tachometer-alt"></i>
-                                <p>Dashboard</p>
+                                <i class="nav-icon fas fa-home"></i>
+                                <p>Beranda</p>
                             </a>
                         </li>
+
+                        <li class="nav-header">PROGRAM &amp; RAPOR</li>
+                        @if (Auth::user()->canAccessKelas())
+                            <li class="nav-item">
+                                <a href="{{ route('pasien.kelas.index') }}"
+                                    class="nav-link {{ request()->routeIs('pasien.kelas.*') ? 'active' : '' }}">
+                                    <i class="nav-icon fas fa-graduation-cap"></i>
+                                    <p>Kelas Hipertensi</p>
+                                </a>
+                            </li>
+                        @endif
+                        <li class="nav-item">
+                            <a href="{{ route('pasien.monitoring.index') }}"
+                                class="nav-link {{ request()->routeIs('pasien.monitoring.*') ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-clipboard-check"></i>
+                                <p>Cek Bulanan</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ route('pasien.rapor.index') }}"
+                                class="nav-link {{ request()->routeIs('pasien.rapor.*') ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-file-medical-alt"></i>
+                                <p>Rapor Kesehatan</p>
+                            </a>
+                        </li>
+
+                        <li class="nav-header">LAYANAN HARIAN</li>
                         <li class="nav-item">
                             <a href="{{ route('pasien.tekanan-darah') }}"
                                 class="nav-link {{ request()->routeIs('pasien.tekanan-darah') ? 'active' : '' }}">
                                 <i class="nav-icon fas fa-chart-line"></i>
-                                <p>Tekanan Darah</p>
+                                <p>Catat Tensi</p>
                             </a>
                         </li>
                         <li class="nav-item">
                             <a href="{{ route('pasien.obat') }}"
                                 class="nav-link {{ request()->routeIs('pasien.obat') ? 'active' : '' }}">
                                 <i class="nav-icon fas fa-pills"></i>
-                                <p>Daftar Obat</p>
+                                <p>{{ Auth::user()->isSuplemenMode() ? 'Suplemen Saya' : 'Obat Saya' }}</p>
                             </a>
                         </li>
                         <li class="nav-item">
                             <a href="{{ route('pasien.konsultasi') }}"
                                 class="nav-link {{ request()->routeIs('pasien.konsultasi') ? 'active' : '' }}">
                                 <i class="nav-icon fas fa-comments"></i>
-                                <p>Konsultasi</p>
+                                <p>Tanya Apoteker</p>
                             </a>
                         </li>
                     </ul>
@@ -250,12 +316,9 @@
 
         <!-- Footer -->
         <footer class="main-footer">
-            <strong>Copyright &copy; 2025 <a href="{{ route('beranda') }}">Klik Farmasi</a>.</strong>
-            Platform Kesehatan Digital untuk Manajemen Hipertensi.
+            <strong>&copy; <a href="{{ route('beranda') }}">Klik Farmasi</a></strong> — Program Studi S1 Farmasi, Universitas Alma Ata.
             <div class="float-right d-none d-sm-inline-block">
-                <b>Version</b> 1.1.0 | Developed by <a href="https://github.com/aznsylm" target="_blank"><i
-                        class="fab fa-github"></i> Aizan</a> | <a href="https://www.linkedin.com/in/aizansyalim/"
-                    target="_blank"><i class="fab fa-linkedin"></i></a>
+                <b>Versi</b> 2.1
             </div>
         </footer>
     </div>
@@ -271,69 +334,95 @@
                     </button>
                 </div>
                 <div class="modal-body">
-                    <div class="text-center mb-4">
+                    @php
+                        $profUser = Auth::user();
+                        $profMonCount = \App\Models\MonitoringBulanan::where('user_id', $profUser->id)
+                            ->where('periode', '!=', 'baseline')
+                            ->count();
+                        $profKelasCount = $profUser->canAccessKelas()
+                            ? \App\Models\KelasMonthCompletion::where('user_id', $profUser->id)->where('passed', true)->count()
+                            : null;
+                        $profProgramLabel = match ($profUser->kelompok_rct ?? 'umum') {
+                            'intervensi' => 'Program Kelas & Pemantauan 12 Bulan',
+                            'kontrol' => 'Program Pemantauan 12 Bulan',
+                            default => 'Layanan Umum & Kelas Hipertensi',
+                        };
+                    @endphp
+                    <div class="text-center mb-3">
                         <div class="bg-primary rounded-circle d-inline-flex align-items-center justify-content-center"
-                            style="width: 80px; height: 80px; font-size: 2rem; color: white;">
-                            {{ substr(Auth::user()->name, 0, 1) }}
+                            style="width: 72px; height: 72px; font-size: 1.8rem; color: white;">
+                            {{ strtoupper(substr($profUser->name, 0, 1)) }}
+                        </div>
+                        <div class="mt-2 font-weight-bold text-dark">{{ $profUser->name }}</div>
+                        <div class="small text-muted">
+                            Kode Peserta:
+                            <button type="button" class="badge badge-light border text-dark" style="cursor: pointer;"
+                                    onclick="window.kfCopy('{{ $profUser->kode_peserta ?? '' }}', this)" title="Salin Kode Peserta">
+                                {{ $profUser->kode_peserta ?? '-' }}
+                            </button>
                         </div>
                     </div>
-                    <table class="table table-borderless">
+                    <table class="table table-sm table-borderless mb-0 small">
                         <tr>
-                            <td class="font-weight-bold">Nama:</td>
-                            <td>{{ Auth::user()->name }}</td>
+                            <td class="font-weight-bold text-muted" style="width: 40%;">Email</td>
+                            <td class="text-dark">{{ $profUser->email }}</td>
                         </tr>
                         <tr>
-                            <td class="font-weight-bold">Email:</td>
-                            <td>{{ Auth::user()->email }}</td>
+                            <td class="font-weight-bold text-muted">Usia / JK</td>
+                            <td class="text-dark">{{ $profUser->usia ?? '-' }} tahun / {{ $profUser->jenis_kelamin ?? '-' }}</td>
                         </tr>
                         <tr>
-                            <td class="font-weight-bold">Jenis Kelamin:</td>
-                            <td>{{ Auth::user()->jenis_kelamin ?? '-' }}</td>
+                            <td class="font-weight-bold text-muted">No. WhatsApp</td>
+                            <td class="text-dark">{{ $profUser->nomor_hp ? '+' . ltrim($profUser->nomor_hp, '+') : '-' }}</td>
                         </tr>
                         <tr>
-                            <td class="font-weight-bold">Usia:</td>
-                            <td>{{ Auth::user()->usia ?? '-' }} tahun</td>
+                            <td class="font-weight-bold text-muted">Unit Puskesmas</td>
+                            <td class="text-dark">{{ $profUser->puskesmasName() }}</td>
                         </tr>
                         <tr>
-                            <td class="font-weight-bold">No. HP:</td>
-                            <td>{{ Auth::user()->nomor_hp ?? '-' }}</td>
+                            <td class="font-weight-bold text-muted">Program Layanan</td>
+                            <td class="text-dark">{{ $profProgramLabel }}</td>
                         </tr>
                         <tr>
-                            <td class="font-weight-bold">Puskesmas:</td>
-                            <td>
-                                @if (Auth::user()->puskesmas == 'kalasan')
-                                    Puskesmas Kalasan
-                                @elseif(Auth::user()->puskesmas == 'godean_2')
-                                    Puskesmas Godean 2
-                                @elseif(Auth::user()->puskesmas == 'umbulharjo')
-                                    Puskesmas Umbulharjo
-                                @else
-                                    {{ Auth::user()->puskesmas ?? '-' }}
+                            <td class="font-weight-bold text-muted">Mode Pengingat</td>
+                            <td class="text-dark">{{ $profUser->reminderItemLabel() }}</td>
+                        </tr>
+                        <tr>
+                            <td class="font-weight-bold text-muted">Progres Pemantauan</td>
+                            <td class="text-dark">
+                                Cek Bulanan: {{ $profMonCount }} / 12 Bulan
+                                @if ($profKelasCount !== null)
+                                    &bull; Kelas: {{ $profKelasCount }} / 6 Bulan
                                 @endif
                             </td>
                         </tr>
                         <tr>
-                            <td class="font-weight-bold">Keterangan:</td>
-                            <td>
-                                @php
-                                    $puskesmas = strtolower(Auth::user()->puskesmas ?? '');
-                                    if (str_contains($puskesmas, 'kalasan')) {
-                                        echo 'Hipertensi Non Kehamilan';
-                                    } elseif (str_contains($puskesmas, 'godean')) {
-                                        echo 'Hipertensi Kehamilan';
-                                    } elseif (str_contains($puskesmas, 'umbulharjo')) {
-                                        echo 'Hipertensi';
-                                    } else {
-                                        echo '-';
-                                    }
-                                @endphp
-                            </td>
+                            <td class="font-weight-bold text-muted">Bergabung Sejak</td>
+                            <td class="text-dark">{{ optional($profUser->created_at)->format('d M Y') ?? '-' }}</td>
                         </tr>
                     </table>
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- Mobile Bottom Navigation (Ramah Lansia) -->
+    <nav class="kf-mobile-nav d-md-none" aria-label="Navigasi Cepat Pasien">
+        <a href="{{ route('pasien.dashboard') }}" class="{{ request()->routeIs('pasien.dashboard') ? 'active' : '' }}">
+            <i class="fas fa-home"></i><span>Beranda</span>
+        </a>
+        @if (Auth::user()->canAccessKelas())
+            <a href="{{ route('pasien.kelas.index') }}" class="{{ request()->routeIs('pasien.kelas.*') ? 'active' : '' }}">
+                <i class="fas fa-graduation-cap"></i><span>Kelas</span>
+            </a>
+        @endif
+        <a href="{{ route('pasien.monitoring.index') }}" class="{{ request()->routeIs('pasien.monitoring.*') ? 'active' : '' }}">
+            <i class="fas fa-notes-medical"></i><span>Cek Bulanan</span>
+        </a>
+        <a href="{{ route('pasien.rapor.index') }}" class="{{ request()->routeIs('pasien.rapor.*') ? 'active' : '' }}">
+            <i class="fas fa-file-medical-alt"></i><span>Rapor</span>
+        </a>
+    </nav>
 
     <!-- jQuery -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
@@ -342,17 +431,9 @@
     <!-- AdminLTE App -->
     <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
 
+    @include('components.dashboard-ux-helpers')
+
     <script>
-        // Remove preloader after page load
-        $(window).on('load', function() {
-            $('.preloader').fadeOut('slow');
-        });
-
-        // Fallback: remove preloader after 3 seconds
-        setTimeout(function() {
-            $('.preloader').fadeOut('slow');
-        }, 3000);
-
         // Toggle password visibility function (preserve existing functionality)
         function togglePassword(inputId) {
             const input = document.getElementById(inputId);

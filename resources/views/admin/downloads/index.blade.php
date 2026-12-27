@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends(Auth::user()->isSuperAdmin() ? 'layouts.superadmin' : 'layouts.admin')
 
 @section('title', 'Kelola Unduhan')
 
@@ -12,7 +12,7 @@
                 </div>
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="{{ route((Auth::user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'dashboard') }}">Dashboard</a></li>
                         <li class="breadcrumb-item active">Unduhan</li>
                     </ol>
                 </div>
@@ -25,22 +25,22 @@
         <div class="container-fluid">
             <div class="card">
                 <div class="card-header">
-                    <h3 class="card-title">Daftar Unduhan</h3>
-                    <div class="card-tools">
-                        <a href="{{ route('admin.unduhan.create') }}" class="btn btn-primary btn-sm">
-                            <i class="fas fa-plus"></i> Tambah Unduhan
-                        </a>
+                    <div class="row align-items-center">
+                        <div class="col-10 col-md-8">
+                            <form id="filterDownloadsForm" method="GET" action="{{ route((Auth::user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'unduhan.index') }}">
+                                <input type="search" name="search" class="form-control form-control-sm"
+                                       placeholder="Cari judul atau deskripsi unduhan..." value="{{ request('search') }}" autocomplete="off">
+                            </form>
+                        </div>
+                        <div class="col-2 col-md-4 text-right">
+                            <a href="{{ route((Auth::user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'unduhan.create') }}" class="btn btn-primary btn-aksi" title="Tambah Unduhan" aria-label="Tambah Unduhan">
+                                <i class="fas fa-plus"></i>
+                            </a>
+                        </div>
                     </div>
                 </div>
+                <div id="downloadsTableContainer">
                 <div class="card-body">
-                    @if (session('success'))
-                        <script>
-                            document.addEventListener('DOMContentLoaded', function() {
-                                showToast('success', '{{ session('success') }}');
-                            });
-                        </script>
-                    @endif
-
                     <div class="table-responsive">
                         <table class="table table-bordered table-striped">
                             <thead>
@@ -57,9 +57,9 @@
                             <tbody>
                                 @foreach ($downloads as $download)
                                     <tr>
-                                        <td>{{ $loop->iteration }}</td>
+                                        <td>{{ $downloads->firstItem() + $loop->index }}</td>
                                         <td>{{ $download->title }}</td>
-                                        <td>{!! Str::limit(strip_tags($download->description), 50) !!}</td>
+                                        <td>{{ Str::limit(strip_tags($download->description), 50) }}</td>
                                         <td>
                                             @if ($download->image)
                                                 <img src="{{ asset('storage/' . $download->image) }}"
@@ -84,22 +84,19 @@
                                                 <i class="fas fa-external-link-alt"></i> Lihat File
                                             </a>
                                         </td>
-                                        <td>
-                                            <div class="btn-group" role="group">
-                                                <a href="{{ route('admin.unduhan.edit', $download->id) }}"
-                                                    class="btn btn-warning btn-sm" title="Edit">
+                                        <td class="text-center">
+                                            <div class="aksi-group">
+                                                <a href="{{ route((Auth::user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'unduhan.edit', $download->id) }}"
+                                                    class="btn btn-warning btn-aksi" title="Edit Unduhan" aria-label="Edit Unduhan">
                                                     <i class="fas fa-edit"></i>
                                                 </a>
-                                                <form action="{{ route('admin.unduhan.destroy', $download->id) }}"
-                                                    method="POST" class="d-inline">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="btn btn-danger btn-sm"
-                                                        onclick="return confirm('Apakah Anda yakin ingin menghapus unduhan ini?')"
-                                                        title="Hapus">
-                                                        <i class="fas fa-trash"></i>
-                                                    </button>
-                                                </form>
+                                                <button type="button" class="btn btn-danger btn-aksi"
+                                                    data-delete-url="{{ route('admin.unduhan.destroy', $download->id) }}"
+                                                    data-delete-label="{{ $download->title }}"
+                                                    onclick="window.kfConfirmDeleteBtn(this)"
+                                                    title="Hapus Unduhan" aria-label="Hapus Unduhan">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
                                             </div>
                                         </td>
                                     </tr>
@@ -115,7 +112,13 @@
                         </div>
                     </div>
                 @endif
+                </div>
             </div>
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    window.kfBindLiveSearch('#filterDownloadsForm', '#downloadsTableContainer');
+                });
+            </script>
         </div>
     </section>
 

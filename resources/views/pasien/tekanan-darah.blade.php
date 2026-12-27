@@ -21,85 +21,60 @@
     <!-- Main content -->
     <section class="content">
         <div class="container-fluid">
-            @if (session('error'))
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    {{ session('error') }}
-                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-            @endif
-
-            @if (session('success'))
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    {{ session('success') }}
-                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-            @endif
-
             <div class="row">
                 <!-- Input Form -->
-                <div class="col-md-4">
-                    <div class="card">
-                        <div class="card-header bg-primary">
-                            <h3 class="card-title text-white"><i class="fas fa-plus mr-1"></i> Catat Tekanan Darah</h3>
+                <div class="col-md-4 mb-3">
+                    <div class="card mb-0 h-100">
+                        <div class="card-header">
+                            <h3 class="card-title font-weight-bold mb-0">Catat Tensi Harian</h3>
                         </div>
                         <div class="card-body">
-                            <form id="bloodPressureForm">
+                            <form id="bloodPressureForm" data-no-lock="true">
                                 @csrf
                                 <div class="form-group">
-                                    <label>Sistol (mmHg)</label>
-                                    <input type="number" class="form-control" id="sistol" min="70" max="250"
-                                        required>
+                                    <label class="small font-weight-bold text-dark">Angka Atas / Sistol (mmHg) <span class="text-danger">*</span></label>
+                                    <input type="number" inputmode="numeric" class="form-control" id="sistol" min="60" max="260" placeholder="Contoh: 128" required>
                                 </div>
                                 <div class="form-group">
-                                    <label>Diastol (mmHg)</label>
-                                    <input type="number" class="form-control" id="diastol" min="40" max="150"
-                                        required>
+                                    <label class="small font-weight-bold text-dark">Angka Bawah / Diastol (mmHg) <span class="text-danger">*</span></label>
+                                    <input type="number" inputmode="numeric" class="form-control" id="diastol" min="40" max="160" placeholder="Contoh: 82" required>
                                 </div>
-                                <button type="submit" class="btn btn-primary btn-block">
-                                    Simpan Data
+                                <button type="submit" class="btn btn-primary btn-block font-weight-bold" style="min-height: 44px;">
+                                    Simpan
                                 </button>
                             </form>
 
                             @php
                                 $latestTekananDarah = \App\Models\CatatanTekananDarah::where('user_id', Auth::id())
-                                    ->latest()
+                                    ->orderByDesc('created_at')
+                                    ->orderByDesc('id')
                                     ->first();
                             @endphp
                             @if ($latestTekananDarah)
-                                <div class="mt-3 p-3 bg-light rounded">
-                                    <small class="text-success font-weight-bold">
-                                        Terakhir: {{ $latestTekananDarah->sistol }}/{{ $latestTekananDarah->diastol }} mmHg
-                                        <br>
-                                        <span
-                                            class="text-muted">{{ $latestTekananDarah->created_at->format('d M Y') }}</span>
-                                    </small>
+                                <div class="mt-3 p-2 px-3 bg-light border rounded small">
+                                    <div class="text-muted">Tensi Terakhir:</div>
+                                    <strong class="text-dark">{{ $latestTekananDarah->sistol }}/{{ $latestTekananDarah->diastol }} mmHg</strong>
+                                    <span class="text-muted ml-1">({{ $latestTekananDarah->created_at->format('d M Y') }})</span>
                                 </div>
                             @endif
-                        </div>
-                    </div>
-
-                    <!-- Download PDF -->
-                    <div class="card">
-                        <div class="card-body text-center">
-                            <a href="{{ route('pasien.tekanan-darah.pdf') }}" class="btn btn-danger btn-block">
-                                <i class="fas fa-file-pdf mr-1"></i> Unduh Laporan PDF
-                            </a>
                         </div>
                     </div>
                 </div>
 
                 <!-- Chart -->
-                <div class="col-md-8">
-                    <div class="card">
+                <div class="col-md-8 mb-3">
+                    <div class="card mb-0 h-100">
                         <div class="card-header">
-                            <h3 class="card-title">Grafik Tekanan Darah</h3>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h3 class="card-title font-weight-bold mb-0">Grafik Tekanan Darah</h3>
+                                <a href="{{ route('pasien.tekanan-darah.pdf') }}" class="btn btn-danger btn-aksi"
+                                   title="Unduh Laporan Tensi (PDF)" aria-label="Unduh Laporan Tensi PDF">
+                                    <i class="fas fa-file-pdf"></i>
+                                </a>
+                            </div>
                         </div>
                         <div class="card-body">
-                            <div style="position: relative; height: 400px;">
+                            <div style="position: relative; height: 280px;">
                                 <canvas id="bloodPressureChart"></canvas>
                             </div>
                         </div>
@@ -171,9 +146,9 @@
                                                         @endif
                                                     </td>
                                                     <td>
-                                                        <button class="btn btn-warning btn-sm"
+                                                        <button class="btn btn-warning btn-aksi"
                                                             onclick="editRecord({{ $record->id }}, {{ $record->sistol }}, {{ $record->diastol }})"
-                                                            title="Edit">
+                                                            title="Edit Tekanan Darah" aria-label="Edit Tekanan Darah">
                                                             <i class="fas fa-edit"></i>
                                                         </button>
                                                     </td>
@@ -212,25 +187,23 @@
                         <span>&times;</span>
                     </button>
                 </div>
-                <form id="editForm">
+                <form id="editForm" data-no-lock="true">
                     @csrf
                     <div class="modal-body">
                         <div class="form-group">
-                            <label>Sistol (mmHg)</label>
-                            <input type="number" class="form-control" id="editSistol" min="70" max="250"
-                                required>
+                            <label class="small font-weight-bold text-dark">Angka Atas / Sistol (mmHg)</label>
+                            <input type="number" inputmode="numeric" class="form-control" id="editSistol" min="60" max="260" required>
                         </div>
-                        <div class="form-group">
-                            <label>Diastol (mmHg)</label>
-                            <input type="number" class="form-control" id="editDiastol" min="40" max="150"
-                                required>
+                        <div class="form-group mb-0">
+                            <label class="small font-weight-bold text-dark">Angka Bawah / Diastol (mmHg)</label>
+                            <input type="number" inputmode="numeric" class="form-control" id="editDiastol" min="40" max="160" required>
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-dismiss="modal">
                             Batal
                         </button>
-                        <button type="submit" class="btn btn-warning">
+                        <button type="submit" class="btn btn-primary btn-sm font-weight-bold">
                             Simpan
                         </button>
                     </div>
@@ -244,47 +217,71 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            // Load Chart
+            // Load Chart dengan dukungan filter rentang & skala adaptif untuk data 1 tahun
             const ctx = document.getElementById('bloodPressureChart');
+            let bpLineChart = null;
+            let rawChartData = null;
+
+            function renderBpChart(limit) {
+                if (!ctx || !rawChartData) return;
+                const total = rawChartData.labels.length;
+                const start = (limit > 0 && total > limit) ? total - limit : 0;
+                const labels = rawChartData.labels.slice(start);
+                const sistol = rawChartData.sistol.slice(start);
+                const diastol = rawChartData.diastol.slice(start);
+
+                if (bpLineChart) bpLineChart.destroy();
+                bpLineChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Sistol',
+                            data: sistol,
+                            borderColor: '#dc3545',
+                            backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                            tension: 0.3,
+                            pointRadius: labels.length > 30 ? 2 : 4
+                        }, {
+                            label: 'Diastol',
+                            data: diastol,
+                            borderColor: '#0F766E',
+                            backgroundColor: 'rgba(15, 118, 110, 0.1)',
+                            tension: 0.3,
+                            pointRadius: labels.length > 30 ? 2 : 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: {
+                                ticks: {
+                                    maxTicksLimit: 10,
+                                    autoSkip: true
+                                }
+                            },
+                            y: {
+                                beginAtZero: false,
+                                min: 60,
+                                max: 200
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top'
+                            }
+                        }
+                    }
+                });
+            }
+
             if (ctx) {
                 fetch('/api/blood-pressure-data')
                     .then(response => response.json())
                     .then(data => {
-                        new Chart(ctx, {
-                            type: 'line',
-                            data: {
-                                labels: data.labels,
-                                datasets: [{
-                                    label: 'Sistol',
-                                    data: data.sistol,
-                                    borderColor: '#dc3545',
-                                    backgroundColor: 'rgba(220, 53, 69, 0.1)',
-                                    tension: 0.4
-                                }, {
-                                    label: 'Diastol',
-                                    data: data.diastol,
-                                    borderColor: '#0b5e91',
-                                    backgroundColor: 'rgba(11, 94, 145, 0.1)',
-                                    tension: 0.4
-                                }]
-                            },
-                            options: {
-                                responsive: true,
-                                maintainAspectRatio: false,
-                                scales: {
-                                    y: {
-                                        beginAtZero: false,
-                                        min: 60,
-                                        max: 200
-                                    }
-                                },
-                                plugins: {
-                                    legend: {
-                                        position: 'top'
-                                    }
-                                }
-                            }
-                        });
+                        rawChartData = data;
+                        renderBpChart(30); // Default tampilkan 30 catatan terakhir agar rapi
                     })
                     .catch(err => console.error('Error loading chart:', err));
             }
@@ -318,15 +315,15 @@
                         })
                         .then(data => {
                             if (data.success) {
-                                alert('Data tekanan darah berhasil disimpan!');
-                                location.reload();
+                                window.kfToast('success', 'Data tekanan darah berhasil disimpan.');
+                                setTimeout(() => location.reload(), 600);
                             } else {
-                                alert(data.message || 'Gagal menyimpan data');
+                                window.kfToast('error', data.message || 'Gagal menyimpan data.');
                             }
                         })
                         .catch(err => {
                             console.error('Error:', err);
-                            alert('Terjadi kesalahan saat menyimpan data. Silakan coba lagi.');
+                            window.kfToast('error', 'Terjadi kesalahan saat menyimpan data.');
                         });
                 });
             }
@@ -349,8 +346,12 @@
                 editForm.addEventListener('submit', function(e) {
                     e.preventDefault();
 
-                    const sistol = document.getElementById('editSistol').value;
-                    const diastol = document.getElementById('editDiastol').value;
+                    const sistol = parseInt(document.getElementById('editSistol').value, 10);
+                    const diastol = parseInt(document.getElementById('editDiastol').value, 10);
+                    if (sistol <= diastol) {
+                        window.kfToast('error', 'Nilai Sistol harus lebih besar daripada Diastol.');
+                        return;
+                    }
                     const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
                     fetch(`/api/user-blood-pressure/${currentEditId}`, {
@@ -360,23 +361,23 @@
                                 'X-CSRF-TOKEN': token
                             },
                             body: JSON.stringify({
-                                sistol: parseInt(sistol),
-                                diastol: parseInt(diastol)
+                                sistol: sistol,
+                                diastol: diastol
                             })
                         })
                         .then(response => response.json())
                         .then(data => {
                             if (data.success) {
-                                alert('Data tekanan darah berhasil diupdate!');
+                                window.kfToast('success', 'Data tekanan darah berhasil diperbarui.');
                                 $('#editModal').modal('hide');
-                                location.reload();
+                                setTimeout(() => location.reload(), 600);
                             } else {
-                                alert(data.message || 'Gagal mengupdate data');
+                                window.kfToast('error', data.message || 'Gagal memperbarui data.');
                             }
                         })
                         .catch(err => {
                             console.error('Error:', err);
-                            alert('Terjadi kesalahan');
+                            window.kfToast('error', 'Terjadi kesalahan jaringan.');
                         });
                 });
             }

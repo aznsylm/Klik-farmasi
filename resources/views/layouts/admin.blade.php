@@ -29,8 +29,8 @@
 
     <style>
         :root {
-            --primary-color: #0b5e91;
-            --primary-hover: #094b74;
+            --primary-color: #0F766E;
+            --primary-hover: #115E59;
         }
 
         /* Custom Klik Farmasi Colors */
@@ -167,16 +167,6 @@
 
 <body class="hold-transition sidebar-mini layout-fixed">
     <div class="wrapper">
-        <!-- Preloader -->
-        <div class="preloader flex-column justify-content-center align-items-center">
-            <div class="dots-loader">
-                <div class="dot"></div>
-                <div class="dot"></div>
-                <div class="dot"></div>
-            </div>
-            <div class="mt-3 font-weight-bold" style="color: #0b5e91;">Memuat...</div>
-        </div>
-
         <!-- Navbar -->
         <nav class="main-header navbar navbar-expand navbar-primary navbar-dark">
             <!-- Left navbar links -->
@@ -196,7 +186,9 @@
                         <span class="d-none d-md-inline ml-1">{{ Auth::user()->name }}</span>
                     </a>
                     <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
-                        <span class="dropdown-item dropdown-header">Administrator</span>
+                        <span class="dropdown-item dropdown-header">
+                            {{ Auth::user()->isSuperAdmin() ? 'Super Administrator' : (Auth::user()->isMahasiswa() ? 'Mahasiswa Peneliti' : 'Admin Puskesmas') }}
+                        </span>
                         <div class="dropdown-divider"></div>
                         <a href="#" class="dropdown-item" data-toggle="modal" data-target="#modalProfilAdmin">
                             <i class="fas fa-id-card mr-2"></i> Lihat Profil
@@ -230,13 +222,39 @@
                 <nav class="mt-2">
                     <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu"
                         data-accordion="false">
-                        <li class="nav-item">
-                            <a href="{{ route('admin.dashboard') }}"
-                                class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-                                <i class="nav-icon fas fa-tachometer-alt"></i>
-                                <p>Dashboard</p>
-                            </a>
-                        </li>
+                        @if (Auth::user()->isSuperAdmin())
+                            <li class="nav-header">SUPER ADMIN</li>
+                            <li class="nav-item">
+                                <a href="{{ route('superadmin.dashboard') }}"
+                                    class="nav-link {{ request()->routeIs('superadmin.dashboard') ? 'active' : '' }}">
+                                    <i class="nav-icon fas fa-crown"></i>
+                                    <p>Dashboard Super Admin</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ route('superadmin.puskesmas.index') }}"
+                                    class="nav-link {{ request()->routeIs('superadmin.puskesmas.*') ? 'active' : '' }}">
+                                    <i class="nav-icon fas fa-hospital"></i>
+                                    <p>Kelola Puskesmas</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ route('superadmin.admin') }}"
+                                    class="nav-link {{ request()->routeIs('superadmin.admin') ? 'active' : '' }}">
+                                    <i class="nav-icon fas fa-user-shield"></i>
+                                    <p>Data Staf</p>
+                                </a>
+                            </li>
+                            <li class="nav-header">MONITORING &amp; KONTEN</li>
+                        @else
+                            <li class="nav-item">
+                                <a href="{{ route('admin.dashboard') }}"
+                                    class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+                                    <i class="nav-icon fas fa-tachometer-alt"></i>
+                                    <p>Dashboard</p>
+                                </a>
+                            </li>
+                        @endif
 
                         <li class="nav-item">
                             <a href="{{ route('admin.pasien') }}"
@@ -251,13 +269,41 @@
                             </a>
                         </li>
 
+                        @php
+                            $sidebarEsoPending = \App\Models\MonitoringBulanan::whereIn('eso_status', ['ada', 'tidak_yakin'])
+                                ->where(function ($q) {
+                                    $q->whereNull('tindak_lanjut_apoteker')->orWhere('tindak_lanjut_apoteker', '');
+                                })
+                                ->whereHas('user', function ($q) {
+                                    $q->where('role', 'pasien');
+                                    if (!Auth::user()->hasCrossPuskesmasAccess()) {
+                                        $q->where('puskesmas', Auth::user()->puskesmas);
+                                    }
+                                })
+                                ->count();
+                        @endphp
                         <li class="nav-item">
-                            <a href="{{ route('admin.kode-pendaftaran.index') }}"
-                                class="nav-link {{ request()->routeIs('admin.kode-pendaftaran.*') ? 'active' : '' }}">
-                                <i class="nav-icon fas fa-key"></i>
-                                <p>Kode Pendaftaran</p>
+                            <a href="{{ route('admin.riset.status-kelas') }}"
+                                class="nav-link {{ request()->routeIs('admin.riset.*') ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-clipboard-check"></i>
+                                <p>
+                                    Status Kelas &amp; Ekspor
+                                    @if ($sidebarEsoPending > 0)
+                                        <span class="badge badge-warning right">{{ $sidebarEsoPending }}</span>
+                                    @endif
+                                </p>
                             </a>
                         </li>
+
+                        @if (Auth::user()->canManageKurikulum())
+                            <li class="nav-item">
+                                <a href="{{ route('admin.kurikulum.index') }}"
+                                    class="nav-link {{ request()->routeIs('admin.kurikulum.*') ? 'active' : '' }}">
+                                    <i class="nav-icon fas fa-book-medical"></i>
+                                    <p>Kurikulum Kelas</p>
+                                </a>
+                            </li>
+                        @endif
 
                         <li class="nav-item">
                             <a href="{{ route('admin.artikel.index') }}"
@@ -310,12 +356,9 @@
 
         <!-- Footer -->
         <footer class="main-footer">
-            <strong>Copyright &copy; 2025 <a href="{{ route('beranda') }}">Klik Farmasi</a>.</strong>
-            Platform Kesehatan Digital untuk Manajemen Hipertensi.
+            <strong>&copy; <a href="{{ route('beranda') }}">Klik Farmasi</a></strong> — Program Studi S1 Farmasi, Universitas Alma Ata.
             <div class="float-right d-none d-sm-inline-block">
-                <b>Version</b> 1.1.0 | Developed by <a href="https://github.com/aznsylm" target="_blank"><i
-                        class="fab fa-github"></i> Aizan</a> | <a href="https://www.linkedin.com/in/aizansyalim/"
-                    target="_blank"><i class="fab fa-linkedin"></i></a>
+                <b>Versi</b> 2.1
             </div>
         </footer>
     </div>
@@ -327,17 +370,9 @@
     <!-- AdminLTE App -->
     <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
 
+    @include('components.dashboard-ux-helpers')
+
     <script>
-        // Remove preloader after page load
-        $(window).on('load', function() {
-            $('.preloader').fadeOut('slow');
-        });
-
-        // Fallback: remove preloader after 3 seconds
-        setTimeout(function() {
-            $('.preloader').fadeOut('slow');
-        }, 3000);
-
         // Toggle password visibility function (preserve existing functionality)
         function togglePassword(inputId) {
             const input = document.getElementById(inputId);

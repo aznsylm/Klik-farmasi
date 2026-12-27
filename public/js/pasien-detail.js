@@ -21,17 +21,23 @@ let originalEditDate = null;
 const validationMessages = {
     sistol: {
         required: "Sistol harus diisi",
-        min: "Sistol minimal 70 mmHg",
-        max: "Sistol maksimal 250 mmHg",
+        min: "Sistol minimal 60 mmHg",
+        max: "Sistol maksimal 260 mmHg",
         invalid: "Sistol harus berupa angka",
     },
     diastol: {
         required: "Diastol harus diisi",
         min: "Diastol minimal 40 mmHg",
-        max: "Diastol maksimal 150 mmHg",
+        max: "Diastol maksimal 160 mmHg",
         invalid: "Diastol harus berupa angka",
     },
 };
+
+function showToast(type, message) {
+    if (typeof window.kfToast === "function") {
+        window.kfToast(message, type);
+    }
+}
 
 // ========================================
 // UTILITY FUNCTIONS
@@ -161,12 +167,12 @@ function validateTekananDarah(sistol, diastol, tanggal) {
         document.getElementById("tambahSistolError").textContent =
             validationMessages.sistol.invalid;
         isValid = false;
-    } else if (sistol < 70) {
+    } else if (sistol < 60) {
         document.getElementById("tambahSistol").classList.add("is-invalid");
         document.getElementById("tambahSistolError").textContent =
             validationMessages.sistol.min;
         isValid = false;
-    } else if (sistol > 250) {
+    } else if (sistol > 260) {
         document.getElementById("tambahSistol").classList.add("is-invalid");
         document.getElementById("tambahSistolError").textContent =
             validationMessages.sistol.max;
@@ -189,10 +195,15 @@ function validateTekananDarah(sistol, diastol, tanggal) {
         document.getElementById("tambahDiastolError").textContent =
             validationMessages.diastol.min;
         isValid = false;
-    } else if (diastol > 150) {
+    } else if (diastol > 160) {
         document.getElementById("tambahDiastol").classList.add("is-invalid");
         document.getElementById("tambahDiastolError").textContent =
             validationMessages.diastol.max;
+        isValid = false;
+    } else if (sistol && diastol && sistol <= diastol) {
+        document.getElementById("tambahSistol").classList.add("is-invalid");
+        document.getElementById("tambahSistolError").textContent =
+            "Sistol harus lebih besar dari Diastol";
         isValid = false;
     }
 
@@ -236,12 +247,12 @@ function validateEditTekananDarah(sistol, diastol, tanggal) {
         document.getElementById("editSistolError").textContent =
             validationMessages.sistol.invalid;
         isValid = false;
-    } else if (sistol < 70) {
+    } else if (sistol < 60) {
         document.getElementById("editSistol").classList.add("is-invalid");
         document.getElementById("editSistolError").textContent =
             validationMessages.sistol.min;
         isValid = false;
-    } else if (sistol > 250) {
+    } else if (sistol > 260) {
         document.getElementById("editSistol").classList.add("is-invalid");
         document.getElementById("editSistolError").textContent =
             validationMessages.sistol.max;
@@ -264,10 +275,15 @@ function validateEditTekananDarah(sistol, diastol, tanggal) {
         document.getElementById("editDiastolError").textContent =
             validationMessages.diastol.min;
         isValid = false;
-    } else if (diastol > 150) {
+    } else if (diastol > 160) {
         document.getElementById("editDiastol").classList.add("is-invalid");
         document.getElementById("editDiastolError").textContent =
             validationMessages.diastol.max;
+        isValid = false;
+    } else if (sistol && diastol && sistol <= diastol) {
+        document.getElementById("editSistol").classList.add("is-invalid");
+        document.getElementById("editSistolError").textContent =
+            "Sistol harus lebih besar dari Diastol";
         isValid = false;
     }
 
@@ -553,6 +569,7 @@ function initializeFormHandlers() {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
+                    Accept: "application/json",
                     "X-CSRF-TOKEN": token,
                 },
                 body: JSON.stringify(formData),
@@ -623,6 +640,7 @@ function initializeFormHandlers() {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",
+                    Accept: "application/json",
                     "X-CSRF-TOKEN": token,
                 },
                 body: JSON.stringify(formData),

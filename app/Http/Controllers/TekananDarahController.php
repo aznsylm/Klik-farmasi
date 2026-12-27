@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CatatanTekananDarah;
+use App\Models\MonitoringBulanan;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
@@ -10,6 +11,54 @@ use Barryvdh\DomPDF\Facade\Pdf;
 
 class TekananDarahController extends Controller
 {
+    /**
+     * Sinkronisasi 2 arah TD: jika pasien sudah punya catatan monitoring_bulanan pada tanggal
+     * atau bulan yang sama, ikut perbarui nilai sistol & diastol agar Rapor 12 Bulan selalu sinkron.
+     */
+    private function syncBpToMonitoring(int $userId, int $sistol, int $diastol, Carbon $recordedAt): void
+    {
+        $dateStr = $recordedAt->toDateString();
+        $row = MonitoringBulanan::where('user_id', $userId)
+            ->whereDate('tanggal_pemeriksaan', $dateStr)
+            ->first();
+
+        if (!$row) {
+            $row = MonitoringBulanan::where('user_id', $userId)
+                ->whereYear('tanggal_pemeriksaan', $recordedAt->year)
+                ->whereMonth('tanggal_pemeriksaan', $recordedAt->month)
+                ->orderBy('tanggal_pemeriksaan', 'desc')
+                ->first();
+        }
+
+        if ($row) {
+            $row->update([
+                'sistol' => $sistol,
+                'diastol' => $diastol,
+            ]);
+        }
+    }
+
+    private function findAuthorizedPasien($userId): User
+    {
+        $query = User::where('role', 'pasien');
+
+        if (!auth()->user()->hasCrossPuskesmasAccess()) {
+            $query->where('puskesmas', auth()->user()->puskesmas);
+        }
+
+        return $query->findOrFail($userId);
+    }
+
+    private function findAuthorizedCatatan($id): CatatanTekananDarah
+    {
+        return CatatanTekananDarah::whereHas('user', function ($query) {
+            $query->where('role', 'pasien');
+            if (!auth()->user()->hasCrossPuskesmasAccess()) {
+                $query->where('puskesmas', auth()->user()->puskesmas);
+            }
+        })->findOrFail($id);
+    }
+
     private function resolveDompdfPublicPath(): string
     {
         $candidates = [];
@@ -89,8 +138,10 @@ class TekananDarahController extends Controller
             }
 
             $request->validate([
-                'sistol' => 'required|integer|min:50|max:250',
-                'diastol' => 'required|integer|min:50|max:150'
+                'sistol' => 'required|integer|min:60|max:260|gt:diastol',
+                'diastol' => 'required|integer|min:40|max:160'
+            ], [
+                'sistol.gt' => 'Nilai Sistol harus lebih besar daripada Diastol.',
             ]);
 
             $today = Carbon::now('Asia/Jakarta')->toDateString();
@@ -116,6 +167,8 @@ class TekananDarahController extends Controller
                 'sumber' => 'input_harian'
             ]);
 
+            $this->syncBpToMonitoring((int) auth()->id(), (int) $request->sistol, (int) $request->diastol, Carbon::now('Asia/Jakarta'));
+
             return response()->json([
                 'success' => true,
                 'message' => 'Data tekanan darah berhasil disimpan'
@@ -139,8 +192,10 @@ class TekananDarahController extends Controller
     {
         try {
             $validated = $request->validate([
-                'sistol' => 'required|integer|min:50|max:250',
-                'diastol' => 'required|integer|min:50|max:150'
+                'sistol' => 'required|integer|min:60|max:260|gt:diastol',
+                'diastol' => 'required|integer|min:40|max:160'
+            ], [
+                'sistol.gt' => 'Nilai Sistol harus lebih besar daripada Diastol.',
             ]);
 
             $catatan = CatatanTekananDarah::where('id', $id)
@@ -158,6 +213,13 @@ class TekananDarahController extends Controller
             $catatan->diastol = $validated['diastol'];
             $catatan->sumber = 'input_harian';
             $catatan->save();
+
+            $this->syncBpToMonitoring(
+                (int) $catatan->user_id,
+                (int) $catatan->sistol,
+                (int) $catatan->diastol,
+                Carbon::parse($catatan->created_at, 'Asia/Jakarta')
+            );
 
             return response()->json([
                 'success' => true,
@@ -219,9 +281,9 @@ class TekananDarahController extends Controller
 
     public function getAdminChartData($userId)
     {
-        $user = User::findOrFail($userId);
+        $user = $this->findAuthorizedPasien($userId);
         
-        $data = CatatanTekananDarah::where('user_id', $userId)
+        $data = CatatanTekananDarah::where('user_id', $user->id)
             ->orderBy('created_at')
             ->get();
         
@@ -253,10 +315,12 @@ class TekananDarahController extends Controller
 
     public function getAdminRecords($userId, Request $request)
     {
+        $user = $this->findAuthorizedPasien($userId);
+
         $perPage = 10;
         $page = $request->get('page', 1);
         
-        $query = CatatanTekananDarah::where('user_id', $userId)
+        $query = CatatanTekananDarah::where('user_id', $user->id)
             ->orderBy('created_at', 'desc');
             
         $total = $query->count();
@@ -286,16 +350,20 @@ class TekananDarahController extends Controller
         try {
             $request->validate([
                 'user_id' => 'required|exists:users,id',
-                'sistol' => 'required|integer|min:50|max:250',
-                'diastol' => 'required|integer|min:50|max:150',
+                'sistol' => 'required|integer|min:60|max:260|gt:diastol',
+                'diastol' => 'required|integer|min:40|max:160',
                 'tanggal' => 'required|date'
+            ], [
+                'sistol.gt' => 'Nilai Sistol harus lebih besar daripada Diastol.',
             ]);
+
+            $pasien = $this->findAuthorizedPasien($request->user_id);
 
             $inputDate = Carbon::createFromFormat('Y-m-d', $request->tanggal, 'Asia/Jakarta')->startOfDay();
             $targetDate = $inputDate->toDateString();
             
             // Check if already exists on target date (anti-redundansi) using created_at
-            $existing = CatatanTekananDarah::where('user_id', $request->user_id)
+            $existing = CatatanTekananDarah::where('user_id', $pasien->id)
                 ->whereDate('created_at', $targetDate)
                 ->where('sumber', 'admin_input')
                 ->first();
@@ -308,7 +376,7 @@ class TekananDarahController extends Controller
             }
 
             $catatan = new CatatanTekananDarah();
-            $catatan->user_id = $request->user_id;
+            $catatan->user_id = $pasien->id;
             $catatan->pengingat_obat_id = null; // Tidak terikat pengingat obat
             $catatan->sistol = $request->sistol;
             $catatan->diastol = $request->diastol;
@@ -317,10 +385,16 @@ class TekananDarahController extends Controller
             $catatan->updated_at = now();
             $catatan->save();
 
+            $this->syncBpToMonitoring((int) $pasien->id, (int) $catatan->sistol, (int) $catatan->diastol, $inputDate);
+
             return response()->json([
                 'success' => true,
                 'message' => 'Data tekanan darah berhasil ditambahkan'
             ]);
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            return response()->json(['success' => false, 'message' => 'Akses ditolak atau pasien tidak ditemukan'], 403);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json(['success' => false, 'message' => 'Validasi gagal: ' . implode(', ', $e->validator->errors()->all())], 422);
         } catch (\Exception $e) {
             \Log::error('Admin Store Error: ' . $e->getMessage());
             return response()->json(['success' => false, 'message' => 'Terjadi kesalahan saat menyimpan data: ' . $e->getMessage()], 500);
@@ -331,14 +405,16 @@ class TekananDarahController extends Controller
     {
         try {
             $request->validate([
-                'sistol' => 'required|integer|min:50|max:250',
-                'diastol' => 'required|integer|min:50|max:150',
+                'sistol' => 'required|integer|min:60|max:260|gt:diastol',
+                'diastol' => 'required|integer|min:40|max:160',
                 'tanggal' => 'required|date'
+            ], [
+                'sistol.gt' => 'Nilai Sistol harus lebih besar daripada Diastol.',
             ]);
 
             $inputDate = Carbon::createFromFormat('Y-m-d', $request->tanggal, 'Asia/Jakarta')->startOfDay();
             
-            $catatan = CatatanTekananDarah::findOrFail($id);
+            $catatan = $this->findAuthorizedCatatan($id);
             $catatan->sistol = $request->sistol;
             $catatan->diastol = $request->diastol;
             $catatan->sumber = 'admin_edit';
@@ -346,7 +422,13 @@ class TekananDarahController extends Controller
             $catatan->updated_at = now();
             $catatan->save();
 
+            $this->syncBpToMonitoring((int) $catatan->user_id, (int) $catatan->sistol, (int) $catatan->diastol, $inputDate);
+
             return response()->json(['success' => true, 'message' => 'Data berhasil diupdate']);
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            return response()->json(['success' => false, 'message' => 'Akses ditolak atau data tidak ditemukan'], 403);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json(['success' => false, 'message' => 'Validasi gagal: ' . implode(', ', $e->validator->errors()->all())], 422);
         } catch (\Exception $e) {
             \Log::error('Admin Update Error: ' . $e->getMessage());
             return response()->json(['success' => false, 'message' => 'Terjadi kesalahan saat mengupdate data: ' . $e->getMessage()], 500);
@@ -356,10 +438,12 @@ class TekananDarahController extends Controller
     public function adminDelete($id)
     {
         try {
-            $catatan = CatatanTekananDarah::findOrFail($id);
+            $catatan = $this->findAuthorizedCatatan($id);
             $catatan->delete();
 
             return response()->json(['success' => true, 'message' => 'Data berhasil dihapus']);
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            return response()->json(['success' => false, 'message' => 'Akses ditolak atau data tidak ditemukan'], 403);
         } catch (\Exception $e) {
             \Log::error('Admin Delete Error: ' . $e->getMessage());
             return response()->json(['success' => false, 'message' => 'Terjadi kesalahan saat menghapus data: ' . $e->getMessage()], 500);
@@ -368,25 +452,26 @@ class TekananDarahController extends Controller
 
     public function generatePDFReport($userId)
     {
+        $user = $this->findAuthorizedPasien($userId);
+
         try {
-            $user = User::findOrFail($userId);
             $pengingat = $user->pengingatObat()->latest()->first();
             
-            $data = CatatanTekananDarah::where('user_id', $userId)
+            $data = CatatanTekananDarah::where('user_id', $user->id)
                 ->orderBy('created_at')
                 ->get();
         
             $chartData = [];
             foreach ($data as $item) {
-                // Klasifikasi berdasarkan panduan medis
-                if ($item->sistol < 120 && $item->diastol < 80) {
-                    $category = 'NORMAL';
-                } elseif ($item->sistol >= 120 && $item->sistol <= 129 && $item->diastol < 80) {
-                    $category = 'PRE HIPERTENSI';
-                } elseif (($item->sistol >= 130 && $item->sistol <= 139) || ($item->diastol >= 80 && $item->diastol <= 89)) {
-                    $category = 'HIPERTENSI STAGE 1';
-                } else {
+                // Klasifikasi AHA/ACC dari tingkat tertinggi agar tidak salah kategori
+                if ($item->sistol >= 140 || $item->diastol >= 90) {
                     $category = 'HIPERTENSI STAGE 2';
+                } elseif ($item->sistol >= 130 || $item->diastol >= 80) {
+                    $category = 'HIPERTENSI STAGE 1';
+                } elseif ($item->sistol >= 120 && $item->diastol < 80) {
+                    $category = 'PRE HIPERTENSI';
+                } else {
+                    $category = 'NORMAL';
                 }
                 
                 $chartData[] = [
@@ -456,15 +541,15 @@ class TekananDarahController extends Controller
             $diastolData = [];
             
             foreach ($data as $item) {
-                // Klasifikasi berdasarkan panduan medis
-                if ($item->sistol < 120 && $item->diastol < 80) {
-                    $category = 'NORMAL';
-                } elseif ($item->sistol >= 120 && $item->sistol <= 129 && $item->diastol < 80) {
-                    $category = 'PRE HIPERTENSI';
-                } elseif (($item->sistol >= 130 && $item->sistol <= 139) || ($item->diastol >= 80 && $item->diastol <= 89)) {
-                    $category = 'HIPERTENSI STAGE 1';
-                } else {
+                // Klasifikasi AHA/ACC dari tingkat tertinggi agar tidak salah kategori
+                if ($item->sistol >= 140 || $item->diastol >= 90) {
                     $category = 'HIPERTENSI STAGE 2';
+                } elseif ($item->sistol >= 130 || $item->diastol >= 80) {
+                    $category = 'HIPERTENSI STAGE 1';
+                } elseif ($item->sistol >= 120 && $item->diastol < 80) {
+                    $category = 'PRE HIPERTENSI';
+                } else {
+                    $category = 'NORMAL';
                 }
                 
                 $chartData[] = [
@@ -527,7 +612,9 @@ class TekananDarahController extends Controller
     
     public function getExistingDates($userId)
     {
-        $dates = CatatanTekananDarah::where('user_id', $userId)
+        $user = $this->findAuthorizedPasien($userId);
+
+        $dates = CatatanTekananDarah::where('user_id', $user->id)
             ->get()
             ->map(function($item) {
                 return Carbon::parse($item->created_at)->format('Y-m-d');
@@ -541,7 +628,7 @@ class TekananDarahController extends Controller
 
     public function viewPDFPage($userId)
     {
-        $user = User::findOrFail($userId);
+        $user = $this->findAuthorizedPasien($userId);
         $pengingat = $user->pengingatObat()->latest()->first();
         
         $data = CatatanTekananDarah::where('user_id', $userId)

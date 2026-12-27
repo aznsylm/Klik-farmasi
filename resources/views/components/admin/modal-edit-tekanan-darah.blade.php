@@ -8,7 +8,7 @@
                     <span>&times;</span>
                 </button>
             </div>
-            <form id="editTekananDarahForm" action="" method="POST">
+            <form id="editTekananDarahForm" action="" method="POST" data-no-lock="true">
                 @csrf
                 @method('PUT')
                 <div class="modal-body">
@@ -19,14 +19,14 @@
                     </div>
                     <div class="form-group">
                         <label>Sistol (mmHg)</label>
-                        <input type="number" class="form-control" id="editSistol" name="sistol" min="70"
-                            max="250" required>
+                        <input type="number" class="form-control" id="editSistol" name="sistol" min="60"
+                            max="260" required>
                         <div class="invalid-feedback" id="editSistolError"></div>
                     </div>
                     <div class="form-group">
                         <label>Diastol (mmHg)</label>
                         <input type="number" class="form-control" id="editDiastol" name="diastol" min="40"
-                            max="150" required>
+                            max="160" required>
                         <div class="invalid-feedback" id="editDiastolError"></div>
                     </div>
                 </div>
@@ -34,8 +34,8 @@
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">
                         Batal
                     </button>
-                    <button type="submit" class="btn btn-warning">
-                        Update
+                    <button type="submit" class="btn btn-primary font-weight-bold">
+                        Simpan
                     </button>
                 </div>
             </form>

@@ -5,8 +5,8 @@
 
 /* ===== GLOBAL STYLES ===== */
 :root {
-    --primary-color: #0b5e91;
-    --secondary-color: #baa971;
+    --primary-color: #0F766E;
+    --secondary-color: #D97706;
     --success-color: #28a745;
     --danger-color: #dc3545;
     --warning-color: #ffc107;
@@ -15,9 +15,9 @@
     --dark-color: #343a40;
     --muted-color: #6c757d;
     --white: #ffffff;
-    --gradient-primary: linear-gradient(135deg, #0b5e91 0%, #1a6fa0 100%);
-    --gradient-secondary: linear-gradient(135deg, #baa971 0%, #d4c589 100%);
-    --gradient-success: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    --gradient-primary: #0F766E;
+    --gradient-secondary: #D97706;
+    --gradient-success: #059669;
     --shadow-sm: 0 4px 15px rgba(0, 0, 0, 0.08);
     --shadow-md: 0 8px 25px rgba(0, 0, 0, 0.15);
     --shadow-lg: 0 15px 35px rgba(0, 0, 0, 0.2);
@@ -186,7 +186,7 @@ p {
 }
 
 .btn-khusus:hover {
-    background: linear-gradient(135deg, #094d7a 0%, #155a8a 100%);
+    background: #115E59;
     color: var(--white);
     transform: translateY(-2px);
     box-shadow: var(--shadow-md);
@@ -209,7 +209,7 @@ p {
 }
 
 .hero-background-new {
-    background: #0B5E91;
+    background: #0F766E;
     position: absolute;
     top: 0;
     left: 0;
@@ -313,7 +313,7 @@ p {
 .section-divider {
     width: 80px;
     height: 4px;
-    background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+    background: var(--primary-color);
     border-radius: 2px;
     margin-top: 1.5rem;
 }
@@ -328,7 +328,7 @@ p {
     flex-direction: column;
     position: relative;
     overflow: hidden;
-    border: 1px solid rgba(11, 94, 145, 0.1);
+    border: 1px solid rgba(15, 118, 110, 0.1);
     transition: var(--transition);
     box-shadow: var(--shadow-sm);
 }
@@ -336,7 +336,7 @@ p {
 .enhanced-feature-card:hover {
     transform: translateY(-8px);
     box-shadow: var(--shadow-lg);
-    border-color: rgba(11, 94, 145, 0.2);
+    border-color: rgba(15, 118, 110, 0.2);
 }
 
 .feature-icon {
@@ -617,7 +617,7 @@ p {
 
 /* ===== GUIDE/PETUNJUK STYLES ===== */
 .guide-section {
-    background: linear-gradient(135deg, var(--light-color) 0%, #e9ecef 100%);
+    background: #F8FAFC;
 }
 
 .guide-card {
@@ -677,7 +677,7 @@ p {
 }
 
 .info-badge {
-    background: rgba(11, 94, 145, 0.1);
+    background: rgba(15, 118, 110, 0.1);
     color: var(--primary-color);
     padding: 0.75rem 1rem;
     border-radius: var(--border-radius);
@@ -687,7 +687,7 @@ p {
 
 /* ===== TEAM STYLES ===== */
 .team-section {
-    background: linear-gradient(135deg, var(--light-color) 0%, #e9ecef 100%);
+    background: #F8FAFC;
 }
 
 .team-title {
@@ -706,7 +706,7 @@ p {
 .title-divider {
     width: 80px;
     height: 4px;
-    background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+    background: var(--primary-color);
     border-radius: 2px;
 }
 
@@ -846,7 +846,7 @@ p {
 
 /* ===== DOWNLOAD STYLES ===== */
 .download-section {
-    background: linear-gradient(135deg, var(--light-color) 0%, #e9ecef 100%);
+    background: #F8FAFC;
 }
 
 .download-card {
@@ -888,7 +888,7 @@ p {
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(11, 94, 145, 0.8);
+    background: rgba(15, 118, 110, 0.8);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -958,7 +958,7 @@ p {
 }
 
 .btn-download:hover {
-    background: linear-gradient(135deg, #094d7a 0%, #155a8a 100%);
+    background: #115E59;
     color: var(--white);
     transform: translateY(-2px);
 }
@@ -1129,7 +1129,7 @@ p {
     border-radius: 15px;
     padding: 1.25rem;
     box-shadow: var(--shadow-sm);
-    border: 1px solid rgba(11, 94, 145, 0.1);
+    border: 1px solid rgba(15, 118, 110, 0.1);
     transition: var(--transition);
     height: 100%;
     display: flex;
@@ -1180,7 +1180,7 @@ p {
 }
 
 .member-badge {
-    background: rgba(11, 94, 145, 0.1);
+    background: rgba(15, 118, 110, 0.1);
     color: var(--primary-color);
     padding: 0.25rem 0.5rem;
     border-radius: 12px;
@@ -1308,7 +1308,7 @@ p {
     border-radius: 20px;
     padding: 1.5rem;
     box-shadow: var(--shadow-sm);
-    border: 1px solid rgba(11, 94, 145, 0.1);
+    border: 1px solid rgba(15, 118, 110, 0.1);
     transition: var(--transition);
     height: 100%;
     position: relative;
@@ -1430,7 +1430,7 @@ p {
 
 /* ===== TESTIMONIAL STYLES ===== */
 .testimonial-section {
-    background: linear-gradient(135deg, var(--light-color) 0%, #e9ecef 100%);
+    background: #F8FAFC;
 }
 
 .testimonial-card {
@@ -1513,7 +1513,7 @@ p {
     width: 12px;
     height: 12px;
     border-radius: 50%;
-    background-color: rgba(11, 94, 145, 0.3);
+    background-color: rgba(15, 118, 110, 0.3);
     border: none;
     margin: 0 6px;
     opacity: 1;
@@ -1735,7 +1735,7 @@ p {
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(11, 94, 145, 0.7);
+    background: rgba(15, 118, 110, 0.7);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1822,7 +1822,7 @@ p {
 }
 
 .section-header {
-    background: linear-gradient(135deg, var(--light-color) 0%, #e9ecef 100%);
+    background: #F8FAFC;
     border-radius: 15px;
     padding: 20px;
     margin-bottom: 30px;
@@ -1843,7 +1843,7 @@ p {
 .form-control:focus,
 .form-select:focus {
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 0.2rem rgba(11, 94, 145, 0.25);
+    box-shadow: 0 0 0 0.2rem rgba(15, 118, 110, 0.25);
 }
 
 .btn-submit {
@@ -1859,14 +1859,14 @@ p {
 }
 
 .btn-submit:hover {
-    background: linear-gradient(135deg, #20c997 0%, #28a745 100%);
+    background: #059669;
     transform: translateY(-3px);
     box-shadow: 0 15px 40px rgba(40, 167, 69, 0.4);
 }
 
 /* ===== TIM PENGELOLA STYLES ===== */
 .team-section {
-    background: linear-gradient(135deg, var(--white) 0%, var(--light-color) 100%);
+    background: #FFFFFF;
 }
 
 /* Text alignment for team page */
@@ -1891,7 +1891,7 @@ p {
     align-items: center;
     justify-content: center;
     margin: 0 auto;
-    box-shadow: 0 8px 25px rgba(11, 94, 145, 0.3);
+    box-shadow: 0 8px 25px rgba(15, 118, 110, 0.3);
 }
 
 .team-header-icon i,
@@ -1917,7 +1917,7 @@ p {
 .title-divider {
     width: 80px;
     height: 4px;
-    background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+    background: var(--primary-color);
     border-radius: 2px;
 }
 
@@ -1929,7 +1929,7 @@ p {
     transition: var(--transition);
     overflow: hidden;
     margin-bottom: 1.5rem;
-    border: 1px solid rgba(11, 94, 145, 0.1);
+    border: 1px solid rgba(15, 118, 110, 0.1);
 }
 
 .supervisor-card:hover {
@@ -1977,7 +1977,7 @@ p {
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(11, 94, 145, 0.8);
+    background: rgba(15, 118, 110, 0.8);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2027,7 +2027,7 @@ p {
 }
 
 .credential-badge {
-    background: rgba(11, 94, 145, 0.1);
+    background: rgba(15, 118, 110, 0.1);
     color: var(--primary-color);
     padding: 4px 10px;
     border-radius: 15px;
@@ -2079,7 +2079,7 @@ p {
     overflow: hidden;
     height: 100%;
     position: relative;
-    border: 1px solid rgba(11, 94, 145, 0.1);
+    border: 1px solid rgba(15, 118, 110, 0.1);
 }
 
 .team-member-card:hover {
@@ -2123,17 +2123,17 @@ p {
 }
 
 .role-badge.leader {
-    background: linear-gradient(135deg, #ffd700, #ffed4e);
+    background: #D97706;
     color: #b8860b;
 }
 
 .role-badge.member {
-    background: rgba(11, 94, 145, 0.1);
+    background: rgba(15, 118, 110, 0.1);
     color: var(--primary-color);
 }
 
 .role-badge.programmer {
-    background: linear-gradient(135deg, #28a745, #20c997);
+    background: #059669;
     color: var(--white);
 }
 
@@ -2179,7 +2179,7 @@ p {
 }
 
 .social-btn.instagram {
-    background: linear-gradient(135deg, #e4405f, #f77737);
+    background: #D97706;
     color: var(--white);
 }
 
@@ -2649,7 +2649,7 @@ p {
     background-color: var(--primary-color);
     border-color: var(--primary-color);
     color: var(--white);
-    box-shadow: 0 4px 15px rgba(11, 94, 145, 0.3);
+    box-shadow: 0 4px 15px rgba(15, 118, 110, 0.3);
 }
 
 .pagination-wrapper .page-item.disabled .page-link {

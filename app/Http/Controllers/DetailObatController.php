@@ -9,37 +9,58 @@ use Illuminate\Support\Facades\Auth;
 
 class DetailObatController extends Controller
 {
+    private function findAuthorizedPengingat($pengingatId): PengingatObat
+    {
+        return PengingatObat::with('user.puskesmasUnit')->whereHas('user', function ($query) {
+            $query->where('role', 'pasien');
+            if (!Auth::user()->hasCrossPuskesmasAccess()) {
+                $query->where('puskesmas', Auth::user()->puskesmas);
+            }
+        })->findOrFail($pengingatId);
+    }
+
+    private function findAuthorizedObat($id): DetailObatPengingat
+    {
+        return DetailObatPengingat::with('pengingatObat.user.puskesmasUnit')
+            ->whereHas('pengingatObat.user', function ($query) {
+                $query->where('role', 'pasien');
+                if (!Auth::user()->hasCrossPuskesmasAccess()) {
+                    $query->where('puskesmas', Auth::user()->puskesmas);
+                }
+            })
+            ->findOrFail($id);
+    }
+
     public function store(Request $request)
     {
-        // Get user's puskesmas to determine validation rules
-        $user = Auth::user();
-        $isGodean2 = $user && $user->puskesmas === 'godean_2';
-        
-        if ($isGodean2) {
-            // For Godean 2: suplemen required, nama_obat optional
-            $request->validate([
-                'pengingat_obat_id' => 'required|exists:pengingat_obat,id',
-                'nama_obat' => 'nullable|string|max:255',
-                'jumlah_obat' => 'required|string|max:100',
-                'waktu_minum' => 'required',
-                'suplemen' => 'required|string|max:255'
-            ]);
+        // Pastikan pengingat milik pasien yang berhak diakses admin/superadmin
+        $pengingat = $this->findAuthorizedPengingat($request->pengingat_obat_id);
+        $mode = $pengingat->user ? $pengingat->user->modePengingat() : 'obat';
+
+        $rules = [
+            'pengingat_obat_id' => 'required|exists:pengingat_obat,id',
+            'jumlah_obat' => 'required|string|max:100',
+            'waktu_minum' => ['required', 'regex:/^([01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9])?$/'],
+        ];
+
+        if ($mode === 'suplemen') {
+            $rules['suplemen'] = 'required|string|max:255';
+            $rules['nama_obat'] = 'nullable|string|max:255';
+        } elseif ($mode === 'keduanya') {
+            $rules['nama_obat'] = 'required_without:suplemen|nullable|string|max:255';
+            $rules['suplemen'] = 'required_without:nama_obat|nullable|string|max:255';
         } else {
-            // For others: nama_obat required, suplemen optional
-            $request->validate([
-                'pengingat_obat_id' => 'required|exists:pengingat_obat,id',
-                'nama_obat' => 'required|string|max:255',
-                'jumlah_obat' => 'required|string|max:100',
-                'waktu_minum' => 'required',
-                'suplemen' => 'nullable|string|max:255'
-            ]);
+            $rules['nama_obat'] = 'required|string|max:255';
+            $rules['suplemen'] = 'nullable|string|max:255';
         }
 
+        $request->validate($rules);
+
         // Get next urutan
-        $maxUrutan = DetailObatPengingat::where('pengingat_obat_id', $request->pengingat_obat_id)->max('urutan');
+        $maxUrutan = DetailObatPengingat::where('pengingat_obat_id', $pengingat->id)->max('urutan');
         
         $obat = DetailObatPengingat::create([
-            'pengingat_obat_id' => $request->pengingat_obat_id,
+            'pengingat_obat_id' => $pengingat->id,
             'nama_obat' => !empty($request->nama_obat) ? $request->nama_obat : null,
             'jumlah_obat' => $request->jumlah_obat,
             'waktu_minum' => $request->waktu_minum,
@@ -49,7 +70,6 @@ class DetailObatController extends Controller
         ]);
 
         // Auto-update pengingat status
-        $pengingat = PengingatObat::find($request->pengingat_obat_id);
         $hasActiveObat = $pengingat->detailObat()->where('status_obat', 'aktif')->exists();
         $pengingat->update(['status' => $hasActiveObat ? 'aktif' : 'tidak_aktif']);
 
@@ -63,42 +83,28 @@ class DetailObatController extends Controller
 
     public function update(Request $request, $id)
     {
-        try {
-            // Get user's puskesmas to determine validation rules
-            $user = Auth::user();
-            $isGodean2 = $user && $user->puskesmas === 'godean_2';
-            
-            \Log::info('Update obat request', [
-                'id' => $id,
-                'user_puskesmas' => $user->puskesmas,
-                'isGodean2' => $isGodean2,
-                'request_data' => $request->all()
-            ]);
-            
-            if ($isGodean2) {
-                // For Godean 2: suplemen required, nama_obat optional
-                $request->validate([
-                    'nama_obat' => 'nullable|string|max:255',
-                    'jumlah_obat' => 'required|string|max:100',
-                    'waktu_minum' => 'required',
-                    'suplemen' => 'required|string|max:255'
-                ]);
-            } else {
-                // For others: nama_obat required, suplemen optional
-                $request->validate([
-                    'nama_obat' => 'required|string|max:255',
-                    'jumlah_obat' => 'required|string|max:100',
-                    'waktu_minum' => 'required',
-                    'suplemen' => 'nullable|string|max:255'
-                ]);
-            }
-        } catch (\Exception $e) {
-            \Log::error('Update obat error: ' . $e->getMessage());
-            return response()->json(['error' => $e->getMessage()], 500);
+        $obat = $this->findAuthorizedObat($id);
+        $patient = $obat->pengingatObat?->user;
+        $mode = $patient ? $patient->modePengingat() : 'obat';
+
+        $rules = [
+            'jumlah_obat' => 'required|string|max:100',
+            'waktu_minum' => ['required', 'regex:/^([01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9])?$/'],
+        ];
+
+        if ($mode === 'suplemen') {
+            $rules['suplemen'] = 'required|string|max:255';
+            $rules['nama_obat'] = 'nullable|string|max:255';
+        } elseif ($mode === 'keduanya') {
+            $rules['nama_obat'] = 'required_without:suplemen|nullable|string|max:255';
+            $rules['suplemen'] = 'required_without:nama_obat|nullable|string|max:255';
+        } else {
+            $rules['nama_obat'] = 'required|string|max:255';
+            $rules['suplemen'] = 'nullable|string|max:255';
         }
 
-        $obat = DetailObatPengingat::findOrFail($id);
-        
+        $request->validate($rules);
+
         // Prepare data based on what's available in request
         $data = [
             'jumlah_obat' => $request->jumlah_obat,
@@ -132,7 +138,7 @@ class DetailObatController extends Controller
 
     public function destroy($id)
     {
-        $obat = DetailObatPengingat::findOrFail($id);
+        $obat = $this->findAuthorizedObat($id);
         $pengingat = $obat->pengingatObat;
         $obat->delete();
 
@@ -182,7 +188,7 @@ class DetailObatController extends Controller
             'status' => 'required|in:aktif,tidak_aktif'
         ]);
 
-        $obat = DetailObatPengingat::with('pengingatObat')->findOrFail($request->obat_id);
+        $obat = $this->findAuthorizedObat($request->obat_id);
         $obat->update(['status_obat' => $request->status]);
 
         // Update pengingat status based on obat status

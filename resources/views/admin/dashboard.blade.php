@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends(Auth::user()->isSuperAdmin() ? 'layouts.superadmin' : 'layouts.admin')
 
 @section('content')
 <!-- Content Header -->
@@ -6,12 +6,13 @@
     <div class="container-fluid">
         <div class="row mb-2">
             <div class="col-sm-6">
-                <h1 class="m-0">Dashboard Admin</h1>
+                <h1 class="m-0">
+                    {{ Auth::user()->isMahasiswa() ? 'Dashboard Mahasiswa Peneliti' : (Auth::user()->isSuperAdmin() ? 'Monitoring Operasional' : 'Dashboard Admin Puskesmas') }}
+                </h1>
             </div>
             <div class="col-sm-6">
                 <ol class="breadcrumb float-sm-right">
-                    <li class="breadcrumb-item"><a href="#">Home</a></li>
-                    <li class="breadcrumb-item active">Dashboard</li>
+                    <li class="breadcrumb-item active">Ringkasan</li>
                 </ol>
             </div>
         </div>
@@ -31,52 +32,32 @@
             </div>
             <div class="card-body">
                 <div class="row">
-                    <div class="col-md-3">
-                        <div class="small-box bg-success" style="cursor: pointer;" data-toggle="modal" data-target="#modalNormal">
-                            <div class="inner">
-                                <h3>{{ $tdStats['normal']['count'] ?? 0 }}</h3>
-                                <p>Normal</p>
-                                <small>&lt; 120/80 mmHg</small>
-                            </div>
-                            <div class="icon">
-                                <i class="fas fa-heart"></i>
-                            </div>
+                    <div class="col-6 col-md-3 mb-2 mb-md-0">
+                        <div class="p-3 rounded text-white h-100" style="cursor: pointer; background-color: #059669;" data-toggle="modal" data-target="#modalNormal">
+                            <div class="h3 font-weight-bold mb-0">{{ $tdStats['normal']['count'] ?? 0 }}</div>
+                            <div class="font-weight-bold small">Normal</div>
+                            <small>&lt; 120/80 mmHg</small>
                         </div>
                     </div>
-                    <div class="col-md-3">
-                        <div class="small-box bg-warning" style="cursor: pointer;" data-toggle="modal" data-target="#modalTinggi">
-                            <div class="inner">
-                                <h3>{{ $tdStats['tinggi']['count'] ?? 0 }}</h3>
-                                <p>Pre Hipertensi</p>
-                                <small>120-129/80-90 mmHg</small>
-                            </div>
-                            <div class="icon">
-                                <i class="fas fa-exclamation-triangle"></i>
-                            </div>
+                    <div class="col-6 col-md-3 mb-2 mb-md-0">
+                        <div class="p-3 rounded text-dark h-100" style="cursor: pointer; background-color: #FACC15;" data-toggle="modal" data-target="#modalTinggi">
+                            <div class="h3 font-weight-bold mb-0">{{ $tdStats['tinggi']['count'] ?? 0 }}</div>
+                            <div class="font-weight-bold small">Pre Hipertensi</div>
+                            <small>120-129 / &lt;80</small>
                         </div>
                     </div>
-                    <div class="col-md-3">
-                        <div class="small-box" style="cursor: pointer; background-color: #fd7e14; color: white;" data-toggle="modal" data-target="#modalSangatTinggi">
-                            <div class="inner">
-                                <h3>{{ $tdStats['sangat_tinggi']['count'] ?? 0 }}</h3>
-                                <p>Hipertensi Stage 1</p>
-                                <small>140-159/90-99 mmHg</small>
-                            </div>
-                            <div class="icon">
-                                <i class="fas fa-exclamation-circle"></i>
-                            </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 rounded text-white h-100" style="cursor: pointer; background-color: #D97706;" data-toggle="modal" data-target="#modalSangatTinggi">
+                            <div class="h3 font-weight-bold mb-0">{{ $tdStats['sangat_tinggi']['count'] ?? 0 }}</div>
+                            <div class="font-weight-bold small">Stage 1</div>
+                            <small>130-139 / 80-89</small>
                         </div>
                     </div>
-                    <div class="col-md-3">
-                        <div class="small-box bg-danger" style="cursor: pointer;" data-toggle="modal" data-target="#modalStage2">
-                            <div class="inner">
-                                <h3>0</h3>
-                                <p>Hipertensi Stage 2</p>
-                                <small>≥ 160/100 mmHg</small>
-                            </div>
-                            <div class="icon">
-                                <i class="fas fa-exclamation-circle"></i>
-                            </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 rounded text-white h-100" style="cursor: pointer; background-color: #DC2626;" data-toggle="modal" data-target="#modalStage2">
+                            <div class="h3 font-weight-bold mb-0">{{ $tdStats['stage_2']['count'] ?? 0 }}</div>
+                            <div class="font-weight-bold small">Stage 2</div>
+                            <small>≥ 140/90 mmHg</small>
                         </div>
                     </div>
                 </div>
@@ -117,27 +98,6 @@
                 <p class="card-text">Akses dan kelola data pasien dengan mudah. Pantau informasi personal, riwayat medis, dan status kesehatan secara terintegrasi.</p>
                 <a href="{{ route('admin.pasien') }}" class="btn btn-primary btn-block">
                     <i class="fas fa-arrow-right mr-1"></i> Kelola Data Pasien
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <!-- Kelola Kode Pendaftaran -->
-    <div class="col-lg-4 col-md-6">
-        <div class="card feature-card">
-            <div class="card-body">
-                <div class="d-flex align-items-center mb-3">
-                    <div class="bg-success rounded p-3 mr-3">
-                        <i class="fas fa-key text-white fa-2x"></i>
-                    </div>
-                    <div>
-                        <h5 class="card-title mb-0">Kelola Kode Pendaftaran</h5>
-                    </div>
-                </div>
-                <small class="text-muted d-block mb-2">{{ $totalKodePendaftaran }} kode</small>
-                <p class="card-text">Buat dan kelola kode pendaftaran untuk pasien baru. Kontrol akses registrasi dengan sistem kode yang aman dan terorganisir.</p>
-                <a href="{{ route('admin.kode-pendaftaran.index') }}" class="btn btn-success btn-block">
-                    <i class="fas fa-arrow-right mr-1"></i> Kelola Kode Pendaftaran
                 </a>
             </div>
         </div>
@@ -260,7 +220,7 @@
                     <span>&times;</span>
                 </button>
             </div>
-            <div class="modal-body">
+            <div class="modal-body" style="max-height: 60vh; overflow-y: auto;">
                 @if(isset($tdStats['normal']['patients']) && count($tdStats['normal']['patients']) > 0)
                     @foreach($tdStats['normal']['patients'] as $patient)
                     <div class="d-flex justify-content-between align-items-center border-bottom py-2">
@@ -291,7 +251,7 @@
                     <span>&times;</span>
                 </button>
             </div>
-            <div class="modal-body">
+            <div class="modal-body" style="max-height: 60vh; overflow-y: auto;">
                 @if(isset($tdStats['tinggi']['patients']) && count($tdStats['tinggi']['patients']) > 0)
                     @foreach($tdStats['tinggi']['patients'] as $patient)
                     <div class="d-flex justify-content-between align-items-center border-bottom py-2">
@@ -322,7 +282,7 @@
                     <span>&times;</span>
                 </button>
             </div>
-            <div class="modal-body">
+            <div class="modal-body" style="max-height: 60vh; overflow-y: auto;">
                 @if(isset($tdStats['sangat_tinggi']['patients']) && count($tdStats['sangat_tinggi']['patients']) > 0)
                     @foreach($tdStats['sangat_tinggi']['patients'] as $patient)
                     <div class="d-flex justify-content-between align-items-center border-bottom py-2">
@@ -353,8 +313,22 @@
                     <span>&times;</span>
                 </button>
             </div>
-            <div class="modal-body">
-                <p class="text-muted text-center">Tidak ada data</p>
+            <div class="modal-body" style="max-height: 60vh; overflow-y: auto;">
+                @if(isset($tdStats['stage_2']['patients']) && count($tdStats['stage_2']['patients']) > 0)
+                    @foreach($tdStats['stage_2']['patients'] as $patient)
+                    <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                        <div class="d-flex align-items-center">
+                            <a href="https://wa.me/{{ $patient['nomor_hp'] }}" target="_blank" class="text-success mr-2" title="Chat WhatsApp">
+                                <i class="fab fa-whatsapp fa-lg"></i>
+                            </a>
+                            <span>{{ $patient['name'] }}</span>
+                        </div>
+                        <span>{{ $patient['sistol'] }}/{{ $patient['diastol'] }} mmHg</span>
+                    </div>
+                    @endforeach
+                @else
+                    <p class="text-muted text-center">Tidak ada data</p>
+                @endif
             </div>
         </div>
     </div>
@@ -371,7 +345,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     {{ $tdStats['normal']['count'] ?? 0 }},
                     {{ $tdStats['tinggi']['count'] ?? 0 }},
                     {{ $tdStats['sangat_tinggi']['count'] ?? 0 }},
-                    0
+                    {{ $tdStats['stage_2']['count'] ?? 0 }}
                 ],
                 backgroundColor: [
                     '#28a745',

@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends(Auth::user()->isSuperAdmin() ? 'layouts.superadmin' : 'layouts.admin')
 
 @section('title', 'Kelola Artikel')
 
@@ -12,7 +12,7 @@
                 </div>
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="{{ route((Auth::user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'dashboard') }}">Dashboard</a></li>
                         <li class="breadcrumb-item active">Artikel</li>
                     </ol>
                 </div>
@@ -23,24 +23,24 @@
     <!-- Main content -->
     <section class="content">
         <div class="container-fluid">
-            @if (session('success'))
-                <script>
-                    document.addEventListener('DOMContentLoaded', function() {
-                        showToast('success', '{{ session('success') }}');
-                    });
-                </script>
-            @endif
-
             <!-- Articles Table -->
             <div class="card">
                 <div class="card-header">
-                    <h3 class="card-title">Daftar Artikel</h3>
-                    <div class="card-tools">
-                        <a href="{{ route('admin.artikel.create') }}" class="btn btn-primary btn-sm">
-                            <i class="fas fa-plus"></i> Tambah Artikel
-                        </a>
+                    <div class="row align-items-center">
+                        <div class="col-10 col-md-8">
+                            <form id="filterArticlesForm" method="GET" action="{{ route((Auth::user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'artikel.index') }}">
+                                <input type="search" name="search" class="form-control form-control-sm"
+                                       placeholder="Cari judul, kategori, atau penulis..." value="{{ request('search') }}" autocomplete="off">
+                            </form>
+                        </div>
+                        <div class="col-2 col-md-4 text-right">
+                            <a href="{{ route((Auth::user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'artikel.create') }}" class="btn btn-primary btn-aksi" title="Tambah Artikel" aria-label="Tambah Artikel">
+                                <i class="fas fa-plus"></i>
+                            </a>
+                        </div>
                     </div>
                 </div>
+                <div id="articlesTableContainer">
                 <div class="card-body p-0">
                     <div class="table-responsive">
                         <table class="table table-striped table-hover">
@@ -60,7 +60,7 @@
                             <tbody>
                                 @forelse ($articles as $article)
                                     <tr>
-                                        <td>{{ $loop->iteration }}</td>
+                                        <td>{{ $articles->firstItem() + $loop->index }}</td>
                                         <td>
                                             @if ($article->image)
                                                 <img src="{{ asset('storage/' . $article->image) }}"
@@ -106,21 +106,18 @@
                                             @endif
                                         </td>
                                         <td class="text-center">
-                                            <div class="btn-group" role="group">
-                                                <a href="{{ route('admin.artikel.edit', $article->id) }}"
-                                                    class="btn btn-warning btn-sm" title="Edit">
+                                            <div class="aksi-group">
+                                                <a href="{{ route((Auth::user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'artikel.edit', $article->id) }}"
+                                                    class="btn btn-warning btn-aksi" title="Edit Artikel" aria-label="Edit Artikel">
                                                     <i class="fas fa-edit"></i>
                                                 </a>
-                                                <form action="{{ route('admin.artikel.destroy', $article->id) }}"
-                                                    method="POST" style="display:inline;">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="btn btn-danger btn-sm"
-                                                        onclick="return confirm('Yakin ingin menghapus artikel ini?')"
-                                                        title="Hapus">
-                                                        <i class="fas fa-trash"></i>
-                                                    </button>
-                                                </form>
+                                                <button type="button" class="btn btn-danger btn-aksi"
+                                                    data-delete-url="{{ route('admin.artikel.destroy', $article->id) }}"
+                                                    data-delete-label="{{ $article->title }}"
+                                                    onclick="window.kfConfirmDeleteBtn(this)"
+                                                    title="Hapus Artikel" aria-label="Hapus Artikel">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
                                             </div>
                                         </td>
                                     </tr>
@@ -145,7 +142,13 @@
                         </div>
                     </div>
                 @endif
+                </div>
             </div>
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    window.kfBindLiveSearch('#filterArticlesForm', '#articlesTableContainer');
+                });
+            </script>
         </div>
     </section>
 

@@ -3,7 +3,7 @@
 
 /* FAQ Section Styles */
 .faq-section {
-    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+    background-color: #F8FAFC;
     min-height: 100vh;
 }
 
@@ -11,7 +11,7 @@
 .section-divider {
     width: 80px;
     height: 4px;
-    background: linear-gradient(45deg, #0B5E91, #28a745);
+    background-color: #0F766E;
     border-radius: 10px;
 }
 
@@ -34,8 +34,8 @@
 }
 
 .faq-search .form-control:focus {
-    border-color: #0B5E91;
-    box-shadow: 0 0 0 0.2rem rgba(11, 94, 145, 0.15);
+    border-color: #0F766E;
+    box-shadow: 0 0 0 0.2rem rgba(15, 118, 110, 0.15);
 }
 
 /* FAQ Items - Card Style with Rounded Corners */
@@ -53,7 +53,7 @@
 .faq-item:hover {
     transform: translateY(-3px);
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-    border-color: #0B5E91;
+    border-color: #0F766E;
 }
 
 .faq-header {
@@ -61,7 +61,7 @@
 }
 
 .faq-button {
-    background: #0B5E91;
+    background: #0F766E;
     color: white;
     border: none;
     border-radius: 12px 12px 0 0;
@@ -101,7 +101,7 @@
 }
 
 .faq-button:focus {
-    box-shadow: 0 0 0 0.2rem rgba(11, 94, 145, 0.25);
+    box-shadow: 0 0 0 0.2rem rgba(15, 118, 110, 0.25);
     background: #083d5c;
     color: white;
 }
@@ -159,7 +159,7 @@
 .faq-answer {
     padding: 25px 30px;
     background: #f8f9fa;
-    border-top: 3px solid #0B5E91;
+    border-top: 3px solid #0F766E;
     border-radius: 0 0 12px 12px;
     /* Reduced from 20px */
 }
@@ -182,7 +182,7 @@
 
 .answer-text h1, .answer-text h2, .answer-text h3,
 .answer-text h4, .answer-text h5, .answer-text h6 {
-    color: #0B5E91;
+    color: #0F766E;
     margin-top: 1.5rem;
     margin-bottom: 1rem;
     font-weight: 600;
@@ -224,7 +224,7 @@
 
 .answer-text strong, .answer-text b {
     font-weight: 600;
-    color: #0B5E91;
+    color: #0F766E;
 }
 
 .answer-text em, .answer-text i {
@@ -232,8 +232,8 @@
 }
 
 .answer-text blockquote {
-    border-left: 4px solid #0B5E91;
-    background: rgba(11, 94, 145, 0.05);
+    border-left: 4px solid #0F766E;
+    background: rgba(15, 118, 110, 0.05);
     padding: 1rem 1.5rem;
     margin: 1.5rem 0;
     font-style: italic;
@@ -248,7 +248,7 @@
 }
 
 .answer-text a {
-    color: #0B5E91;
+    color: #0F766E;
     text-decoration: underline;
     transition: color 0.3s ease;
 }
@@ -273,13 +273,13 @@
 }
 
 .answer-text table th {
-    background: #0B5E91;
+    background: #0F766E;
     color: white;
     font-weight: 600;
 }
 
 .answer-text table tbody tr:nth-child(even) {
-    background: rgba(11, 94, 145, 0.05);
+    background: rgba(15, 118, 110, 0.05);
 }
 
 /* Sidebar Cards - Consistent Rounded Corners */
@@ -320,7 +320,7 @@
     display: block;
     padding: 12px 18px;
     background: #f8f9fa;
-    color: #0B5E91;
+    color: #0F766E;
     text-decoration: none;
     border-radius: 15px;
     transition: all 0.3s ease;
@@ -329,10 +329,10 @@
 }
 
 .quick-link:hover {
-    background: #0B5E91;
+    background: #0F766E;
     color: white;
     transform: translateX(5px);
-    border-color: #0B5E91;
+    border-color: #0F766E;
 }
 
 /* Contact Items */
@@ -359,7 +359,7 @@
     align-items: center;
     justify-content: center;
     background: #f8f9fa;
-    color: #0B5E91;
+    color: #0F766E;
     text-decoration: none;
     transition: all 0.3s ease;
     border: 2px solid #e9ecef;
@@ -367,10 +367,10 @@
 }
 
 .social-icon:hover {
-    background: #0B5E91;
+    background: #0F766E;
     color: white;
     transform: translateY(-2px);
-    box-shadow: 0 4px 15px rgba(11, 94, 145, 0.3);
+    box-shadow: 0 4px 15px rgba(15, 118, 110, 0.3);
 }
 
 /* Responsive Design - Mobile First */
@@ -551,7 +551,7 @@
 
 .quick-link:focus-visible,
 .social-icon:focus-visible {
-    outline: 2px solid #0B5E91;
+    outline: 2px solid #0F766E;
     outline-offset: 2px;
 }
 

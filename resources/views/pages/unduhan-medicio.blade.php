@@ -208,6 +208,8 @@
         </div>
     </section>
 
+@include('components.public-search-bar', ['action' => route('unduhan'), 'placeholder' => 'Cari materi unduhan...'])
+
     <!-- Image Modal untuk preview foto -->
     <div id="imageModal" class="image-modal">
         <span class="close-modal">&times;</span>

@@ -558,7 +558,7 @@
 
         .instruction-icon i {
             font-size: 3rem;
-            color: #0b5e91;
+            color: #0F766E;
         }
 
         .instruction-card h3 {
@@ -580,10 +580,10 @@
         }
 
         .tips-section {
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            background: #F8FAFC;
             border-radius: 15px;
             padding: 40px;
-            border-left: 5px solid #0b5e91;
+            border-left: 5px solid #0F766E;
         }
 
         .tips-section h3 {
@@ -598,7 +598,7 @@
         }
 
         .tip-item h5 {
-            color: #0b5e91;
+            color: #0F766E;
             margin-bottom: 10px;
             font-weight: 600;
         }
@@ -621,7 +621,7 @@
 
         .support-item i {
             font-size: 2.5rem;
-            color: #0b5e91;
+            color: #0F766E;
             margin-bottom: 15px;
         }
 
@@ -638,7 +638,7 @@
 
         /* Service item hover effect for h3 color */
         .service-item:hover h3 {
-            color: #0b5e91 !important;
+            color: #0F766E !important;
         }
 
         /* Responsive */

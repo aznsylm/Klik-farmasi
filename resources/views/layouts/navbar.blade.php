@@ -1,5 +1,5 @@
 <nav class="navbar fixed-top navbar-expand-lg shadow-sm"
-    style="font-family: 'Nunito', sans-serif; background-color: #0B5E91;">
+    style="font-family: 'Nunito', sans-serif; background-color: #0F766E;">
     <div class="container px-4">
         <!-- Logo -->
         <a class="navbar-brand d-flex align-items-center" href="{{ url('/') }}">
@@ -84,26 +84,11 @@
             <!-- Auth Buttons -->
             <div class="ms-lg-2">
                 @guest
-                    <!-- Tombol Login/Register Dropdown -->
-                    <div class="dropdown">
-                        <button class="btn dropdown-toggle text-white" type="button" id="authDropdown"
-                            data-bs-toggle="dropdown" aria-expanded="false"
-                            style="border-radius: 30px; padding: 8px 20px; font-size: 0.9rem; background-color: #baa971; border: none; transition: all 0.3s ease;">
-                            <i class="bi bi-person-circle me-1"></i> Akun
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end shadow border-0" aria-labelledby="authDropdown">
-                            <li>
-                                <a class="dropdown-item py-2" href="{{ route('login') }}">
-                                    Login
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item py-2" href="{{ route('register') }}">
-                                    Daftar
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
+                    <!-- Tombol Masuk (Google OAuth) -->
+                    <a href="{{ route('login') }}" class="btn text-white"
+                        style="border-radius: 30px; padding: 8px 20px; font-size: 0.9rem; background-color: #D97706; border: none; transition: all 0.3s ease;">
+                        <i class="bi bi-person-circle me-1"></i> Masuk
+                    </a>
                 @endguest
 
                 @auth
@@ -174,7 +159,7 @@
     .navbar.scrolled {
         padding: 8px 0;
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15) !important;
-        background-color: rgba(11, 94, 145, 0.95) !important;
+        background-color: rgba(15, 118, 110, 0.95) !important;
         backdrop-filter: blur(10px);
     }
 
@@ -229,7 +214,7 @@
     }
 
     .dropdown-menu .dropdown-item:hover {
-        background-color: #0B5E91;
+        background-color: #0F766E;
         color: #ffffff;
         transform: none;
     }
@@ -310,7 +295,7 @@
         }
 
         .navbar-collapse {
-            background-color: #0B5E91;
+            background-color: #0F766E;
             padding: 15px;
             border-radius: 8px;
             margin-top: 10px;

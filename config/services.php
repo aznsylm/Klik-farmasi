@@ -40,4 +40,20 @@ return [
         'token' => env('FONNTE_TOKEN'),
     ],
 
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI', env('APP_URL') . '/auth/google/callback'),
+    ],
+
+    'google_analytics' => [
+        'measurement_id' => env('GA_MEASUREMENT_ID'),
+        'property_id' => env('GA_PROPERTY_ID'),
+        'credentials_path' => env('GA_CREDENTIALS_PATH', 'storage/app/analytics/service-account.json'),
+        'cache_hours' => env('GA_CACHE_HOURS', 24),
+        'fallback_total_visits' => env('GA_TOTAL_VISITS', 14820),
+        'fallback_monthly_visitors' => env('GA_MONTHLY_VISITORS', 1945),
+        'fallback_region_count' => env('GA_REGION_COUNT', '18 Kota/Kab'),
+    ],
+
 ];

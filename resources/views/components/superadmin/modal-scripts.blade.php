@@ -1,150 +1,121 @@
 <script>
-function togglePassword(inputId) {
-    const input = document.getElementById(inputId);
-    const icon = input.nextElementSibling.querySelector('i');
-    
-    if (input.type === 'password') {
-        input.type = 'text';
-        icon.classList.remove('fa-eye-slash');
-        icon.classList.add('fa-eye');
-    } else {
-        input.type = 'password';
-        icon.classList.remove('fa-eye');
-        icon.classList.add('fa-eye-slash');
-    }
-}
-
 function formatPhoneInput(input) {
-    let value = input.value;
-    
-    // Hanya angka
-    value = value.replace(/[^0-9]/g, '');
-    
-    // Auto convert 0 ke 62
+    let value = (input.value || '').replace(/[^0-9]/g, '');
     if (value.startsWith('0')) {
         value = '62' + value.substring(1);
-    }
-    
-    // Auto convert 8 ke 62 (jika tidak dimulai 62)
-    if (value.length > 0 && value.startsWith('8') && !value.startsWith('62')) {
+    } else if (value.startsWith('8') && !value.startsWith('62')) {
         value = '62' + value;
     }
-    
-    // Batasi 15 digit
     if (value.length > 15) {
         value = value.substring(0, 15);
     }
-    
     input.value = value;
 }
 
-function showDetailModal(id, name, email, phone, gender, age, puskesmas, created, role) {
-    document.getElementById('detailUserInitial').textContent = name.charAt(0);
-    document.getElementById('detailUserName').textContent = name;
-    document.getElementById('detailUserRole').textContent = role === 'admin' ? 'Admin' : 'Pasien';
-    document.getElementById('detailUserRoleBadge').textContent = role === 'admin' ? 'Administrator' : 'Pasien';
-    document.getElementById('detailUserEmail').textContent = email;
-    document.getElementById('detailUserPhone').textContent = phone;
-    document.getElementById('detailUserGender').textContent = gender;
-    document.getElementById('detailUserAge').textContent = age + ' tahun';
-    
-    let puskesmasName = puskesmas;
-    if (puskesmas === 'kalasan') puskesmasName = 'Puskesmas Kalasan';
-    else if (puskesmas === 'godean_2') puskesmasName = 'Puskesmas Godean 2';
-    else if (puskesmas === 'umbulharjo') puskesmasName = 'Puskesmas Umbulharjo';
-    document.getElementById('detailUserPuskesmas').textContent = puskesmasName || '-';
-    
-    document.getElementById('detailUserCreated').textContent = created;
+function togglePuskesmasByRole(roleVal, groupId, selectId) {
+    const group = document.getElementById(groupId);
+    const sel = document.getElementById(selectId);
+    if (!group || !sel) return;
+    const isMhs = roleVal === 'mahasiswa';
+    group.classList.toggle('d-none', isMhs);
+    sel.required = !isMhs;
+    if (isMhs) sel.value = '';
+}
+
+function roleLabelMap(role) {
+    if (role === 'mahasiswa') return { title: 'Mahasiswa Peneliti', badge: 'badge-info' };
+    if (role === 'admin') return { title: 'Admin Puskesmas', badge: 'badge-primary' };
+    return { title: 'Pasien', badge: 'badge-secondary' };
+}
+
+function showDetailModalFromBtn(btn) {
+    const u = JSON.parse(btn.dataset.user);
+    const meta = roleLabelMap(u.role);
+
+    document.getElementById('detailUserRole').textContent = meta.title;
+    document.getElementById('detailUserName').textContent = u.name || '-';
+
+    const badge = document.getElementById('detailUserRoleBadge');
+    badge.textContent = meta.title;
+    badge.className = 'badge ' + meta.badge;
+
+    document.getElementById('detailUserEmail').textContent = u.email || '-';
+    document.getElementById('detailUserPhone').textContent = u.nomor_hp || '-';
+    document.getElementById('detailUserPuskesmas').textContent = u.puskesmas_name || '-';
+    document.getElementById('detailUserGender').textContent = u.jenis_kelamin || '-';
+    document.getElementById('detailUserAge').textContent = u.usia ? (u.usia + ' tahun') : '-';
+    document.getElementById('detailUserCreated').textContent = u.created_at || '-';
+
+    const kodeRow = document.getElementById('detailKodeRow');
+    const rctRow = document.getElementById('detailRctRow');
+    if (u.role === 'pasien') {
+        document.getElementById('detailUserKode').textContent = u.kode_peserta || '-';
+        document.getElementById('detailUserRct').textContent = (u.kelompok_rct || 'umum').toUpperCase();
+        kodeRow.classList.remove('d-none');
+        rctRow.classList.remove('d-none');
+    } else {
+        kodeRow.classList.add('d-none');
+        rctRow.classList.add('d-none');
+    }
+
     $('#modalDetailUser').modal('show');
 }
 
-function showEditModal(id, name, email, phone, gender, age, puskesmas, role) {
-    document.getElementById('editUserRole').textContent = role === 'admin' ? 'Admin' : 'Pasien';
-    document.getElementById('editUserRoleInput').value = role;
-    document.getElementById('editUserName').value = name;
-    document.getElementById('editUserEmail').value = email;
-    document.getElementById('editUserPhone').value = phone;
-    document.getElementById('editUserGender').value = gender;
-    document.getElementById('editUserAge').value = age;
-    document.getElementById('editUserPuskesmas').value = puskesmas || '';
-    
-    document.getElementById('editUserForm').action = '/superadmin/users/' + id;
+function showEditModalFromBtn(btn) {
+    const u = JSON.parse(btn.dataset.user);
+    const meta = roleLabelMap(u.role);
+
+    document.getElementById('editUserRoleTitle').textContent = meta.title;
+    document.getElementById('editUserName').value = u.name || '';
+    document.getElementById('editUserEmail').value = u.email || '';
+    document.getElementById('editUserPhone').value = u.nomor_hp || '';
+    document.getElementById('editUserGender').value = u.jenis_kelamin || '';
+    document.getElementById('editUserAge').value = u.usia || '';
+    document.getElementById('editPasswordInput').value = '';
+
+    const roleSelectGroup = document.getElementById('editRoleSelectGroup');
+    const roleSelect = document.getElementById('editUserRoleSelect');
+    const roleHidden = document.getElementById('editUserRoleHidden');
+
+    if (u.role === 'pasien') {
+        roleSelectGroup.classList.add('d-none');
+        roleSelect.disabled = true;
+        roleHidden.disabled = false;
+        roleHidden.value = 'pasien';
+        document.getElementById('editUserGender').required = true;
+        document.getElementById('editUserAge').required = true;
+    } else {
+        roleSelectGroup.classList.remove('d-none');
+        roleSelect.disabled = false;
+        roleSelect.value = u.role;
+        roleHidden.disabled = true;
+        document.getElementById('editUserGender').required = false;
+        document.getElementById('editUserAge').required = false;
+    }
+
+    document.getElementById('editUserPuskesmas').value = u.puskesmas || '';
+    togglePuskesmasByRole(u.role, 'editPuskesmasGroup', 'editUserPuskesmas');
+
+    document.getElementById('editUserForm').action = '/superadmin/users/' + u.id;
     $('#modalEditUser').modal('show');
 }
 
-// Close modal and show notification after successful form submission
-@if(session('success'))
-    $(document).ready(function() {
-        $('.modal').modal('hide');
-        // Auto hide success alert after 5 seconds
-        setTimeout(function() {
-            $('.alert-success').fadeOut();
-        }, 5000);
-    });
-@endif
+function showDeleteUserModal(btn) {
+    const u = JSON.parse(btn.dataset.user);
+    const meta = roleLabelMap(u.role);
 
-@if(session('error'))
-    $(document).ready(function() {
-        $('.modal').modal('hide');
-        // Auto hide error alert after 5 seconds
-        setTimeout(function() {
-            $('.alert-danger').fadeOut();
-        }, 5000);
-    });
-@endif
+    document.getElementById('deleteUserForm').action = '/superadmin/users/' + u.id;
+    document.getElementById('delUserName').textContent = u.name || '-';
+    document.getElementById('delUserRoleText').textContent = meta.title;
 
-// Custom validation messages
-document.addEventListener('DOMContentLoaded', function() {
-    // Use event delegation for dynamically loaded content
-    document.addEventListener('invalid', function(e) {
-        const input = e.target;
-        
-        if (input.validity.valueMissing) {
-            if (input.type === 'email') {
-                input.setCustomValidity('Email wajib diisi');
-            } else if (input.name === 'name') {
-                input.setCustomValidity('Nama wajib diisi');
-            } else if (input.name === 'nomor_hp') {
-                input.setCustomValidity('Nomor HP wajib diisi');
-            } else if (input.name === 'puskesmas') {
-                input.setCustomValidity('Puskesmas wajib dipilih');
-            } else if (input.name === 'jenis_kelamin') {
-                input.setCustomValidity('Jenis kelamin wajib dipilih');
-            } else if (input.name === 'usia') {
-                input.setCustomValidity('Usia wajib diisi');
-            } else if (input.name === 'password') {
-                input.setCustomValidity('Password wajib diisi');
-            } else {
-                input.setCustomValidity('Field ini wajib diisi');
-            }
-        } else if (input.validity.typeMismatch) {
-            if (input.type === 'email') {
-                input.setCustomValidity('Format email tidak valid');
-            }
-        } else if (input.validity.patternMismatch) {
-            if (input.name === 'name') {
-                input.setCustomValidity('Nama hanya boleh huruf dan spasi, 2-50 karakter');
-            }
-        } else if (input.validity.tooShort) {
-            if (input.name === 'password') {
-                input.setCustomValidity('Password minimal 8 karakter');
-            }
-        } else if (input.validity.rangeUnderflow) {
-            if (input.name === 'usia') {
-                input.setCustomValidity('Usia terlalu kecil');
-            }
-        } else if (input.validity.rangeOverflow) {
-            if (input.name === 'usia') {
-                input.setCustomValidity('Usia terlalu besar (maksimal 120 tahun)');
-            }
-        }
-    }, true);
-    
-    // Clear custom validity on input
-    document.addEventListener('input', function(e) {
-        if (e.target.matches('input, select')) {
-            e.target.setCustomValidity('');
-        }
-    });
-});
+    const warnBox = document.getElementById('delUserClinicalWarn');
+    if (u.role === 'pasien' && (u.clinical_count || 0) > 0) {
+        document.getElementById('delUserClinicalCount').textContent = u.clinical_count;
+        warnBox.classList.remove('d-none');
+    } else {
+        warnBox.classList.add('d-none');
+    }
+
+    $('#modalDeleteUser').modal('show');
+}
 </script>

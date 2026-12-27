@@ -7,9 +7,17 @@ use Illuminate\Http\Request;
 
 class NewsController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $news = News::latest()->paginate(10);
+        $query = News::latest();
+        if ($request->filled('search')) {
+            $s = trim((string) $request->search);
+            $query->where(function ($q) use ($s) {
+                $q->where('title', 'like', "%{$s}%")
+                  ->orWhere('source', 'like', "%{$s}%");
+            });
+        }
+        $news = $query->paginate(10)->withQueryString();
         return view('admin.news.index', compact('news'));
     }
 
@@ -20,7 +28,7 @@ class NewsController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'title' => 'required|string|max:555|unique:news,title',
             'source' => 'nullable|string|max:555',
             'link' => 'required|url',
@@ -29,8 +37,8 @@ class NewsController extends Controller
             'title.unique' => 'Judul berita sudah ada. Silakan gunakan judul yang berbeda.'
         ]);
 
-        News::create($request->all());
-        return redirect()->route('admin.berita.index')->with('success', 'Berita berhasil ditambahkan.');
+        News::create($validated);
+        return redirect()->route((auth()->user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'berita.index')->with('success', 'Berita berhasil ditambahkan.');
     }
 
     public function edit(News $news)
@@ -40,7 +48,7 @@ class NewsController extends Controller
 
     public function update(Request $request, News $news)
     {
-        $request->validate([
+        $validated = $request->validate([
             'title' => 'required|string|max:555|unique:news,title,' . $news->id,
             'source' => 'nullable|string|max:555',
             'link' => 'required|url',
@@ -49,13 +57,13 @@ class NewsController extends Controller
             'title.unique' => 'Judul berita sudah ada. Silakan gunakan judul yang berbeda.'
         ]);
 
-        $news->update($request->all());
-        return redirect()->route('admin.berita.index')->with('success', 'Berita berhasil diperbarui.');
+        $news->update($validated);
+        return redirect()->route((auth()->user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'berita.index')->with('success', 'Berita berhasil diperbarui.');
     }
 
     public function destroy(News $news)
     {
         $news->delete();
-        return redirect()->route('admin.berita.index')->with('success', 'Berita berhasil dihapus.');
+        return redirect()->route((auth()->user()->isSuperAdmin() ? 'superadmin.' : 'admin.') . 'berita.index')->with('success', 'Berita berhasil dihapus.');
     }
 }

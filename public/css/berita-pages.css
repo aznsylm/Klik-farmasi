@@ -8,7 +8,7 @@
 .section-divider {
     width: 80px;
     height: 4px;
-    background: linear-gradient(45deg, #0B5E91, #17a2b8);
+    background-color: #0F766E;
     border-radius: 2px;
     margin: 0 auto;
 }
@@ -35,7 +35,7 @@
 
 .news-header {
     padding: 20px 20px 15px;
-    background: #0B5E91;
+    background: #0F766E;
     color: white;
     border-top-left-radius: 8px;
     border-top-right-radius: 8px;
@@ -77,7 +77,7 @@
 .read-more-btn {
     display: inline-flex;
     align-items: center;
-    color: #0B5E91;
+    color: #0F766E;
     text-decoration: none;
     font-weight: 600;
     font-size: 0.9rem;
@@ -130,7 +130,7 @@
 }
 
 .pagination-wrapper .page-link {
-    color: #0B5E91;
+    color: #0F766E;
     border-color: #dee2e6;
     padding: 0.75rem 1rem;
     font-weight: 500;
@@ -139,12 +139,12 @@
 .pagination-wrapper .page-link:hover {
     color: #083d5c;
     background-color: #e3f2fd;
-    border-color: #0B5E91;
+    border-color: #0F766E;
 }
 
 .pagination-wrapper .page-item.active .page-link {
-    background-color: #0B5E91;
-    border-color: #0B5E91;
+    background-color: #0F766E;
+    border-color: #0F766E;
 }
 
 .pagination-wrapper .page-item.disabled .page-link {
@@ -319,7 +319,7 @@
 
     .read-more-btn:active {
         color: #083d5c;
-        background-color: rgba(11, 94, 145, 0.1);
+        background-color: rgba(15, 118, 110, 0.1);
         border-radius: 4px;
         padding: 8px 4px;
         margin: 0 -4px;
@@ -360,12 +360,12 @@
 
 /* ==== ACCESSIBILITY IMPROVEMENTS ==== */
 .news-card:focus {
-    outline: 2px solid #0B5E91;
+    outline: 2px solid #0F766E;
     outline-offset: 2px;
 }
 
 .read-more-btn:focus {
-    outline: 2px solid #0B5E91;
+    outline: 2px solid #0F766E;
     outline-offset: 2px;
     border-radius: 4px;
 }

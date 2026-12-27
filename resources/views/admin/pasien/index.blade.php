@@ -1,28 +1,24 @@
-@extends('layouts.admin')
+@extends(Auth::user()->isSuperAdmin() ? 'layouts.superadmin' : 'layouts.admin')
 
 @section('title', 'Daftar Pasien')
 
 @section('content')
+@php
+    $prefix = Auth::user()->isSuperAdmin() ? 'superadmin.' : 'admin.';
+@endphp
     <!-- Content Header -->
     <div class="content-header">
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-12 col-sm-6">
-                    <h1>Daftar Pasien</h1>
+                    <h1 class="m-0">Daftar Pasien</h1>
                     <p class="text-muted mb-0">
-                        Puskesmas
-                        @if (auth()->user()->puskesmas == 'kalasan')
-                            Kalasan
-                        @elseif(auth()->user()->puskesmas == 'godean_2')
-                            Godean 2
-                        @elseif(auth()->user()->puskesmas == 'umbulharjo')
-                            Umbulharjo
-                        @endif
+                        {{ auth()->user()->hasCrossPuskesmasAccess() ? 'Semua Puskesmas' : auth()->user()->puskesmasName() }}
                     </p>
                 </div>
                 <div class="col-12 col-sm-6">
                     <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="{{ route($prefix . 'dashboard') }}">Dashboard</a></li>
                         <li class="breadcrumb-item active">Pasien</li>
                     </ol>
                 </div>
@@ -33,124 +29,142 @@
     <!-- Main content -->
     <section class="content">
         <div class="container-fluid">
-            <!-- Toast Container -->
-            <div id="toast-container"></div>
-
-            @if (session('success') || session('error') || $errors->any())
+            @if ($errors->any())
                 <script>
                     document.addEventListener('DOMContentLoaded', function() {
-                        @if (session('success'))
-                            showToast('success', '{{ session('success') }}');
-                        @endif
-                        @if (session('error'))
-                            showToast('error', '{{ session('error') }}');
-                        @endif
-                        @if ($errors->any())
-                            @foreach ($errors->all() as $error)
-                                showToast('error', '{{ $error }}');
-                            @endforeach
-                        @endif
+                        @foreach ($errors->all() as $error)
+                            window.kfToast(@json($error), 'error');
+                        @endforeach
                     });
                 </script>
             @endif
 
             <!-- Action Bar -->
-            <div class="row mb-3">
-                <div class="col-12 col-md-4 mb-2 mb-md-0">
-                    <button type="button" class="btn btn-primary w-100 w-md-auto" data-toggle="modal"
-                        data-target="#tambahPasienModal">
-                        <i class="fas fa-plus mr-1"></i> Tambah Pasien
+            <div class="row mb-3 align-items-center">
+                <div class="col-auto mb-2 mb-md-0">
+                    <button type="button" class="btn btn-primary btn-aksi" data-toggle="modal"
+                        data-target="#tambahPasienModal" title="Tambah Pasien" aria-label="Tambah Pasien">
+                        <i class="fas fa-plus"></i>
                     </button>
                 </div>
-                <div class="col-12 col-md-4 mb-2 mb-md-0">
-                    <form method="GET" action="{{ route('admin.pasien') }}">
-                        <div class="input-group">
-                            <input type="text" name="search" class="form-control"
-                                placeholder="Cari nama, email, HP, jenis kelamin, usia..." value="{{ request('search') }}">
-                            <div class="input-group-append">
-                                <button type="submit" class="btn btn-primary">
-                                    <i class="fas fa-search"></i>
-                                </button>
-                                <a href="{{ route('admin.pasien') }}" class="btn btn-secondary">
-                                    <i class="fas fa-times"></i>
-                                </a>
+                <div class="col mb-2 mb-md-0">
+                    <form id="filterAdminPasienForm" method="GET" action="{{ route($prefix . 'pasien') }}" class="form-row align-items-center">
+                        @if (auth()->user()->hasCrossPuskesmasAccess() && isset($puskesmasList))
+                            <div class="col-12 col-md-3 mb-2 mb-md-0">
+                                <select name="puskesmas" class="form-control form-control-sm" aria-label="Filter Puskesmas">
+                                    <option value="">Semua Puskesmas</option>
+                                    @foreach ($puskesmasList as $pkm)
+                                        <option value="{{ $pkm->slug }}" {{ request('puskesmas') === $pkm->slug ? 'selected' : '' }}>
+                                            {{ $pkm->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
                             </div>
+                        @endif
+                        <div class="col-12 col-md-3 mb-2 mb-md-0">
+                            <select name="kelompok_rct" class="form-control form-control-sm" aria-label="Filter Kelompok Pasien">
+                                <option value="">Semua Kelompok</option>
+                                <option value="riset" {{ request('kelompok_rct') === 'riset' ? 'selected' : '' }}>Khusus Responden Riset</option>
+                                <option value="intervensi" {{ request('kelompok_rct') === 'intervensi' ? 'selected' : '' }}>Riset — Intervensi (Dengan Kelas)</option>
+                                <option value="kontrol" {{ request('kelompok_rct') === 'kontrol' ? 'selected' : '' }}>Riset — Kontrol (Tanpa Kelas)</option>
+                                <option value="umum" {{ request('kelompok_rct') === 'umum' ? 'selected' : '' }}>Umum (Non-Riset)</option>
+                            </select>
+                        </div>
+                        <div class="col-12 {{ auth()->user()->hasCrossPuskesmasAccess() ? 'col-md-6' : 'col-md-9' }}">
+                            <input type="search" name="search" class="form-control form-control-sm"
+                                placeholder="Cari kode peserta, nama, email, atau WA..." value="{{ request('search') }}" autocomplete="off">
                         </div>
                     </form>
-                </div>
-                <div class="col-12 col-md-4 text-md-right">
-                    <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary w-100 w-md-auto">
-                        <i class="fas fa-arrow-left mr-1"></i> Kembali
-                    </a>
                 </div>
             </div>
 
             <!-- Patients Table -->
             <div class="card">
                 <div class="card-header">
-                    <h3 class="card-title"><i class="fas fa-users mr-1"></i> Data Pasien</h3>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="card-title font-weight-bold mb-0">Data Pasien</h3>
+                        <span class="badge badge-light border text-dark">{{ $users->total() }} Pasien</span>
+                    </div>
                 </div>
+                <div id="adminPasienTableContainer">
                 <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-striped table-hover">
+                        <table class="table table-striped table-hover mb-0">
                             <thead class="thead-dark">
                                 <tr>
-                                    <th>No</th>
-                                    <th>Nama</th>
-                                    <th>Email</th>
-                                    <th>Nomor HP</th>
-                                    <th>Jenis Kelamin</th>
-                                    <th>Usia</th>
-                                    <th class="text-center">Aksi</th>
+                                    <th class="text-center" style="width: 50px;">No</th>
+                                    <th>Kode &amp; Nama</th>
+                                    <th>Kontak</th>
+                                    @if (auth()->user()->hasCrossPuskesmasAccess())
+                                        <th>Puskesmas</th>
+                                    @endif
+                                    <th>Kelompok</th>
+                                    <th>Usia / JK</th>
+                                    <th class="text-center" style="width: 115px;">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                @forelse ($users as $i => $user)
+                                @forelse ($users as $user)
+                                    @php
+                                        $editPayload = [
+                                            'id' => $user->id,
+                                            'name' => $user->name,
+                                            'email' => $user->email,
+                                            'nomor_hp' => $user->nomor_hp ?? '',
+                                            'jenis_kelamin' => $user->jenis_kelamin ?? '',
+                                            'usia' => $user->usia ?? '',
+                                            'puskesmas' => $user->puskesmas ?? '',
+                                        ];
+                                    @endphp
                                     <tr>
-                                        <td>{{ ($users->currentPage() - 1) * $users->perPage() + $i + 1 }}</td>
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center mr-2"
-                                                    style="width: 35px; height: 35px;">
-                                                    <span
-                                                        class="text-white font-weight-bold">{{ substr($user->name, 0, 1) }}</span>
-                                                </div>
-                                                {{ $user->name }}
-                                            </div>
+                                        <td class="text-center align-middle">{{ $users->firstItem() + $loop->index }}</td>
+                                        <td class="align-middle">
+                                            <span class="badge badge-light border text-dark mr-1">{{ $user->kode_peserta ?? '-' }}</span>
+                                            <strong class="text-dark">{{ $user->name }}</strong>
                                         </td>
-                                        <td>{{ $user->email }}</td>
-                                        <td>{{ $user->nomor_hp }}</td>
-                                        <td>{{ $user->jenis_kelamin }}</td>
-                                        <td>{{ $user->usia }} tahun</td>
-                                        <td class="text-center">
-                                            <div class="btn-group" role="group">
-                                                <a href="{{ route('admin.pasienDetail', $user->id) }}"
-                                                    class="btn btn-info btn-sm" title="Detail">
+                                        <td class="small align-middle">
+                                            <div class="text-dark">{{ $user->email }}</div>
+                                            <div class="text-muted">{{ $user->nomor_hp ?? '-' }}</div>
+                                        </td>
+                                        @if (auth()->user()->hasCrossPuskesmasAccess())
+                                            <td class="small text-dark align-middle">{{ $user->puskesmasName() }}</td>
+                                        @endif
+                                        <td class="align-middle">
+                                            @if ($user->kelompok_rct === 'intervensi')
+                                                <span class="badge badge-primary">Intervensi</span>
+                                            @elseif ($user->kelompok_rct === 'kontrol')
+                                                <span class="badge badge-secondary">Kontrol</span>
+                                            @else
+                                                <span class="badge badge-light border text-dark">Umum</span>
+                                            @endif
+                                        </td>
+                                        <td class="small text-dark align-middle">{{ $user->usia ? $user->usia . ' th' : '-' }} / {{ $user->jenis_kelamin ?: '-' }}</td>
+                                        <td class="text-center align-middle">
+                                            <div class="aksi-group">
+                                                <a href="{{ route($prefix . 'pasienDetail', $user->id) }}"
+                                                    class="btn btn-info btn-aksi" title="Detail Pasien" aria-label="Detail Pasien">
                                                     <i class="fas fa-eye"></i>
                                                 </a>
-                                                <button type="button" class="btn btn-warning btn-sm" title="Edit"
-                                                    onclick="showEditPasienModal({{ $user->id }}, '{{ $user->name }}', '{{ $user->email }}', '{{ $user->nomor_hp }}', '{{ $user->jenis_kelamin }}', {{ $user->usia }}, '{{ $user->puskesmas }}')">
-                                                    <i class="fas fa-pencil-alt"></i>
+                                                <button type="button" class="btn btn-warning btn-aksi" title="Edit Pasien" aria-label="Edit Pasien"
+                                                    data-user="{{ json_encode($editPayload) }}"
+                                                    onclick="const u = JSON.parse(this.dataset.user); showEditPasienModal(u.id, u.name, u.email, u.nomor_hp, u.jenis_kelamin, u.usia, u.puskesmas)">
+                                                    <i class="fas fa-edit"></i>
                                                 </button>
-                                                <form action="{{ route('admin.deletePasien', $user->id) }}" method="POST"
-                                                    style="display: inline;">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="btn btn-danger btn-sm"
-                                                        onclick="return confirm('Apakah Anda yakin?')" title="Hapus">
-                                                        <i class="fas fa-trash"></i>
-                                                    </button>
-                                                </form>
+                                                <button type="button" class="btn btn-danger btn-aksi"
+                                                    data-delete-url="{{ route('admin.deletePasien', $user->id) }}"
+                                                    data-delete-label="{{ $user->name }}"
+                                                    data-delete-note="Data klinis pasien ini akan ikut terhapus."
+                                                    onclick="window.kfConfirmDeleteBtn(this)"
+                                                    title="Hapus Pasien" aria-label="Hapus Pasien">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
                                             </div>
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="7" class="text-center py-4">
-                                            <div class="text-muted">
-                                                <i class="fas fa-users fa-3x mb-3"></i>
-                                                <p class="mb-0">Tidak ada data pasien.</p>
-                                            </div>
+                                        <td colspan="{{ auth()->user()->hasCrossPuskesmasAccess() ? 7 : 6 }}" class="text-center py-4 text-muted">
+                                            Tidak ada data pasien yang sesuai.
                                         </td>
                                     </tr>
                                 @endforelse
@@ -165,6 +179,7 @@
                         </div>
                     </div>
                 @endif
+                </div>
             </div>
         </div>
     </section>
@@ -174,75 +189,51 @@
     @include('components.admin.modal-scripts')
 
     <script>
-        // Handle tambah pasien form
         document.addEventListener('DOMContentLoaded', function() {
             const tambahForm = document.querySelector('#tambahPasienModal form');
             if (tambahForm) {
                 tambahForm.addEventListener('submit', async function(e) {
                     e.preventDefault();
-
                     if (await validateTambahPasien()) {
                         this.submit();
                     }
                 });
             }
-        });
 
-        // Custom validation messages
-        document.addEventListener('DOMContentLoaded', function() {
             document.addEventListener('invalid', function(e) {
                 const input = e.target;
-
                 if (input.validity.valueMissing) {
-                    if (input.type === 'email') {
-                        input.setCustomValidity('Email wajib diisi');
-                    } else if (input.name === 'name') {
-                        input.setCustomValidity('Nama wajib diisi');
-                    } else if (input.name === 'nomor_hp') {
-                        input.setCustomValidity('Nomor HP wajib diisi');
-                    } else if (input.name === 'puskesmas') {
-                        input.setCustomValidity('Puskesmas wajib dipilih');
-                    } else if (input.name === 'jenis_kelamin') {
-                        input.setCustomValidity('Jenis kelamin wajib dipilih');
-                    } else if (input.name === 'usia') {
-                        input.setCustomValidity('Usia wajib diisi');
-                    } else if (input.name === 'password') {
-                        input.setCustomValidity('Password wajib diisi');
-                    } else {
-                        input.setCustomValidity('Field ini wajib diisi');
-                    }
-                } else if (input.validity.typeMismatch) {
-                    if (input.type === 'email') {
-                        input.setCustomValidity('Format email tidak valid');
-                    }
-                } else if (input.validity.patternMismatch) {
-                    if (input.name === 'name') {
-                        input.setCustomValidity('Nama hanya boleh huruf dan spasi, 2-50 karakter');
-                    }
-                } else if (input.validity.tooShort) {
-                    if (input.name === 'password') {
-                        input.setCustomValidity('Password minimal 8 karakter');
-                    }
-                } else if (input.validity.rangeUnderflow) {
-                    if (input.name === 'usia') {
-                        input.setCustomValidity('Usia terlalu kecil');
-                    }
-                } else if (input.validity.rangeOverflow) {
-                    if (input.name === 'usia') {
-                        input.setCustomValidity('Usia terlalu besar (maksimal 120 tahun)');
-                    }
+                    const labels = {
+                        name: 'Nama wajib diisi',
+                        nomor_hp: 'Nomor HP wajib diisi',
+                        puskesmas: 'Puskesmas wajib dipilih',
+                        jenis_kelamin: 'Jenis kelamin wajib dipilih',
+                        usia: 'Usia wajib diisi',
+                        password: 'Password wajib diisi',
+                    };
+                    input.setCustomValidity(input.type === 'email' ? 'Email wajib diisi' : (labels[input.name] || 'Field ini wajib diisi'));
+                } else if (input.validity.typeMismatch && input.type === 'email') {
+                    input.setCustomValidity('Format email tidak valid');
+                } else if (input.validity.patternMismatch && input.name === 'name') {
+                    input.setCustomValidity('Nama hanya boleh huruf dan spasi, 2-50 karakter');
+                } else if (input.validity.tooShort && input.name === 'password') {
+                    input.setCustomValidity('Password minimal 8 karakter');
+                } else if (input.validity.rangeUnderflow && input.name === 'usia') {
+                    input.setCustomValidity('Usia terlalu kecil');
+                } else if (input.validity.rangeOverflow && input.name === 'usia') {
+                    input.setCustomValidity('Usia maksimal 120 tahun');
                 }
             }, true);
 
-            // Clear custom validity on input
             document.addEventListener('input', function(e) {
                 if (e.target.matches('input, select')) {
                     e.target.setCustomValidity('');
                 }
             });
+
+            window.kfBindLiveSearch('#filterAdminPasienForm', '#adminPasienTableContainer');
         });
 
-        // Show modal if validation errors
         @if ($errors->any())
             $(document).ready(function() {
                 $('#tambahPasienModal').modal('show');

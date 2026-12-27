@@ -74,8 +74,10 @@ class KirimPengingatObatCommand extends Command
                     ->where('status', 'sent')
                     ->exists();
 
+                $itemName = $obat->nama_obat ?: ($obat->suplemen ?: 'Obat/Suplemen');
+
                 if ($sudahDikirim) {
-                    $this->info("Skip - sudah dikirim: {$pengingat->user->name} - {$obat->nama_obat}");
+                    $this->info("Skip - sudah dikirim: {$pengingat->user->name} - {$itemName}");
                     continue;
                 }
 
@@ -105,11 +107,11 @@ class KirimPengingatObatCommand extends Command
                 ]);
 
                 if ($result['success']) {
-                    $this->info("✓ Dikirim ke {$pengingat->user->name} - {$obat->nama_obat}");
-                    Log::info("Dikirim ke {$pengingat->user->nomor_hp} - {$obat->nama_obat}");
+                    $this->info("Terkirim ke {$pengingat->user->name} - {$itemName}");
+                    Log::info("Dikirim ke {$pengingat->user->nomor_hp} - {$itemName}");
                     $totalDikirim++;
                 } else {
-                    $this->error("✗ Gagal kirim ke {$pengingat->user->name}: {$result['message']}");
+                    $this->error("Gagal kirim ke {$pengingat->user->name}: {$result['message']}");
                     Log::error("Gagal kirim ke {$pengingat->user->nomor_hp}: " . json_encode($result));
                     $totalGagal++;
                 }

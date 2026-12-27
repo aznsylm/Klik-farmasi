@@ -33,7 +33,7 @@
             line-height: 24px;
             margin: 0 35px 0 0;
             font-weight: 700;
-            color: #0b5e91;
+            color: #0F766E;
             cursor: pointer;
         }
 
@@ -62,7 +62,7 @@
             font-size: 16px;
             line-height: 24px;
             cursor: pointer;
-            color: #0b5e91;
+            color: #0F766E;
             transition: transform 0.3s ease;
         }
 
@@ -79,7 +79,7 @@
         }
 
         .quick-help-card {
-            background: linear-gradient(135deg, #0b5e91 0%, #89cef4 100%);
+            background: #0F766E;
             color: white;
             border-radius: 15px;
             padding: 30px;
@@ -147,7 +147,7 @@
         }
 
         .social-link.instagram {
-            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            background: #D97706;
         }
 
         .social-link.tiktok {
@@ -195,77 +195,45 @@
             <div class="row justify-content-center">
                 <div class="col-lg-10" data-aos="fade-up" data-aos-delay="100">
                     <div class="faq-container">
-                        @php
-                            $perPage = 10;
-                            $currentPage = request()->get('page', 1);
-                            $offset = ($currentPage - 1) * $perPage;
-                            $paginatedFaqs = $faqs->slice($offset, $perPage);
-                            $totalPages = ceil($faqs->count() / $perPage);
-                        @endphp
-
-                        @if ($paginatedFaqs->count() > 0)
-                            @foreach ($paginatedFaqs as $index => $faq)
-                                <div class="faq-item {{ $index == 0 ? 'faq-active' : '' }}">
-                                    <h3>{!! $faq->question !!}</h3>
-                                    <div class="faq-content">
-                                        <div>{!! $faq->answer !!}</div>
-                                    </div>
-                                    <i class="faq-toggle bi bi-chevron-right"></i>
-                                </div><!-- End FAQ item-->
-                            @endforeach
-                        @else
+                        @forelse ($faqs as $faq)
+                            <div class="faq-item {{ $loop->first ? 'faq-active' : '' }}">
+                                <h3>{{ strip_tags($faq->question) }}</h3>
+                                <div class="faq-content">
+                                    <div>{!! $faq->answer !!}</div>
+                                </div>
+                                <i class="faq-toggle bi bi-chevron-right"></i>
+                            </div><!-- End FAQ item-->
+                        @empty
                             <div class="faq-item">
                                 <h3>Belum ada FAQ tersedia</h3>
                                 <div class="faq-content">
                                     <p>Saat ini belum ada pertanyaan yang sering diajukan untuk kategori hipertensi
-                                        kehamilan. Tim kami sedang menyiapkan konten FAQ yang bermanfaat untuk Anda.</p>
+                                        non-kehamilan. Tim kami sedang menyiapkan konten FAQ yang bermanfaat untuk Anda.</p>
                                 </div>
                                 <i class="faq-toggle bi bi-chevron-right"></i>
                             </div>
-                        @endif
+                        @endforelse
                     </div>
 
                     <!-- Pagination -->
-                    @if ($totalPages > 1)
+                    @if ($faqs->hasPages())
                         <div class="d-flex justify-content-center mt-5" data-aos="fade-up">
-                            <nav aria-label="FAQ Pagination">
-                                <ul class="pagination">
-                                    @if ($currentPage > 1)
-                                        <li class="page-item">
-                                            <a class="page-link" href="?page={{ $currentPage - 1 }}" aria-label="Previous">
-                                                <span aria-hidden="true">&laquo;</span>
-                                            </a>
-                                        </li>
-                                    @endif
-
-                                    @for ($i = 1; $i <= $totalPages; $i++)
-                                        <li class="page-item {{ $i == $currentPage ? 'active' : '' }}">
-                                            <a class="page-link" href="?page={{ $i }}">{{ $i }}</a>
-                                        </li>
-                                    @endfor
-
-                                    @if ($currentPage < $totalPages)
-                                        <li class="page-item">
-                                            <a class="page-link" href="?page={{ $currentPage + 1 }}" aria-label="Next">
-                                                <span aria-hidden="true">&raquo;</span>
-                                            </a>
-                                        </li>
-                                    @endif
-                                </ul>
-                            </nav>
+                            {{ $faqs->onEachSide(1)->links('pagination::bootstrap-5') }}
                         </div>
 
                         <div class="text-center mt-3">
                             <small class="text-muted">
-                                Menampilkan {{ $paginatedFaqs->count() }} dari {{ $faqs->count() }} FAQ
-                                (Halaman {{ $currentPage }} dari {{ $totalPages }})
+                                Menampilkan {{ $faqs->firstItem() }}–{{ $faqs->lastItem() }} dari {{ $faqs->total() }} FAQ
+                                (Halaman {{ $faqs->currentPage() }} dari {{ $faqs->lastPage() }})
                             </small>
                         </div>
                     @endif
                 </div><!-- End Faq Column-->
             </div>
         </div>
-    </section><!-- /FAQ Section -->
+    </section>
+
+@include('components.public-search-bar', ['action' => route('tanya-jawab.non-kehamilan'), 'placeholder' => 'Cari pertanyaan hipertensi non-kehamilan...'])<!-- /FAQ Section -->
 
 @endsection
 

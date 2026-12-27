@@ -17,6 +17,8 @@ class CatatanTekananDarah extends Model
         'pengingat_obat_id',
         'sistol',
         'diastol',
+        'lokasi_ukur',
+        'periode',
         'catatan',
         'sumber'
     ];

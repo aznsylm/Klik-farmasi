@@ -18,7 +18,7 @@
     <!-- Custom CSS for articles -->
     <style>
         .article-hero {
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            background: #0F766E;
             padding: 80px 0;
             color: white;
         }
@@ -213,7 +213,7 @@
                                     </a>
                                 </h3>
                                 <div class="article-excerpt">
-                                    {!! Str::words($latestArticle->content, 30, '...') !!}
+                                    {{ Str::words(strip_tags($latestArticle->content), 30, '...') }}
                                 </div>
                                 <div class="article-meta">
                                     <small class="text-muted">
@@ -233,6 +233,8 @@
                 </div>
             </div>
         </section>
+
+@include('components.public-search-bar', ['action' => route('artikel.non-kehamilan'), 'placeholder' => 'Cari artikel hipertensi non-kehamilan...'])
     @endif
 
     <!-- Articles Grid Section -->
@@ -266,7 +268,7 @@
                                     {{ $article->published_at ? $article->published_at->format('d M Y') : $article->created_at->format('d M Y') }}
                                 </div>
                                 <div class="article-excerpt">
-                                    {!! Str::words($article->content, 20, '...') !!}
+                                    {{ Str::words(strip_tags($article->content), 20, '...') }}
                                 </div>
                                 <a href="{{ route('artikel.detail.non-kehamilan', $article->slug) }}" class="read-more">
                                     Baca Selengkapnya <i class="bi bi-arrow-right ms-2"></i>
@@ -286,53 +288,8 @@
 
             <!-- Pagination -->
             @if ($otherArticles->hasPages())
-                <div class="pagination-wrapper text-center mt-5" data-aos="fade-up">
-                    <nav aria-label="Page navigation">
-                        <ul class="pagination justify-content-center">
-                            {{-- Previous Page Link --}}
-                            @if ($otherArticles->onFirstPage())
-                                <li class="page-item disabled">
-                                    <span class="page-link">
-                                        <i class="bi bi-chevron-left"></i>
-                                    </span>
-                                </li>
-                            @else
-                                <li class="page-item">
-                                    <a class="page-link" href="{{ $otherArticles->previousPageUrl() }}">
-                                        <i class="bi bi-chevron-left"></i>
-                                    </a>
-                                </li>
-                            @endif
-
-                            {{-- Pagination Elements --}}
-                            @foreach ($otherArticles->getUrlRange(1, $otherArticles->lastPage()) as $page => $url)
-                                @if ($page == $otherArticles->currentPage())
-                                    <li class="page-item active">
-                                        <span class="page-link">{{ $page }}</span>
-                                    </li>
-                                @else
-                                    <li class="page-item">
-                                        <a class="page-link" href="{{ $url }}">{{ $page }}</a>
-                                    </li>
-                                @endif
-                            @endforeach
-
-                            {{-- Next Page Link --}}
-                            @if ($otherArticles->hasMorePages())
-                                <li class="page-item">
-                                    <a class="page-link" href="{{ $otherArticles->nextPageUrl() }}">
-                                        <i class="bi bi-chevron-right"></i>
-                                    </a>
-                                </li>
-                            @else
-                                <li class="page-item disabled">
-                                    <span class="page-link">
-                                        <i class="bi bi-chevron-right"></i>
-                                    </span>
-                                </li>
-                            @endif
-                        </ul>
-                    </nav>
+                <div class="pagination-wrapper d-flex justify-content-center mt-5" data-aos="fade-up">
+                    {{ $otherArticles->onEachSide(1)->links('pagination::bootstrap-5') }}
                 </div>
             @endif
         </div>

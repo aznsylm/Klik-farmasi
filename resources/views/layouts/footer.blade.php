@@ -85,7 +85,7 @@
 <style>
     /* Footer Styles */
     .footer {
-        background-color: #0b5e91;
+        background-color: #0F766E;
         padding: 3rem 0 1.5rem;
         font-family: 'Open Sans', sans-serif;
         color: #f0f0f0;
@@ -146,7 +146,7 @@
         left: 0;
         width: 40px;
         height: 3px;
-        background-color: #baa971;
+        background-color: #D97706;
         border-radius: 2px;
     }
 
@@ -185,8 +185,8 @@
     }
 
     .footer-social-icon:hover {
-        background-color: #baa971;
-        color: #0b5e91;
+        background-color: #D97706;
+        color: #0F766E;
         transform: translateY(-3px);
     }
 
@@ -218,7 +218,7 @@
     }
 
     .footer-links a:hover {
-        color: #baa971;
+        color: #D97706;
         transform: translateX(5px);
     }
 

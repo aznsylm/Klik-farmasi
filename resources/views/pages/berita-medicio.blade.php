@@ -128,7 +128,9 @@
 
         </div>
 
-    </section><!-- /Blog Posts Section -->
+    </section>
+
+@include('components.public-search-bar', ['action' => route('berita'), 'placeholder' => 'Cari berita kesehatan...'])<!-- /Blog Posts Section -->
 
     <!-- Call to Action Section -->
     <section id="call-to-action" class="call-to-action section accent-background">

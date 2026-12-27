@@ -52,7 +52,7 @@
         }
 
         .blog-card .post-category {
-            background: #0b5e91;
+            background: #0F766E;
             color: #ffffff;
             padding: 5px 12px;
             border-radius: 15px;
@@ -81,7 +81,7 @@
         }
 
         .blog-card .title a:hover {
-            color: #0b5e91;
+            color: #0F766E;
         }
 
         .blog-card .post-meta {
@@ -97,7 +97,7 @@
 
         .blog-card .post-author {
             font-weight: 600;
-            color: #0b5e91;
+            color: #0F766E;
         }
 
         /* Responsive Google Maps Wrapper */
@@ -126,7 +126,7 @@
 
         .info-item i {
             font-size: 2rem;
-            color: #0b5e91;
+            color: #0F766E;
             margin-bottom: 10px;
             display: flex;
             align-items: center;
@@ -253,6 +253,40 @@
 
     </section>
     <!-- /Featured Services Section -->
+
+    <!-- Banner Program Kelas Hipertensi Keluarga (Bulan 1–12) -->
+    <section class="py-4">
+        <div class="container" data-aos="fade-up">
+            <div class="p-4 p-lg-5 rounded-4 shadow-sm border"
+                style="background-color: #F0FDFA; border-color: #99F6E4 !important;">
+                <div class="row align-items-center g-4">
+                    <div class="col-lg-8">
+                        <span class="badge rounded-pill px-3 py-2 mb-2 fw-bold"
+                            style="background-color: #F0FDFA; color: #0d5c8c;">
+                            Program Berkelanjutan Bulan 1–12
+                        </span>
+                        <h2 class="h3 fw-bold mb-2" style="color: #115E59;">
+                            Edukasi Berbasis Pendampingan Keluarga (Kelas Hipertensi)
+                        </h2>
+                        <p class="text-muted small mb-0" style="line-height: 1.7;">
+                            Program edukasi bertahap Bulan 1–6 dan pemantauan lanjutan <strong>Sahabat Hipertensi (Bulan 6–12)</strong> untuk membantu pasien &amp; keluarga membangun kesadaran, menjaga keteraturan obat, menerapkan etnomedisin rasional, serta memantau tekanan darah &amp; efek samping obat (ESO).
+                        </p>
+                    </div>
+                    <div class="col-lg-4 text-lg-end">
+                        <a href="{{ auth()->check() && auth()->user()->isPasien() ? route('pasien.kelas.index') : route('kelas.preview') }}" class="btn btn-primary btn-lg fw-bold rounded-3 px-4 py-3 mb-2 w-100 w-lg-auto"
+                            style="background-color: #0d5c8c; border-color: #0d5c8c;">
+                            Masuk Kelas Hipertensi <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                        <div class="mt-1">
+                            <a href="{{ route('pasien.rapor.index') }}" class="small fw-bold text-decoration-none" style="color: #0F766E;">
+                                Buka Rapor Pemantauan 12 Bulan
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
     <!-- About Section -->
     <section id="about" class="about section">
@@ -473,7 +507,8 @@
                     "pagination": {
                         "el": ".swiper-pagination",
                         "type": "bullets",
-                        "clickable": true
+                        "clickable": true,
+                        "dynamicBullets": true
                     }
                     }
                     </script>
@@ -493,7 +528,7 @@
                                         </div>
                                         <div class="testimonial-quote-wrapper">
                                             <i class="bi bi-quote quote-icon-left"></i>
-                                            <span>{!! $testimonial->quote !!}</span>
+                                            <span>{{ strip_tags($testimonial->quote) }}</span>
                                             <i class="bi bi-quote quote-icon-right"></i>
                                         </div>
                                     </div>

@@ -19,7 +19,7 @@
 
         body {
             font-family: 'Nunito', sans-serif;
-            background: linear-gradient(135deg, #0b5e91 0%, #0b5e91 100%);
+            background: #0F766E;
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -48,7 +48,7 @@
 
         .hero-section {
             flex: 1;
-            background: linear-gradient(135deg, #0b5e91 0%, #084e79 100%);
+            background: #115E59;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -123,9 +123,9 @@
 
         .form-control:focus {
             outline: none;
-            border-color: #0b5e91;
+            border-color: #0F766E;
             background: white;
-            box-shadow: 0 0 0 3px rgba(11, 94, 145, 0.1);
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1);
         }
 
         .form-select {
@@ -142,9 +142,9 @@
 
         .form-select:focus {
             outline: none;
-            border-color: #0b5e91;
+            border-color: #0F766E;
             background: white;
-            box-shadow: 0 0 0 3px rgba(11, 94, 145, 0.1);
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1);
         }
 
         .password-group {
@@ -162,7 +162,7 @@
         }
 
         .password-toggle:hover {
-            color: #0b5e91;
+            color: #0F766E;
         }
 
         .checkbox-group {
@@ -185,7 +185,7 @@
         .btn-primary {
             width: 100%;
             padding: 15px;
-            background: #0b5e91;
+            background: #0F766E;
             color: white;
             border: none;
             border-radius: 12px;
@@ -203,9 +203,9 @@
         }
 
         .btn-primary:hover {
-            background: #084e79;
+            background: #115E59;
             transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(11, 94, 145, 0.2);
+            box-shadow: 0 5px 15px rgba(15, 118, 110, 0.2);
         }
 
         .form-link {
@@ -215,14 +215,14 @@
         }
 
         .form-link a {
-            color: #0b5e91;
+            color: #0F766E;
             text-decoration: none;
             font-weight: 600;
             transition: color 0.3s ease;
         }
 
         .form-link a:hover {
-            color: #084e79;
+            color: #115E59;
             text-decoration: underline;
         }
 

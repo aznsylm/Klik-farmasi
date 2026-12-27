@@ -4,7 +4,19 @@
 <head>
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Klik Farmasi - Medicio Template')</title>
+
+    @if (config('services.google_analytics.measurement_id'))
+        <!-- Google Analytics 4 (gtag.js) -->
+        <script async src="https://www.googletagmanager.com/gtag/js?id={{ config('services.google_analytics.measurement_id') }}"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', '{{ config('services.google_analytics.measurement_id') }}');
+        </script>
+    @endif
     <meta name="description" content="@yield('description', 'Platform kesehatan digital untuk manajemen hipertensi')">
     <meta name="keywords" content="@yield('keywords', 'hipertensi, pengingat obat, kesehatan, farmasi')">
 
@@ -12,7 +24,7 @@
     <link href="{{ asset('assets/Favicon.png') }}" rel="icon" type="image/webp">
     <link href="{{ asset('assets/Favicon.png') }}" rel="apple-touch-icon">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
-    <meta name="theme-color" content="#0b5e91">
+    <meta name="theme-color" content="#0F766E">
 
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com" rel="preconnect">
@@ -35,13 +47,13 @@
     <!-- Klik Farmasi Custom Colors -->
     <style>
         :root {
-            --accent-color: #0b5e91;
+            --accent-color: #0F766E;
             --contrast-color: #ffffff;
         }
 
         /* Header styling */
         .header .topbar {
-            background-color: #baa971;
+            background-color: #D97706;
             color: #ffffff;
         }
 
@@ -70,11 +82,11 @@
 
         .header .topbar .dropdown-item:hover {
             background-color: #f8f9fa;
-            color: #0b5e91;
+            color: #0F766E;
         }
 
         .header .branding {
-            background-color: #0b5e91;
+            background-color: #0F766E;
             color: #ffffff;
         }
 
@@ -87,24 +99,24 @@
         }
 
         .header .branding .cta-btn {
-            background-color: #baa971;
+            background-color: #D97706;
             color: #ffffff;
-            border-color: #baa971;
+            border-color: #D97706;
         }
 
         .header .branding .cta-btn:hover {
-            background-color: #a89660;
-            border-color: #a89660;
+            background-color: #B45309;
+            border-color: #B45309;
         }
 
         /* Footer styling */
         #footer {
-            background-color: #0b5e91;
+            background-color: #0F766E;
             color: #ffffff;
         }
 
         #footer .footer-top {
-            background-color: #0b5e91;
+            background-color: #0F766E;
         }
 
         #footer h4,
@@ -124,8 +136,8 @@
         .btn-primary,
         .cta-btn,
         .btn-get-started {
-            background-color: #0b5e91;
-            border-color: #0b5e91;
+            background-color: #0F766E;
+            border-color: #0F766E;
             color: #ffffff;
         }
 
@@ -138,17 +150,17 @@
 
         /* Section titles */
         .section-title h2 {
-            color: #0b5e91;
+            color: #0F766E;
         }
 
         /* Service items accent */
         .service-item .icon i {
-            color: #0b5e91;
+            color: #0F766E;
         }
 
         /* Navigation active state */
         .navmenu a.active {
-            color: #0b5e91;
+            color: #0F766E;
         }
 
         /* Desktop submenu styling - override white text */
@@ -159,7 +171,7 @@
         .navmenu .dropdown ul a:hover,
         .navmenu .dropdown ul .active:hover,
         .navmenu .dropdown ul li:hover>a {
-            color: #0b5e91 !important;
+            color: #0F766E !important;
         }
 
         /* Custom styling for logout button in dropdown */
@@ -175,7 +187,7 @@
         }
 
         .navmenu .dropdown ul .dropdown-item:hover {
-            color: #0b5e91 !important;
+            color: #0F766E !important;
             background-color: transparent;
         }
 
@@ -195,7 +207,7 @@
             }
 
             .navmenu a:hover {
-                color: #0b5e91 !important;
+                color: #0F766E !important;
             }
 
             .navmenu .dropdown ul {
@@ -219,7 +231,7 @@
             }
 
             .cta-btn-mobile {
-                background-color: #baa971;
+                background-color: #D97706;
                 color: #ffffff;
                 padding: 10px 20px;
                 border-radius: 25px;
@@ -231,7 +243,7 @@
             }
 
             .cta-btn-mobile:hover {
-                background-color: #a89660;
+                background-color: #B45309;
                 color: #ffffff;
             }
         }
@@ -311,12 +323,44 @@
                         </li>
                         <li><a href="{{ route('unduhan') }}"
                                 class="{{ request()->routeIs('unduhan') ? 'active' : '' }}">Unduhan</a></li>
-                        <li><a href="{{ route('berita') }}"
-                                class="{{ request()->routeIs('berita') ? 'active' : '' }}">Berita</a></li>
-                        <li><a href="{{ route('petunjuk') }}"
-                                class="{{ request()->routeIs('petunjuk') ? 'active' : '' }}">Petunjuk</a></li>
-                        <li><a href="{{ route('tim-pengelola') }}"
-                                class="{{ request()->routeIs('tim-pengelola') ? 'active' : '' }}">Tim</a></li>
+                        <li class="dropdown">
+                            <a href="{{ route('berita') }}" class="{{ request()->routeIs('berita') ? 'active' : '' }}">
+                                <span>Berita</span> <i class="bi bi-chevron-down toggle-dropdown"></i>
+                            </a>
+                            <ul>
+                                <li><a href="{{ route('berita') }}">Informasi Kesehatan</a></li>
+                                <li><a href="{{ route('berita') }}#kegiatan">Kegiatan &amp; Program</a></li>
+                            </ul>
+                        </li>
+                        <li class="dropdown">
+                            <a href="{{ route('petunjuk') }}" class="{{ request()->routeIs('petunjuk') ? 'active' : '' }}">
+                                <span>Petunjuk</span> <i class="bi bi-chevron-down toggle-dropdown"></i>
+                            </a>
+                            <ul>
+                                <li><a href="{{ route('petunjuk') }}">Cara Mengikuti Kelas</a></li>
+                                <li><a href="{{ route('petunjuk') }}#monitoring">Pengisian Monitoring &amp; Rapor</a></li>
+                                <li><a href="{{ route('petunjuk') }}#bantuan">Bantuan &amp; Kontak</a></li>
+                            </ul>
+                        </li>
+                        <li class="dropdown">
+                            <a href="{{ route('tim-pengelola') }}" class="{{ request()->routeIs('tim-pengelola') ? 'active' : '' }}">
+                                <span>Tim</span> <i class="bi bi-chevron-down toggle-dropdown"></i>
+                            </a>
+                            <ul>
+                                <li><a href="{{ route('tim-pengelola') }}">Tim Peneliti &amp; Apoteker</a></li>
+                                <li><a href="{{ route('tim-pengelola') }}#mitra">Mitra Puskesmas</a></li>
+                            </ul>
+                        </li>
+                        <li class="dropdown">
+                            <a href="{{ auth()->check() && auth()->user()->isPasien() ? route('pasien.kelas.index') : route('kelas.preview') }}"
+                                class="{{ request()->routeIs('kelas.*') || request()->routeIs('pasien.kelas.*') || request()->routeIs('pasien.sahabat.*') ? 'active' : '' }}">
+                                <span>Kelas Hipertensi</span> <i class="bi bi-chevron-down toggle-dropdown"></i>
+                            </a>
+                            <ul>
+                                <li><a href="{{ auth()->check() && auth()->user()->isPasien() ? route('pasien.kelas.index') : route('kelas.preview') }}">Edukasi Pendampingan Keluarga (Bln 1–6)</a></li>
+                                <li><a href="{{ route('pasien.rapor.index') }}">Rapor 12 Bulan</a></li>
+                            </ul>
+                        </li>
 
                         <li class="mobile-cta d-xl-none"><a href="{{ route('pengingat') }}" class="cta-btn-mobile">Buat
                                 Pengingat</a></li>
@@ -370,8 +414,8 @@
                     <ul>
                         <li><a href="{{ route('beranda') }}">Beranda</a></li>
                         <li><a href="{{ route('pengingat') }}">Pengingat Obat</a></li>
-                        <li><a href="{{ route('artikel.non-kehamilan') }}">Artikel</a></li>
-                        <li><a href="{{ route('tanya-jawab.non-kehamilan') }}">Tanya Jawab</a></li>
+                        <li><a href="{{ auth()->check() && auth()->user()->isPasien() ? route('pasien.kelas.index') : route('kelas.preview') }}">Kelas Hipertensi (Bln 1–6)</a></li>
+                        <li><a href="{{ route('pasien.rapor.index') }}">Rapor 12 Bulan</a></li>
                         <li><a href="{{ route('unduhan') }}">Unduhan</a></li>
                     </ul>
                 </div>
@@ -406,12 +450,48 @@
             </div>
         </div>
 
+        <!-- Strip Statistik Akses Publik (Terintegrasi Google Analytics 4 Data API + Cache Harian) -->
+        @php $gaStats = app(\App\Services\GoogleAnalyticsService::class)->getPublicStats(); @endphp
+        <div style="background-color: #062c44; border-top: 1px solid rgba(255,255,255,0.12);">
+            <div class="container py-3">
+                <div class="row align-items-center gy-3">
+                    <div class="col-md-6 text-center text-md-start">
+                        <div class="fw-bold small text-white">
+                            <i class="bi bi-bar-chart-line-fill me-1" style="color: #34d399;"></i>
+                            Statistik Akses Publik Klik-Farmasi
+                        </div>
+                        <div style="font-size: 0.78rem; color: rgba(255,255,255,0.75);">
+                            Terintegrasi Google Analytics 4 (di-cache harian) untuk pelaporan program edukasi &amp; pendampingan hipertensi
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="row text-center text-md-end g-2">
+                            <div class="col-4">
+                                <div class="fw-bold fs-6 text-white">{{ number_format($gaStats['total_visits'], 0, ',', '.') }}</div>
+                                <div style="font-size: 0.72rem; color: rgba(255,255,255,0.75);">Total Kunjungan</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="fw-bold fs-6 text-white">{{ number_format($gaStats['monthly_visitors'], 0, ',', '.') }}</div>
+                                <div style="font-size: 0.72rem; color: rgba(255,255,255,0.75);">Pengunjung Bulan Ini</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="fw-bold fs-6" style="color: #f5d78e;">{{ $gaStats['region_count'] }}</div>
+                                <div style="font-size: 0.72rem; color: rgba(255,255,255,0.75);">Jangkauan Wilayah</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="container copyright text-center py-3">
-            <p class="mb-1">© <span>Copyright</span> <strong class="px-1 sitename">Klik Farmasi</strong> <span>All
-                    Rights
-                    Reserved</span></p>
+            <p class="mb-1">&copy; <strong class="px-1 sitename">Klik Farmasi</strong> — Program Studi S1 Farmasi, Universitas Alma Ata</p>
             <div class="credits small">
-                Developed by <a href="https://www.instagram.com/zansylm/">Aizan Syalim</a>
+                <a href="{{ route('privacy-policy') }}" class="opacity-75">Kebijakan Privasi</a>
+                <span class="mx-2 opacity-50">|</span>
+                <a href="{{ route('terms') }}" class="opacity-75">Syarat &amp; Ketentuan</a>
+                <span class="mx-2 opacity-50">|</span>
+                <a href="{{ route('portal.nakes.login') }}" class="opacity-75">Portal Nakes</a>
             </div>
         </div>
 
