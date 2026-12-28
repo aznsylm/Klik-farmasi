@@ -183,3 +183,89 @@ Setelah deploy selesai, uji cepat 7 hal berikut di browser (HP & laptop):
 | Gambar poster/artikel pecah (404) | `public/storage` belum terhubung | Jalankan `php artisan storage:link` dan pastikan `APP_URL` sudah HTTPS domain asli. |
 | Error `419 Page Expired` saat submit form | Cookie session bermasalah di HTTPS | Pastikan `APP_URL=https://...`, `SESSION_SECURE_COOKIE=true`, dan jalankan `php artisan config:clear`. |
 | Error `Permission denied` di `storage/logs` | Izin folder kurang | Jalankan `chmod -R 775 storage bootstrap/cache`. |
+
+---
+
+## 9. Panduan Praktis Deploy Bersih ke cPanel Rumahweb (`klif1912`)
+
+Mengacu pada standar [Panduan Upload Laravel cPanel Rumahweb](https://www.rumahweb.com/journal/cara-upload-laravel-ke-hosting-cpanel/) dan struktur cPanel saat ini (`/home/klif1912/laravel` + `/home/klif1912/public_html`):
+
+### Langkah 1 — Backup Cepat Versi 1 (Wajib, 2 Menit)
+1. Di cPanel → **File Manager**, download `/home/klif1912/laravel/.env` (untuk menyontek `DB_PASSWORD` dan `GOOGLE_CLIENT_SECRET` jika lupa).
+2. Di cPanel → **phpMyAdmin** → klik database `klif1912_laravel` → tab **Export** → klik **Export** (simpan file backup `.sql` di laptop).
+
+### Langkah 2 — Siapkan 2 File dari Laptop (Database `.sql` & Project `.zip`)
+1. **Export Database Lokal (Kompatibel MariaDB 10.11 Rumahweb):**
+   - Server Rumahweb memakai **MariaDB 10.11** (tidak mengenal collation MySQL 8 `utf8mb4_0900_ai_ci`).
+   - Setelah export `klif1912_laravel.sql` dari Laragon, buka file `.sql` (atau jalankan replace via PowerShell) untuk mengganti `utf8mb4_0900_ai_ci` menjadi `utf8mb4_unicode_ci` agar tidak error `#1273 Unknown collation` saat import.
+2. **ZIP Project Laravel dari Lokal:**
+   - Pastikan sudah menjalankan `composer install --no-dev --optimize-autoloader` di lokal (atau jalankan di Terminal cPanel setelah upload).
+   - Kompres isi `c:\laragon\www\klik-farmasi` menjadi `klik-farmasi-v2.zip`, **KECUALI** folder `.git`, `node_modules`, `tests`, dan file `.env`.
+
+### Langkah 3 — Bersihkan Folder Lama di cPanel (Dengan Aman)
+1. **Folder `/home/klif1912/laravel/`:**
+   - Hapus seluruh isi lama di dalamnya (termasuk folder lama `klik-farmasi` dan `node_modules` yang tidak terpakai).
+2. **Folder `/home/klif1912/public_html/`:**
+   - Hapus semua file/folder lama **KECUALI 2 item penting ini:**
+     - **`.well-known`** (folder validasi SSL AutoSSL/Let's Encrypt — **JANGAN DIHAPUS**)
+     - **`.user.ini`** (pengaturan PHP cPanel — biarkan saja)
+   - Pastikan **`sitemap.xml` statis lama ikut terhapus** agar `/sitemap.xml` ditangani otomatis oleh Laravel.
+
+### Langkah 4 — Upload & Pisahkan `laravel/` dan `public_html/`
+1. Upload `klik-farmasi-v2.zip` ke `/home/klif1912/laravel/` → klik **Extract** → hapus file `.zip` setelah selesai.
+2. Buka `/home/klif1912/laravel/public/` → klik **Select All** (pastikan *Show Hidden Files* aktif di Settings File Manager agar `.htaccess` ikut terpilih!) → klik **Move** → pindahkan seluruh isinya ke `/home/klif1912/public_html/`.
+3. Upload manual file kredensial GA4 `klik-farmasi-4c16d61d3531.json` ke `/home/klif1912/laravel/storage/app/`.
+
+### Langkah 5 — Sesuaikan `public_html/index.php`
+Edit `/home/klif1912/public_html/index.php`, ubah 3 path `../` menjadi `../laravel/`:
+
+```php
+<?php
+
+use Illuminate\Foundation\Application;
+use Illuminate\Http\Request;
+
+define('LARAVEL_START', microtime(true));
+
+if (file_exists($maintenance = __DIR__.'/../laravel/storage/framework/maintenance.php')) {
+    require $maintenance;
+}
+
+require __DIR__.'/../laravel/vendor/autoload.php';
+
+/** @var Application $app */
+$app = require_once __DIR__.'/../laravel/bootstrap/app.php';
+
+$app->handleRequest(Request::capture());
+```
+
+### Langkah 6 — Sesuaikan `.env` & Hak Akses Folder
+1. Buat `/home/klif1912/laravel/.env` menggunakan template di **Bagian 2** di atas dengan:
+   - `APP_URL=https://klikfarmasi.com`
+   - `DB_DATABASE=klif1912_laravel`, `DB_USERNAME=klif1912_laravel`, `DB_PASSWORD=...`
+   - `GOOGLE_REDIRECT_URI=https://klikfarmasi.com/auth/google/callback`
+   - `GA4_MEASUREMENT_ID=G-SFJ5T3VTKS`, `GA4_PROPERTY_ID=558013408`, `GA4_CREDENTIALS_PATH=storage/app/klik-farmasi-4c16d61d3531.json`
+2. **Perbaiki Permission (Jangan `0777`!):**
+   - Folder standar: `0755`, file standar: `0644`.
+   - Khusus `/home/klif1912/laravel/storage` dan `/home/klif1912/laravel/bootstrap/cache`: `0775`.
+
+### Langkah 7 — Import Database Baru (`klif1912_laravel`)
+1. Buka **phpMyAdmin** → klik database `klif1912_laravel`.
+2. Centang **Check all** di bawah daftar tabel lama → pilih **Drop** (hapus semua tabel lama, user & koneksi database `klif1912_laravel` tetap aman).
+3. Klik tab **Import** → pilih file `.sql` yang sudah dibersihkan collation-nya di Langkah 2 → klik **Import**.
+
+### Langkah 8 — Buat Symlink Storage & Optimasi Cache
+Buka menu **Terminal** di cPanel (atau gunakan **Cron Jobs** sekali jalan jika Terminal tidak tersedia):
+
+```bash
+# 1. Hapus folder/symlink storage lama di public_html jika ada, lalu buat symlink baru:
+rm -rf /home/klif1912/public_html/storage
+ln -s /home/klif1912/laravel/storage/app/public /home/klif1912/public_html/storage
+
+# 2. Optimasi cache Laravel & pastikan migrasi sinkron:
+cd /home/klif1912/laravel
+php artisan migrate --force
+php artisan optimize:clear
+php artisan optimize
+```
+*(Pastikan versi PHP di cPanel → **Select PHP Version** sudah diset ke **PHP 8.2 atau 8.3**.)*
