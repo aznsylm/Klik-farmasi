@@ -228,7 +228,7 @@
 
         <div class="kp-footer-bottom">
             <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 text-center">
-                <div>&copy; {{ date('Y') }} Klik Farmasi &mdash; Program Studi S1 Farmasi, Universitas Alma Ata</div>
+                <div>&copy; {{ max(2027, (int) date('Y')) }} Klik Farmasi &mdash; Program Studi S1 Farmasi, Universitas Alma Ata</div>
                 <div class="d-flex flex-wrap justify-content-center gap-3">
                     <a href="{{ route('privacy-policy') }}">Kebijakan Privasi</a>
                     <a href="{{ route('terms') }}">Syarat &amp; Ketentuan</a>
