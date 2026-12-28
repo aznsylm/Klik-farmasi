@@ -38,14 +38,11 @@
     <link href="{{ asset('medicio/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ asset('medicio/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="{{ asset('medicio/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet"></noscript>
-    @unless (request()->routeIs('beranda'))
-        <link href="{{ asset('medicio/vendor/aos/aos.css') }}" rel="stylesheet" media="print" onload="this.media='all'">
-    @endunless
 
     <!-- Main CSS File + Token & Sistem Desain Klik Farmasi -->
     <link href="{{ asset('medicio/css/main.css') }}" rel="stylesheet">
-    <link href="{{ asset('css/kf-theme.css') }}" rel="stylesheet">
-    <link href="{{ asset('css/kf-public.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/kf-theme.css') }}?v={{ filemtime(public_path('css/kf-theme.css')) }}" rel="stylesheet">
+    <link href="{{ asset('css/kf-public.css') }}?v={{ filemtime(public_path('css/kf-public.css')) }}" rel="stylesheet">
 
     <style>
         #kf-pub-progress {
@@ -68,6 +65,18 @@
 <body class="index-page kf-public">
 
     <header id="header" class="header sticky-top">
+        <div class="kp-topbar d-none d-lg-block">
+            <div class="container kp-topbar-inner">
+                <div>Program Studi S1 Farmasi &bull; Universitas Alma Ata Yogyakarta</div>
+                <div class="d-flex align-items-center">
+                    <a href="https://wa.me/6287739981693" target="_blank" rel="noopener noreferrer">
+                        <i class="bi bi-whatsapp me-1"></i>+62 877-3998-1693
+                    </a>
+                    <span class="kp-topbar-sep">|</span>
+                    <a href="{{ route('portal.nakes.login') }}">Portal Nakes</a>
+                </div>
+            </div>
+        </div>
         <div class="branding d-flex align-items-center">
             <div class="container position-relative d-flex align-items-center justify-content-end">
                 <a href="{{ route('beranda') }}" class="logo d-flex align-items-center me-auto" aria-label="Klik Farmasi - Beranda">
@@ -124,7 +133,6 @@
                             </li>
                         @endauth
                     </ul>
-                    <i class="mobile-nav-toggle d-xl-none bi bi-list" role="button" aria-label="Buka menu"></i>
                 </nav>
 
                 @auth
@@ -230,6 +238,73 @@
         </div>
     </footer>
 
+    <!-- Mobile Bottom Navigation (Gaya Aplikasi Mobile, Seragam dengan Dashboard) -->
+    @php
+        $isInfoActive = request()->routeIs('tanya-jawab.*') || request()->routeIs('unduhan') || request()->routeIs('berita') || request()->routeIs('petunjuk') || request()->routeIs('tim-pengelola');
+    @endphp
+    <nav class="kp-mobile-nav d-xl-none" aria-label="Navigasi Cepat Publik">
+        <a href="{{ route('beranda') }}" class="{{ request()->routeIs('beranda') ? 'active' : '' }}">
+            <i class="bi bi-house-door"></i>
+            <span>Beranda</span>
+        </a>
+        <a href="{{ route('kelas.preview') }}" class="{{ request()->routeIs('kelas.*') ? 'active' : '' }}">
+            <i class="bi bi-mortarboard"></i>
+            <span>Kelas</span>
+        </a>
+        <a href="{{ route('artikel.non-kehamilan') }}" class="{{ request()->routeIs('artikel.*') ? 'active' : '' }}">
+            <i class="bi bi-journal-text"></i>
+            <span>Artikel</span>
+        </a>
+        <button type="button" id="kpInfoSheetBtn" class="{{ $isInfoActive ? 'active' : '' }}" aria-expanded="false" aria-controls="kpInfoSheet">
+            <i class="bi bi-grid"></i>
+            <span>Informasi</span>
+        </button>
+    </nav>
+
+    <!-- Bottom Sheet Menu Informasi (Mobile) -->
+    <div id="kpInfoBackdrop" class="kp-sheet-backdrop d-xl-none" aria-hidden="true"></div>
+    <div id="kpInfoSheet" class="kp-sheet d-xl-none" role="dialog" aria-modal="true" aria-label="Menu Informasi" aria-hidden="true">
+        <div class="kp-sheet-header">
+            <span>Menu Informasi</span>
+            <button type="button" id="kpInfoSheetClose" aria-label="Tutup menu"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="kp-sheet-grid">
+            <a href="{{ route('artikel.non-kehamilan') }}" class="{{ request()->routeIs('artikel.non-kehamilan') ? 'active' : '' }}">
+                <i class="bi bi-journal-medical"></i><span>Artikel Umum</span>
+            </a>
+            <a href="{{ route('artikel.kehamilan') }}" class="{{ request()->routeIs('artikel.kehamilan') ? 'active' : '' }}">
+                <i class="bi bi-heart-pulse"></i><span>Artikel Kehamilan</span>
+            </a>
+            <a href="{{ route('tanya-jawab.non-kehamilan') }}" class="{{ request()->routeIs('tanya-jawab.non-kehamilan') ? 'active' : '' }}">
+                <i class="bi bi-chat-left-text"></i><span>Tanya Jawab Umum</span>
+            </a>
+            <a href="{{ route('tanya-jawab.kehamilan') }}" class="{{ request()->routeIs('tanya-jawab.kehamilan') ? 'active' : '' }}">
+                <i class="bi bi-chat-dots"></i><span>FAQ Kehamilan</span>
+            </a>
+            <a href="{{ route('unduhan') }}" class="{{ request()->routeIs('unduhan') ? 'active' : '' }}">
+                <i class="bi bi-file-earmark-arrow-down"></i><span>Unduhan</span>
+            </a>
+            <a href="{{ route('berita') }}" class="{{ request()->routeIs('berita') ? 'active' : '' }}">
+                <i class="bi bi-newspaper"></i><span>Berita</span>
+            </a>
+            <a href="{{ route('petunjuk') }}" class="{{ request()->routeIs('petunjuk') ? 'active' : '' }}">
+                <i class="bi bi-book"></i><span>Petunjuk</span>
+            </a>
+            <a href="{{ route('tim-pengelola') }}" class="{{ request()->routeIs('tim-pengelola') ? 'active' : '' }}">
+                <i class="bi bi-people"></i><span>Tim Pengelola</span>
+            </a>
+        </div>
+        @auth
+            <div class="kp-sheet-auth">
+                <a href="{{ route('dashboard') }}" class="kp-btn kp-btn-primary w-100 mb-2">Buka Dashboard</a>
+                <form method="POST" action="{{ route('logout') }}" class="m-0">
+                    @csrf
+                    <button type="submit" class="kp-btn kp-btn-outline w-100">Keluar</button>
+                </form>
+            </div>
+        @endauth
+    </div>
+
     <!-- Top Navigation Progress Bar -->
     <div id="kf-pub-progress" aria-hidden="true"></div>
 
@@ -239,12 +314,9 @@
 
     <!-- Vendor JS Files (defer agar tidak menghambat render awal) -->
     <script src="{{ asset('medicio/vendor/bootstrap/js/bootstrap.bundle.min.js') }}" defer></script>
-    @unless (request()->routeIs('beranda'))
-        <script src="{{ asset('medicio/vendor/aos/aos.js') }}" defer></script>
-    @endunless
 
     <!-- Main JS File -->
-    <script src="{{ asset('medicio/js/main.js') }}" defer></script>
+    <script src="{{ asset('medicio/js/main.js') }}?v={{ filemtime(public_path('medicio/js/main.js')) }}" defer></script>
 
     <script>
         if ('serviceWorker' in navigator) {
@@ -272,6 +344,113 @@
                 bar.style.width = '0';
                 bar.style.opacity = '0';
             });
+        })();
+
+        // Mobile Bottom Sheet Menu Informasi
+        (function() {
+            const btn = document.getElementById('kpInfoSheetBtn');
+            const sheet = document.getElementById('kpInfoSheet');
+            const backdrop = document.getElementById('kpInfoBackdrop');
+            const closeBtn = document.getElementById('kpInfoSheetClose');
+            if (!btn || !sheet || !backdrop) return;
+
+            function setSheet(open) {
+                sheet.classList.toggle('is-open', open);
+                backdrop.classList.toggle('is-open', open);
+                sheet.setAttribute('aria-hidden', open ? 'false' : 'true');
+                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            }
+
+            btn.addEventListener('click', function() {
+                setSheet(!sheet.classList.contains('is-open'));
+            });
+            backdrop.addEventListener('click', function() { setSheet(false); });
+            if (closeBtn) closeBtn.addEventListener('click', function() { setSheet(false); });
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') setSheet(false);
+            });
+        })();
+
+        // Global Live Search (AJAX tanpa perlu tekan Enter) untuk seluruh halaman publik
+        (function() {
+            const form = document.querySelector('form.kp-search-form');
+            const resultsBox = document.querySelector('[data-kp-live-results]');
+            if (!form || !resultsBox) return;
+
+            const input = form.querySelector('input[name="search"]');
+            if (!input) return;
+
+            // Tambah tombol hapus (x) di dalam kotak input
+            const wrap = input.closest('.kp-search-input-wrap');
+            let clearBtn = null;
+            if (wrap) {
+                input.style.paddingRight = '36px';
+                clearBtn = document.createElement('button');
+                clearBtn.type = 'button';
+                clearBtn.className = 'kp-search-clear';
+                clearBtn.setAttribute('aria-label', 'Bersihkan pencarian');
+                clearBtn.innerHTML = '<i class="bi bi-x-lg"></i>';
+                clearBtn.style.display = input.value.trim() ? 'inline-flex' : 'none';
+                wrap.appendChild(clearBtn);
+            }
+
+            let timer = null;
+            let controller = null;
+
+            function runLiveSearch(query) {
+                if (controller) controller.abort();
+                controller = new AbortController();
+
+                const url = new URL(form.action, window.location.origin);
+                if (query) {
+                    url.searchParams.set('search', query);
+                } else {
+                    url.searchParams.delete('search');
+                }
+
+                resultsBox.classList.add('kp-live-loading');
+                fetch(url.toString(), {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    signal: controller.signal
+                })
+                .then(function(res) { return res.text(); })
+                .then(function(html) {
+                    const doc = new DOMParser().parseFromString(html, 'text/html');
+                    const fresh = doc.querySelector('[data-kp-live-results]');
+                    if (fresh) {
+                        resultsBox.innerHTML = fresh.innerHTML;
+                    }
+                    window.history.replaceState({}, '', url.toString());
+                })
+                .catch(function(err) {
+                    if (err.name !== 'AbortError') console.error('Live search error:', err);
+                })
+                .finally(function() {
+                    resultsBox.classList.remove('kp-live-loading');
+                });
+            }
+
+            input.addEventListener('input', function() {
+                const val = input.value.trim();
+                if (clearBtn) clearBtn.style.display = val ? 'inline-flex' : 'none';
+                clearTimeout(timer);
+                timer = setTimeout(function() { runLiveSearch(val); }, 320);
+            });
+
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                clearTimeout(timer);
+                runLiveSearch(input.value.trim());
+            });
+
+            if (clearBtn) {
+                clearBtn.addEventListener('click', function() {
+                    input.value = '';
+                    clearBtn.style.display = 'none';
+                    input.focus();
+                    runLiveSearch('');
+                });
+            }
         })();
     </script>
 

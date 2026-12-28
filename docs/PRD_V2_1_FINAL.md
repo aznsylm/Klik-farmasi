@@ -569,3 +569,69 @@ Audit pengalaman pengguna (*User Journey*, *Information Architecture*, Tata Leta
   - `app/Models/KodePendaftaran.php`, `app/Models/LogWhatsapp.php`, `app/Models/NotificationLog.php`
 - **Route legacy di `routes/web.php`:**
   - Bersihkan 10 baris komentar route `*-original` & alias duplikat `/beranda-medicio`.
+
+
+---
+
+## 16. Audit MVC & Redesign Navy Klinis — 8 Halaman Publik Tersisa
+
+> **Status:** Selesai dieksekusi & terverifikasi (termasuk Auto-Fetch Open Graph Berita dengan thumbnail & kompresi WebP `/tim-pengelola`).
+> **Cakupan:** `/tanya-jawab/*`, `/unduhan`, `/berita`, `/petunjuk`, `/tim-pengelola`, `/kelas-hipertensi`, `/privacy-policy`, `/terms`, Model `Download.php`, dan `PageController.php`.
+
+### 16.1. Temuan Bug & Celah (Model & Controller)
+1. **Model `Download.php` (`getViewsByPuskesmas` & `getReadersByPuskesmas`):**
+   - Belum mendukung peran lintas puskesmas (`hasCrossPuskesmasAccess()`), sehingga Super Admin & Mahasiswa Peneliti melihat `0` / koleksi kosong saat membuka detail pembaca unduhan.
+   - Belum *eager-load* `user.puskesmasUnit` (potensi query N+1 saat merender `$read->user->puskesmasName()`).
+2. **`PageController::trackDownload($id)`:**
+   - Kolom `$download->views` tidak pernah di-`increment('views')` saat unduhan diklik.
+   - `redirect()->away($download->file_link)` belum memvalidasi skema `http://` atau `https://` (hardening open-redirect).
+3. **`PageController::beritaMedicio()`:**
+   - Mengurutkan berita dengan `->latest()` (`created_at`), belum memprioritaskan `published_at` (`orderByDesc('published_at')->orderByDesc('created_at')`).
+4. **`PageController::unduhanMedicio()`:**
+   - Melakukan query ekstra `$totalDownloads = Download::count()` yang tidak dipakai di view `unduhan-medicio.blade.php`.
+5. **10 Method Legacy v1 Mati di `PageController.php`:**
+   - `beranda`, `artikelKehamilan`, `artikelNonKehamilan`, `tanyaJawabKehamilan`, `tanyaJawabNonKehamilan`, `unduhan`, `pengingat`, `berita`, `petunjuk`, `timPengelola` masih menunjuk view v1 yang sudah dihapus (kode mati).
+
+### 16.2. Temuan Bug & Celah (View Halaman Publik)
+1. **XSS / Raw HTML Tanpa Sanitasi di Tanya Jawab (`tanya-jawab-non-kehamilan-medicio.blade.php` & `tanya-jawab-kehamilan-medicio.blade.php`):**
+   - Menampilkan `{!! $faq->answer !!}` langsung tanpa `\App\Support\HtmlSanitizer::clean($faq->answer)`.
+2. **Inline `AOS.init(...)` Rawan Error JS di 5 Halaman:**
+   - `tanya-jawab-non-kehamilan-medicio`, `tanya-jawab-kehamilan-medicio`, `unduhan-medicio`, `tim-pengelola-medicio`, dan `pengingat-medicio` memanggil `AOS.init()` langsung di inline `<script>`, padahal `aos.js` sekarang dimuat `defer` dan sudah diinisialisasi aman oleh `main.js`.
+3. **Kotak Pencarian Salah Posisi (di Bawah Daftar!) pada `/berita` & `/unduhan`:**
+   - `@include('components.public-search-bar')` di `berita-medicio.blade.php` (baris 133) dan `unduhan-medicio.blade.php` (baris 211) diletakkan **setelah daftar & pagination**, bukan di bagian header atas.
+4. **Pagination Tidak Mobile-Safe:**
+   - `unduhan-medicio.blade.php` (baris 204): memakai `$downloads->links('pagination::bootstrap-5')` tanpa `->onEachSide(1)`.
+   - `berita-medicio.blade.php` (baris 95–125): memakai loop pagination manual `for ($i = 1; $i <= $news->lastPage(); $i++)` yang akan meluber di HP bila halaman banyak (harus diganti `->onEachSide(1)->links('pagination::bootstrap-5')`).
+5. **Debug `console.log()` Tertinggal di Production:**
+   - `berita-medicio.blade.php` (baris 160): `console.log('Halaman Berita Medicio Template siap!');`.
+6. **Keamanan Link Eksternal:**
+   - `unduhan-medicio.blade.php` (baris 184): tombol download `target="_blank"` belum memiliki `rel="noopener noreferrer"`.
+7. **Status Halaman `/pengingat` (`pengingat-medicio.blade.php`):**
+   - Menu "Buat Pengingat" sudah dinonaktifkan sementara di Beranda & Navbar, namun bila URL `/pengingat` dibuka langsung masih menampilkan form lama + inline `AOS.init`.
+
+### 16.3. Rencana Redesign Seragam Navy Klinis (`public/css/kf-public.css`)
+- Seluruh halaman publik memakai 1 sistem desain terpusat di `kf-public.css` (menghapus ratusan baris CSS inline lama & `.page-title` lama):
+  - **Tanya Jawab (Umum & Kehamilan):** Header `.kp-page-head` + tab switcher (*Hipertensi Umum* | *Hipertensi Kehamilan*) + pencarian selalu di atas + accordion `.kp-faq` + `HtmlSanitizer::clean()`.
+  - **Unduhan (`/unduhan`):** Header `.kp-page-head` + pencarian di atas + grid kartu unduhan Navy Klinis + modal preview gambar rapi + pagination `onEachSide(1)`.
+  - **Berita (`/berita`):** Header `.kp-page-head` + pencarian di atas + grid kartu berita Navy Klinis + pagination `onEachSide(1)`.
+  - **Petunjuk (`/petunjuk`):** Header `.kp-page-head` + tab/langkah panduan 1–5 yang jelas & ramah HP + catatan non-IGD.
+  - **Tim Pengelola (`/tim-pengelola`):** Header `.kp-page-head` + galeri dokumentasi Swiper/GLightbox tetap aktif + kartu dosen & mahasiswa Navy Klinis rapi (seluruh 15 nama file foto sudah diverifikasi *case-sensitive* aman untuk Linux).
+  - **Kelas Hipertensi (`/kelas-hipertensi`):** Header `.kp-page-head` + ringkasan alur + pita kurikulum Navy `#0B1F3A` (Bulan 1–6 dinamis dari DB) + tombol Emerald.
+  - **Kebijakan Privasi & Syarat Ketentuan (`/privacy-policy`, `/terms`):** Header `.kp-page-head` + kartu baca `.kp-detail-card` / `.kp-prose` yang seragam.
+
+
+### 16.4. Rencana Khusus Redesign & Optimasi Performa `/tim-pengelola` (Website Mahal + PageSpeed 90+)
+- **Audit Ukuran Aset Saat Ini (Penyebab Berat > 16 MB):**
+  - 15 foto tim di `public/assets/tim/` total **~8,2 MB** (terbesar: `Aizan.jpg` **3,8 MB**, `Elda.png` **1,2 MB**, `Camelia.JPG` **1,1 MB**), ditambah 2 file duplikat tak terpakai (`Aizan.webp` **7,9 MB** & `Farmasi_Abdi Sugeng P.jpg` **130 KB**).
+  - 20 foto galeri di `public/assets/gallery/` total **8,4 MB** (~420 KB/foto).
+  - Memuat vendor berat **Swiper (~140 KB)** & **GLightbox (~40 KB)**.
+- **Optimasi Performa (Hemat > 95% Beban Halaman):**
+  1. Konversi 15 foto tim ke WebP potret seragam `480×600` (`assets/tim/opt/*.webp`, ±20 KB/foto → total ±300 KB) & hapus 2 file duplikat raksasa tak terpakai.
+  2. Konversi 20 foto galeri ke WebP `720×480` (`assets/gallery/opt/*.webp`, ±30 KB/foto) + `loading="lazy"` + `width`/`height` eksplisit.
+  3. **Hapus dependensi Swiper & GLightbox** sepenuhnya dari `/tim-pengelola`: ganti dengan galeri *horizontal filmstrip* CSS murni (`scroll-snap-type: x mandatory`) + tombol geser ringan + 1 lightbox polos murni (0 KB vendor JS/CSS tambahan).
+- **Konsep Desain Editorial Navy Klinis:**
+  1. **Header Editorial (`.kp-page-head`):** Judul, narasi ringkas kolaborasi Prodi S1 Farmasi UAA, dan metrik ringkas tim (*2 Dosen Pembimbing • 1 Programmer • 12 Mahasiswa Farmasi*).
+  2. **Tim Inti & Pembimbing (3 Kartu Besar):** Foto potret rasio `4:5` (`object-position: center 15%` agar wajah pas), tipografi Plus Jakarta Sans, tombol LinkedIn/Instagram/Email minimalis.
+  3. **Tim Mahasiswa Farmasi (Grid 4 Kolom Bersih):** Kartu seragam berbingkai tipis `1px solid var(--pub-line)`, foto `4:5` rapi, nama + NIM, klik untuk perbesar.
+  4. **Dokumentasi Kegiatan (Pita Navy `#0B1F3A`):** *Horizontal filmstrip* elegan dengan aksen emas `#B8A26A` & tombol navigasi halus.
+  5. **Pita Ajakan Kolaborasi (Emerald `#047857`):** Kontak Pembimbing & WhatsApp Resmi `+62 877-3998-1693`.

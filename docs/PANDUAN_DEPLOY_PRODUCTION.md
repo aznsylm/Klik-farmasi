@@ -109,6 +109,7 @@ composer install --no-dev --optimize-autoloader
 
 ### B. Kunci Aplikasi & Migrasi Database
 > **PERINGATAN KERAS:** Jika meng-upgrade database produksi yang sudah ada datanya, **JANGAN PERNAH** menjalankan `php artisan migrate:fresh` atau `migrate:refresh`. Selalu backup database (`.sql`) terlebih dahulu!
+> **Catatan Database Baru Kosong:** Jika deploy ke database baru yang benar-benar kosong, **impor terlebih dahulu file dump SQL struktur/data dasar** (`klif1912_laravel.sql`) melalui phpMyAdmin sebelum menjalankan `php artisan migrate --force`, karena beberapa file migrasi lama v1 melakukan `ALTER TABLE` pada tabel dasar v1 (`articles`, `users`, dll.).
 
 ```bash
 # Hanya jika APP_KEY di .env masih kosong:

@@ -1,253 +1,101 @@
 @extends('layouts.medicio')
 
-@section('title', 'Tanya Jawab Hipertensi Kehamilan - Klik Farmasi')
-
-@push('head')
-    <!-- SEO Meta Tags -->
-    <meta name="description"
-        content="FAQ dan tanya jawab seputar hipertensi kehamilan. Dapatkan jawaban dari ahli farmasi tentang preeklampsia, obat hipertensi saat hamil, dan tips kesehatan ibu hamil.">
-    <meta name="keywords"
-        content="FAQ hipertensi kehamilan, tanya jawab preeklampsia, obat hipertensi hamil, konsultasi kehamilan, farmasi kehamilan">
-    <meta name="author" content="Tim Farmasi Universitas Alma Ata">
-
-    <!-- Custom CSS for FAQ Medicio Style -->
-    <style>
-        .faq {
-            padding: 60px 0;
-        }
-
-        .faq .faq-container .faq-item {
-            position: relative;
-            padding: 20px;
-            margin-bottom: 15px;
-            background: #fff;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
-            border: 1px solid #eef2f5;
-            overflow: hidden;
-            transition: all 0.3s ease;
-        }
-
-        .faq .faq-container .faq-item h3 {
-            font-size: 16px;
-            line-height: 24px;
-            margin: 0 35px 0 0;
-            font-weight: 700;
-            color: var(--kf-primary);
-            cursor: pointer;
-        }
-
-        .faq .faq-container .faq-item .faq-content {
-            display: grid;
-            grid-template-rows: 0fr;
-            transition: all 0.3s ease-in-out;
-            visibility: hidden;
-            opacity: 0;
-            padding-top: 0;
-        }
-
-        .faq .faq-container .faq-item .faq-content p,
-        .faq .faq-container .faq-item .faq-content div {
-            overflow: hidden;
-            color: #6c757d;
-            line-height: 1.6;
-            margin-bottom: 0;
-            text-align: justify;
-        }
-
-        .faq .faq-container .faq-item .faq-toggle {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            font-size: 16px;
-            line-height: 24px;
-            cursor: pointer;
-            color: var(--kf-primary);
-            transition: transform 0.3s ease;
-        }
-
-        .faq .faq-container .faq-item.faq-active .faq-content {
-            grid-template-rows: 1fr;
-            visibility: visible;
-            opacity: 1;
-            padding-top: 12px;
-        }
-
-        .faq .faq-container .faq-item.faq-active .faq-toggle {
-            transform: rotate(90deg);
-            color: #e91e63;
-        }
-
-        .quick-help-card {
-            background: var(--kf-primary);
-            color: white;
-            border-radius: 15px;
-            padding: 30px;
-            margin-bottom: 30px;
-        }
-
-        .contact-card {
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
-            padding: 25px;
-        }
-
-        .contact-item {
-            display: flex;
-            align-items: center;
-            padding: 15px;
-            border-radius: 10px;
-            margin-bottom: 15px;
-            background: #f8f9fa;
-            text-decoration: none;
-            color: #2c3e50;
-            transition: all 0.3s ease;
-        }
-
-        .contact-item:hover {
-            background: #e9ecef;
-            transform: translateY(-2px);
-            color: #2c3e50;
-        }
-
-        .contact-icon {
-            width: 40px;
-            height: 40px;
-            background: #25d366;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            margin-right: 15px;
-        }
-
-        .social-links {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin-top: 20px;
-        }
-
-        .social-link {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            text-decoration: none;
-            transition: all 0.3s ease;
-        }
-
-        .social-link.whatsapp {
-            background: #25d366;
-        }
-
-        .social-link.instagram {
-            background: var(--kf-accent);
-        }
-
-        .social-link.tiktok {
-            background: #000;
-        }
-
-        .social-link.email {
-            background: #ea4335;
-        }
-
-        .social-link:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-        }
-    </style>
-@endpush
+@section('title', 'Tanya Jawab Hipertensi Umum — Klik Farmasi')
+@section('description', 'Jawaban terpercaya dari apoteker Universitas Alma Ata untuk pertanyaan umum seputar hipertensi, obat tekanan darah, dan gaya hidup sehat.')
 
 @section('content')
-    <!-- Page Title -->
-    <div class="page-title" data-aos="fade">
-        <div class="heading">
-            <div class="container">
-                <div class="row d-flex justify-content-center text-center">
-                    <div class="col-lg-8">
-                        <h1>Tanya Jawab Hipertensi Kehamilan</h1>
-                        <p class="mb-0">Temukan jawaban untuk pertanyaan umum tentang hipertensi selama kehamilan dari tim
-                            farmasi Universitas Alma Ata</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <nav class="breadcrumbs">
-            <div class="container">
-                <ol>
-                    <li><a href="{{ route('beranda') }}">Beranda</a></li>
-                    <li class="current">Tanya Jawab Hipertensi Kehamilan</li>
-                </ol>
-            </div>
-        </nav>
-    </div><!-- End Page Title -->
+    @php $search = trim((string) request('search', '')); @endphp
 
-    <!-- Main Content -->
-    <section id="faq" class="faq section light-background">
+    <section class="kp-page-head">
         <div class="container">
-            <div class="row justify-content-center">
-                <div class="col-lg-10" data-aos="fade-up" data-aos-delay="100">
-                    <div class="faq-container">
-                        @forelse ($faqs as $faq)
-                            <div class="faq-item {{ $loop->first ? 'faq-active' : '' }}">
-                                <h3>{{ strip_tags($faq->question) }}</h3>
-                                <div class="faq-content">
-                                    <div>{!! $faq->answer !!}</div>
-                                </div>
-                                <i class="faq-toggle bi bi-chevron-right"></i>
-                            </div><!-- End FAQ item-->
-                        @empty
-                            <div class="faq-item">
-                                <h3>Belum ada FAQ tersedia</h3>
-                                <div class="faq-content">
-                                    <p>Saat ini belum ada pertanyaan yang sering diajukan untuk kategori hipertensi
-                                        non-kehamilan. Tim kami sedang menyiapkan konten FAQ yang bermanfaat untuk Anda.</p>
-                                </div>
-                                <i class="faq-toggle bi bi-chevron-right"></i>
-                            </div>
-                        @endforelse
+            <nav class="kp-breadcrumb" aria-label="Breadcrumb">
+                <a href="{{ route('beranda') }}">Beranda</a>
+                <span>/</span>
+                <span>Tanya Jawab Hipertensi Umum</span>
+            </nav>
+
+            <h1>Tanya Jawab Hipertensi Umum</h1>
+            <p>Kumpulan pertanyaan paling sering diajukan pasien dan keluarga seputar obat antihipertensi, pengukuran tensi, dan pola hidup sehat.</p>
+
+            <div class="kp-filter-bar">
+                <div class="kp-tab-group" role="tablist" aria-label="Kategori tanya jawab">
+                    <a href="{{ route('tanya-jawab.non-kehamilan') }}" class="active">Hipertensi Umum</a>
+                    <a href="{{ route('tanya-jawab.kehamilan') }}">Hipertensi Kehamilan</a>
+                </div>
+
+                <form method="GET" action="{{ route('tanya-jawab.non-kehamilan') }}" class="kp-search-form">
+                    <div class="kp-search-input-wrap">
+                        <i class="bi bi-search"></i>
+                        <input type="text" name="search" value="{{ $search }}" placeholder="Ketik untuk mencari pertanyaan..." autocomplete="off">
                     </div>
-
-                    <!-- Pagination -->
-                    @if ($faqs->hasPages())
-                        <div class="d-flex justify-content-center mt-5" data-aos="fade-up">
-                            {{ $faqs->onEachSide(1)->links('pagination::bootstrap-5') }}
-                        </div>
-
-                        <div class="text-center mt-3">
-                            <small class="text-muted">
-                                Menampilkan {{ $faqs->firstItem() }}–{{ $faqs->lastItem() }} dari {{ $faqs->total() }} FAQ
-                                (Halaman {{ $faqs->currentPage() }} dari {{ $faqs->lastPage() }})
-                            </small>
-                        </div>
-                    @endif
-                </div><!-- End Faq Column-->
+                </form>
             </div>
         </div>
     </section>
 
-@include('components.public-search-bar', ['action' => route('tanya-jawab.non-kehamilan'), 'placeholder' => 'Cari pertanyaan hipertensi non-kehamilan...'])<!-- /FAQ Section -->
+    <section class="kp-section" style="padding: 44px 0 72px;">
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-lg-8" data-kp-live-results>
+                    @if ($search !== '')
+                        <div class="mb-3 small text-muted">
+                            Menampilkan hasil untuk <strong class="text-dark">&ldquo;{{ $search }}&rdquo;</strong> ({{ $faqs->total() }} pertanyaan)
+                        </div>
+                    @endif
 
+                    @if ($faqs->count() > 0)
+                        <div class="bg-white border rounded-3 px-4 py-2" style="border-color: var(--pub-line) !important;">
+                            <div class="kp-faq">
+                                @foreach ($faqs as $faq)
+                                    <details {{ $loop->first && $faqs->currentPage() === 1 ? 'open' : '' }}>
+                                        <summary>
+                                            <span>{{ $faq->question }}</span>
+                                            <i class="bi bi-plus-lg"></i>
+                                        </summary>
+                                        <div class="kp-prose pb-3" style="font-size: 0.96rem; line-height: 1.75;">
+                                            {!! \App\Support\HtmlSanitizer::clean($faq->answer) !!}
+                                        </div>
+                                    </details>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        @if ($faqs->hasPages())
+                            <div class="kp-pagination d-flex justify-content-center mt-4">
+                                {{ $faqs->onEachSide(1)->links('pagination::bootstrap-5') }}
+                            </div>
+                        @endif
+                    @else
+                        <div class="text-center py-5 bg-white border rounded-3">
+                            <p class="fw-bold mb-1" style="color: var(--pub-navy);">
+                                {{ $search !== '' ? 'Pertanyaan tidak ditemukan' : 'Belum ada data tanya jawab' }}
+                            </p>
+                            <p class="text-muted small mb-3">
+                                {{ $search !== '' ? 'Coba kata kunci lain atau tanyakan langsung kepada apoteker kami.' : 'Daftar tanya jawab akan segera diperbarui.' }}
+                            </p>
+                            @if ($search !== '')
+                                <a href="{{ route('tanya-jawab.non-kehamilan') }}" class="kp-btn kp-btn-outline" style="min-height: 40px;">Tampilkan Semua</a>
+                            @endif
+                        </div>
+                    @endif
+                </div>
+
+                <aside class="col-lg-4">
+                    <div class="kp-side-cta">
+                        <h4>Pertanyaan Anda belum terjawab?</h4>
+                        <p>Hubungi tim farmasi Universitas Alma Ata melalui WhatsApp resmi untuk konsultasi seputar obat dan tekanan darah.</p>
+                        <div class="d-grid gap-2">
+                            <a href="https://wa.me/6287739981693?text={{ urlencode('Halo Admin Klik Farmasi, saya ingin bertanya mengenai hipertensi.') }}"
+                               target="_blank" rel="noopener noreferrer" class="kp-btn kp-btn-primary w-100">
+                                <i class="bi bi-whatsapp"></i> Chat WhatsApp Admin
+                            </a>
+                            <a href="{{ route('artikel.non-kehamilan') }}" class="kp-btn kp-btn-ghost-light w-100">
+                                Baca Artikel Hipertensi
+                            </a>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </section>
 @endsection
-
-@push('scripts')
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Initialize AOS
-            AOS.init({
-                duration: 800,
-                once: true
-            });
-
-            console.log('Halaman FAQ Hipertensi Kehamilan (Medicio) siap!');
-            console.log('FAQ items found:', document.querySelectorAll('.faq-item').length);
-        });
-    </script>
-@endpush

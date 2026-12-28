@@ -1,308 +1,134 @@
-﻿@extends('layouts.medicio')
+@extends('layouts.medicio')
 
-@section('title', 'Artikel Hipertensi Kehamilan - Klik Farmasi')
-
-@push('head')
-    <!-- SEO Meta Tags -->
-    <meta name="description"
-        content="Artikel kesehatan terpercaya tentang hipertensi kehamilan. Informasi lengkap pengelolaan tekanan darah tinggi saat hamil dari ahli farmasi Universitas Alma Ata.">
-    <meta name="keywords"
-        content="hipertensi kehamilan, preeklampsia, tekanan darah tinggi hamil, kesehatan ibu hamil, farmasi kehamilan">
-    <meta name="author" content="Tim Farmasi Universitas Alma Ata">
-
-    @if (isset($latestArticle) && $latestArticle->image)
-        <!-- Preload featured article image for LCP optimization -->
-        <link rel="preload" as="image" href="{{ asset('storage/' . $latestArticle->image) }}" fetchpriority="high">
-    @endif
-
-    <!-- Custom CSS for articles -->
-    <style>
-        .article-hero {
-            background: var(--kf-primary);
-            padding: 80px 0;
-            color: white;
-        }
-
-        .article-card {
-            background: white;
-            border-radius: 10px;
-            overflow: hidden;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-            transition: all 0.3s ease;
-            height: 100%;
-        }
-
-        .article-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-        }
-
-        .article-image {
-            position: relative;
-            overflow: hidden;
-            height: 250px;
-        }
-
-        .article-image img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.3s ease;
-        }
-
-        .article-card:hover .article-image img {
-            transform: scale(1.05);
-        }
-
-        .article-content {
-            padding: 25px;
-        }
-
-        .article-category {
-            background: var(--kf-primary);
-            color: white;
-            padding: 5px 12px;
-            border-radius: 15px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            display: inline-block;
-            margin-bottom: 15px;
-        }
-
-        .article-title {
-            font-size: 1.25rem;
-            font-weight: 700;
-            margin-bottom: 15px;
-            line-height: 1.4;
-        }
-
-        .article-title a {
-            color: #2c3e50;
-            text-decoration: none;
-        }
-
-        .article-title a:hover {
-            color: var(--kf-primary);
-        }
-
-        .article-excerpt {
-            color: #6c757d;
-            margin-bottom: 20px;
-            line-height: 1.6;
-        }
-
-        .read-more {
-            background: var(--kf-primary);
-            color: white;
-            padding: 10px 20px;
-            border-radius: 25px;
-            text-decoration: none;
-            font-weight: 600;
-            display: inline-block;
-            transition: all 0.3s ease;
-        }
-
-        .read-more:hover {
-            background: #094a6b;
-            color: white;
-            transform: translateY(-2px);
-        }
-
-        .featured-article {
-            background: white;
-            border-radius: 15px;
-            overflow: hidden;
-            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
-            margin-bottom: 50px;
-        }
-
-        .featured-article .article-image {
-            height: 500px;
-            object-fit: cover;
-            object-position: center;
-        }
-
-        .breadcrumb-style {
-            background: transparent;
-            padding: 0;
-            margin: 0;
-        }
-
-        .breadcrumb-style .breadcrumb-item a {
-            color: var(--kf-primary);
-            text-decoration: none;
-        }
-
-        .breadcrumb-style .breadcrumb-item.active {
-            color: #6c757d;
-        }
-
-        /* Pagination Styling */
-        .pagination .page-link {
-            color: #e91e63;
-            border-color: #e9ecef;
-        }
-
-        .pagination .page-item.active .page-link {
-            background-color: #e91e63;
-            border-color: #e91e63;
-        }
-
-        .pagination .page-link:hover {
-            color: #c2185b;
-            background-color: #e9ecef;
-        }
-    </style>
-@endpush
+@section('title', 'Artikel Hipertensi Kehamilan — Klik Farmasi')
+@section('description', 'Informasi terpercaya mengenai pencegahan dan pengelolaan hipertensi selama kehamilan serta preeklamsia dari tim farmasi Universitas Alma Ata.')
 
 @section('content')
-    <!-- Page Title -->
-    <div class="page-title" data-aos="fade">
-        <div class="heading">
-            <div class="container">
-                <div class="row d-flex justify-content-center text-center">
-                    <div class="col-lg-8">
-                        <h1>Artikel Hipertensi Kehamilan</h1>
-                        <p class="mb-0">Informasi lengkap dan terpercaya tentang pengelolaan hipertensi selama kehamilan
-                            dari tim farmasi Universitas Alma Ata</p>
-                    </div>
+    @php $search = trim((string) request('search', '')); @endphp
+
+    {{-- Header Halaman & Filter --}}
+    <section class="kp-page-head">
+        <div class="container">
+            <nav class="kp-breadcrumb" aria-label="Breadcrumb">
+                <a href="{{ route('beranda') }}">Beranda</a>
+                <span>/</span>
+                <span>Artikel Hipertensi Kehamilan</span>
+            </nav>
+
+            <h1>Artikel Hipertensi Kehamilan</h1>
+            <p>Informasi terpercaya seputar pemantauan tekanan darah ibu hamil, keamanan suplemen &amp; obat, serta pencegahan preeklamsia dari Tim Farmasi Universitas Alma Ata.</p>
+
+            <div class="kp-filter-bar">
+                <div class="kp-tab-group" role="tablist" aria-label="Kategori artikel">
+                    <a href="{{ route('artikel.non-kehamilan') }}">Hipertensi Umum</a>
+                    <a href="{{ route('artikel.kehamilan') }}" class="active">Hipertensi Kehamilan</a>
                 </div>
+
+                <form method="GET" action="{{ route('artikel.kehamilan') }}" class="kp-search-form">
+                    <div class="kp-search-input-wrap">
+                        <i class="bi bi-search"></i>
+                        <input type="text" name="search" value="{{ $search }}" placeholder="Ketik untuk mencari artikel kehamilan..." autocomplete="off">
+                    </div>
+                </form>
             </div>
         </div>
-        <nav class="breadcrumbs">
-            <div class="container">
-                <ol>
-                    <li><a href="{{ route('beranda') }}">Beranda</a></li>
-                    <li class="current">Artikel Hipertensi Kehamilan</li>
-                </ol>
-            </div>
-        </nav>
-    </div><!-- End Page Title -->
+    </section>
 
-    <!-- Featured Article Section -->
-    @if ($latestArticle)
-        <section class="py-5">
-            <div class="container">
+    {{-- Konten Artikel --}}
+    <section class="kp-section" style="padding: 44px 0 72px;" data-kp-live-results>
+        <div class="container">
+            @if ($search !== '')
+                <div class="mb-4 small text-muted">
+                    Menampilkan hasil pencarian untuk <strong class="text-dark">&ldquo;{{ $search }}&rdquo;</strong>
+                    ({{ $otherArticles->total() }} artikel ditemukan)
+                </div>
+            @endif
 
-
-                <div class="featured-article" data-aos="fade-up" data-aos-delay="100">
+            {{-- Artikel Utama (Featured) saat tidak mencari --}}
+            @if ($latestArticle)
+                <article class="kp-featured mb-5">
                     <div class="row g-0">
                         <div class="col-lg-6">
-                            <div class="article-image">
-                                @if ($latestArticle->image)
-                                    <img src="{{ asset('storage/' . $latestArticle->image) }}"
-                                        alt="{{ $latestArticle->title }}" loading="eager" fetchpriority="high"
-                                        decoding="async">
-                                @else
-                                    <img src="{{ asset('assets/sample-1.jpg') }}" alt="Artikel hipertensi kehamilan"
-                                        loading="eager" fetchpriority="high" decoding="async">
-                                @endif
+                            <div class="kp-featured-img">
+                                <img src="{{ $latestArticle->image ? asset('storage/' . $latestArticle->image) : asset('assets/pencegahan.webp') }}"
+                                     alt="{{ $latestArticle->title }}"
+                                     loading="eager" fetchpriority="high" decoding="async">
                             </div>
                         </div>
                         <div class="col-lg-6">
-                            <div class="article-content p-4 p-lg-5">
-                                <div class="article-category">{{ $latestArticle->category ?? 'Hipertensi Kehamilan' }}</div>
-                                <h3 class="article-title">
+                            <div class="kp-featured-body">
+                                <span class="kp-eyebrow mb-2">{{ $latestArticle->category ?? 'Hipertensi Kehamilan' }}</span>
+                                <h2>
                                     <a href="{{ route('artikel.detail.kehamilan', $latestArticle->slug) }}">
                                         {{ $latestArticle->title }}
                                     </a>
-                                </h3>
-                                <div class="article-excerpt">
+                                </h2>
+                                <p class="kp-featured-excerpt">
                                     {{ Str::words(strip_tags($latestArticle->content), 30, '...') }}
+                                </p>
+                                <div class="kp-meta-row mb-4">
+                                    <span><i class="bi bi-person me-1"></i>{{ $latestArticle->author ?? 'Tim Farmasi UAA' }}</span>
+                                    <span><i class="bi bi-calendar3 me-1"></i>{{ ($latestArticle->published_at ?? $latestArticle->created_at)->format('d M Y') }}</span>
                                 </div>
-                                <div class="article-meta">
-                                    <small class="text-muted">
-                                        <i class="bi bi-person me-1"></i>
-                                        {{ $latestArticle->author ?? 'Tim Farmasi UAA' }} |
-                                        <i class="bi bi-clock ms-2 me-1"></i>
-                                        {{ $latestArticle->created_at->format('d M Y') }}
-                                    </small>
+                                <div>
+                                    <a href="{{ route('artikel.detail.kehamilan', $latestArticle->slug) }}" class="kp-link">
+                                        Baca selengkapnya <i class="bi bi-arrow-right ms-1"></i>
+                                    </a>
                                 </div>
-                                <a href="{{ route('artikel.detail.kehamilan', $latestArticle->slug) }}" class="read-more">
-                                    Baca Selengkapnya <i class="bi bi-arrow-right ms-2"></i>
-                                </a>
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
-        </section>
+                </article>
+            @endif
 
-@include('components.public-search-bar', ['action' => route('artikel.kehamilan'), 'placeholder' => 'Cari artikel hipertensi kehamilan...'])
-    @endif
-
-    <!-- Articles Grid Section -->
-    <section class="py-5 light-background">
-        <div class="container">
-
+            {{-- Grid Artikel --}}
             <div class="row gy-4">
                 @forelse ($otherArticles as $article)
-                    <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="{{ $loop->index * 100 + 100 }}">
-                        <div class="article-card">
-                            <div class="article-image">
-                                @if ($article->image)
-                                    <img src="{{ asset('storage/' . $article->image) }}" alt="{{ $article->title }}"
-                                        loading="lazy" decoding="async">
-                                @else
-                                    <img src="{{ asset('assets/sample-1.jpg') }}" alt="Artikel hipertensi kehamilan"
-                                        loading="lazy" decoding="async">
-                                @endif
-                            </div>
-                            <div class="article-content">
-                                <div class="article-category">{{ $article->category ?? 'Hipertensi Kehamilan' }}</div>
-                                <h4 class="article-title">
+                    <div class="col-lg-4 col-md-6">
+                        <article class="kp-article-card">
+                            <a href="{{ route('artikel.detail.kehamilan', $article->slug) }}" class="thumb">
+                                <img src="{{ $article->image ? asset('storage/' . $article->image) : asset('assets/pencegahan.webp') }}"
+                                     alt="{{ $article->title }}" loading="lazy" decoding="async">
+                            </a>
+                            <div class="body">
+                                <div class="cat">{{ $article->category ?? 'Hipertensi Kehamilan' }}</div>
+                                <h3>
                                     <a href="{{ route('artikel.detail.kehamilan', $article->slug) }}">
                                         {{ $article->title }}
                                     </a>
-                                </h4>
-                                <div class="article-excerpt">
-                                    {{ Str::words(strip_tags($article->content), 20, '...') }}
+                                </h3>
+                                <p class="excerpt">{{ Str::words(strip_tags($article->content), 20, '...') }}</p>
+                                <div class="kp-meta-row pt-3 border-top justify-content-between">
+                                    <span>{{ ($article->published_at ?? $article->created_at)->format('d M Y') }}</span>
+                                    <a href="{{ route('artikel.detail.kehamilan', $article->slug) }}" class="kp-link small">
+                                        Baca <i class="bi bi-arrow-right"></i>
+                                    </a>
                                 </div>
-                                <div class="article-meta">
-                                    <small class="text-muted">
-                                        <i class="bi bi-person me-1"></i>
-                                        {{ $article->author ?? 'Tim Farmasi UAA' }} |
-                                        <i class="bi bi-clock ms-2 me-1"></i>
-                                        {{ $article->created_at->format('d M Y') }}
-                                    </small>
-                                </div>
-                                <a href="{{ route('artikel.detail.kehamilan', $article->slug) }}" class="read-more">
-                                    Baca Selengkapnya <i class="bi bi-arrow-right ms-2"></i>
-                                </a>
                             </div>
-                        </div>
+                        </article>
                     </div>
                 @empty
                     <div class="col-12">
-                        <div class="alert alert-info text-center" data-aos="fade-up">
-                            <i class="bi bi-info-circle me-2"></i>
-                            Belum ada artikel lainnya untuk hipertensi kehamilan. Silakan kembali lagi nanti.
+                        <div class="text-center py-5 bg-white border rounded-3">
+                            <p class="fw-bold mb-1" style="color: var(--pub-navy);">
+                                {{ $search !== '' ? 'Artikel tidak ditemukan' : 'Belum ada artikel lainnya' }}
+                            </p>
+                            <p class="text-muted small mb-3">
+                                {{ $search !== '' ? 'Coba gunakan kata kunci lain atau lihat seluruh artikel kehamilan.' : 'Artikel edukasi kehamilan terbaru akan segera ditambahkan.' }}
+                            </p>
+                            @if ($search !== '')
+                                <a href="{{ route('artikel.kehamilan') }}" class="kp-btn kp-btn-outline" style="min-height: 40px;">Tampilkan Semua Artikel</a>
+                            @endif
                         </div>
                     </div>
                 @endforelse
             </div>
 
-            <!-- Pagination -->
             @if ($otherArticles->hasPages())
-                <div class="pagination-wrapper d-flex justify-content-center mt-5" data-aos="fade-up">
+                <div class="kp-pagination d-flex justify-content-center mt-5">
                     {{ $otherArticles->onEachSide(1)->links('pagination::bootstrap-5') }}
                 </div>
             @endif
         </div>
     </section>
-
 @endsection
-
-@push('scripts')
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Initialize AOS
-            AOS.init({
-                duration: 800,
-                once: true
-            });
-
-            console.log('Halaman Artikel Hipertensi Kehamilan (Medicio) siap!');
-        });
-    </script>
-@endpush

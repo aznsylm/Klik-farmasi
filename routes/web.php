@@ -138,7 +138,8 @@ Route::middleware(['auth', \App\Http\Middleware\RoleMiddleware::class . ':admin,
 
     // Kelola Artikel
     Route::resource('artikel', \App\Http\Controllers\Admin\ArticleController::class)->except(['show'])->parameters(['artikel' => 'article']);
-    // Kelola Berita
+    // Kelola Berita (+ Auto-Fetch Open Graph metadata)
+    Route::post('berita/fetch-metadata', [\App\Http\Controllers\Admin\NewsController::class, 'fetchMetadata'])->name('berita.fetch-metadata');
     Route::resource('berita', \App\Http\Controllers\Admin\NewsController::class)->except(['show'])->parameters(['berita' => 'news']);
     // Kelola Tanya Jawab
     Route::resource('tanya-jawab', \App\Http\Controllers\Admin\FaqController::class)->except(['show'])->parameters(['tanya-jawab' => 'faq']);

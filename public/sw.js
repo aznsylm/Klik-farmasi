@@ -1,4 +1,4 @@
-const CACHE_VERSION = "klik-farmasi-v4";
+const CACHE_VERSION = "klik-farmasi-v5";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE_URLS = [
     "/",
@@ -79,6 +79,22 @@ self.addEventListener("fetch", (event) => {
         STATIC_CACHE_PATHS.some((path) => requestUrl.pathname.startsWith(path));
 
     if (!shouldCacheStaticAsset) {
+        return;
+    }
+
+    // CSS/JS kustom memakai Network-First agar pembaruan UI langsung tampil tanpa perlu Ctrl+F5
+    if (requestUrl.pathname.startsWith("/css/") || requestUrl.pathname === "/medicio/js/main.js") {
+        event.respondWith(
+            fetch(event.request)
+                .then((networkResponse) => {
+                    if (networkResponse && networkResponse.ok) {
+                        const responseClone = networkResponse.clone();
+                        caches.open(CACHE_VERSION).then((cache) => cache.put(event.request, responseClone));
+                    }
+                    return networkResponse;
+                })
+                .catch(() => caches.match(event.request)),
+        );
         return;
     }
 

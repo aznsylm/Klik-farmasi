@@ -1,226 +1,111 @@
 @extends('layouts.medicio')
-@section('title', 'Berita - Klik Farmasi')
 
-@push('head')
-    <!-- SEO Meta Tags -->
-    <meta name="description"
-        content="Berita terkini seputar kesehatan, hipertensi, dan perkembangan platform Klik Farmasi dari Universitas Alma Ata.">
-    <meta name="keywords"
-        content="berita, hipertensi, kesehatan, farmasi, universitas alma ata, perkembangan, informasi terkini">
-    <meta name="author" content="Klik Farmasi - Universitas Alma Ata">
-@endpush
+@section('title', 'Berita Kesehatan — Klik Farmasi')
+@section('description', 'Kumpulan berita kesehatan terpercaya seputar hipertensi, farmasi klinis, dan program kesehatan masyarakat dari sumber resmi.')
 
 @section('content')
-    <!-- Page Title -->
-    <div class="page-title" data-aos="fade">
-        <div class="heading">
-            <div class="container">
-                <div class="row d-flex justify-content-center text-center">
-                    <div class="col-lg-8">
-                        <h1>Berita Klik Farmasi</h1>
-                        <p class="mb-0">Informasi terkini seputar kesehatan, hipertensi, dan perkembangan platform Klik
-                            Farmasi dari tim farmasi Universitas Alma Ata</p>
-                    </div>
+    @php $search = trim((string) request('search', '')); @endphp
+
+    <section class="kp-page-head">
+        <div class="container">
+            <nav class="kp-breadcrumb" aria-label="Breadcrumb">
+                <a href="{{ route('beranda') }}">Beranda</a>
+                <span>/</span>
+                <span>Berita Kesehatan</span>
+            </nav>
+
+            <h1>Berita Kesehatan</h1>
+            <p>Kurasi berita terbaru seputar hipertensi, kebijakan kesehatan, dan edukasi farmasi dari berbagai media dan institusi tepercaya.</p>
+
+            <div class="kp-filter-bar">
+                <div class="small text-muted fw-semibold">
+                    Menampilkan {{ $news->total() }} berita terkurasi
                 </div>
+                <form method="GET" action="{{ route('berita') }}" class="kp-search-form">
+                    <div class="kp-search-input-wrap">
+                        <i class="bi bi-search"></i>
+                        <input type="text" name="search" value="{{ $search }}" placeholder="Ketik untuk mencari berita atau sumber..." autocomplete="off">
+                    </div>
+                </form>
             </div>
         </div>
-        <nav class="breadcrumbs">
-            <div class="container">
-                <ol>
-                    <li><a href="{{ route('beranda') }}">Beranda</a></li>
-                    <li class="current">Berita</li>
-                </ol>
-            </div>
-        </nav>
-    </div><!-- End Page Title -->
+    </section>
 
-    <!-- Blog Posts Section -->
-    <section id="blog-posts" class="blog-posts section">
-
+    <section class="kp-section" style="padding: 44px 0 72px;" data-kp-live-results>
         <div class="container">
             <div class="row gy-4">
-                @forelse($news as $berita)
-                    <div class="col-lg-4" data-aos="fade-up" data-aos-delay="{{ $loop->index * 100 + 100 }}">
-                        <article class="position-relative h-100">
-                            <div class="post-content d-flex flex-column">
-                                <h3 class="post-title">{{ $berita->title }}</h3>
-
-                                <div class="meta d-flex align-items-center flex-wrap gap-3">
-                                    <div class="d-flex align-items-center">
-                                        <i class="bi bi-building"></i>
-                                        <span>{{ $berita->source ?? 'Tim Farmasi UAA' }}</span>
-                                    </div>
-                                    <div class="d-flex align-items-center">
-                                        <i class="bi bi-calendar3"></i>
-                                        <span>{{ $berita->created_at->format('d M Y') }}</span>
-                                    </div>
+                @forelse ($news as $item)
+                    @php
+                        $thumbSrc = $item->thumbnailSrc();
+                        $dateStr = ($item->published_at ?? $item->created_at)->format('d M Y');
+                    @endphp
+                    <div class="col-lg-4 col-md-6">
+                        <article class="kp-article-card">
+                            <a href="{{ $item->link }}" target="_blank" rel="noopener noreferrer" class="thumb">
+                                <img src="{{ $thumbSrc }}"
+                                     alt="{{ $item->title }}"
+                                     loading="lazy" decoding="async" referrerpolicy="no-referrer"
+                                     onerror="this.onerror=null;this.src='{{ asset('assets/pencegahan.webp') }}';">
+                            </a>
+                            <div class="body">
+                                <div class="cat">{{ $item->source ?: 'Berita Kesehatan' }}</div>
+                                <h3>
+                                    <a href="{{ $item->link }}" target="_blank" rel="noopener noreferrer">
+                                        {{ $item->title }}
+                                    </a>
+                                </h3>
+                                @if (!empty($item->excerpt))
+                                    <p class="excerpt">{{ Str::words(strip_tags($item->excerpt), 20, '...') }}</p>
+                                @else
+                                    <div class="flex-grow-1"></div>
+                                @endif
+                                <div class="kp-meta-row pt-3 border-top justify-content-between">
+                                    <span><i class="bi bi-calendar3 me-1"></i>{{ $dateStr }}</span>
+                                    <a href="{{ $item->link }}" target="_blank" rel="noopener noreferrer" class="kp-link small">
+                                        Baca sumber <i class="bi bi-box-arrow-up-right ms-1"></i>
+                                    </a>
                                 </div>
-
-                                <a href="{{ $berita->link ?? '#' }}" target="_blank" class="readmore">
-                                    <span>Baca Selengkapnya</span>
-                                    <i class="bi bi-arrow-right"></i>
-                                </a>
                             </div>
                         </article>
                     </div>
                 @empty
                     <div class="col-12">
-                        <div class="text-center py-5">
-                            <i class="bi bi-newspaper" style="font-size: 3rem; color: #ddd;"></i>
-                            <h4 class="mt-3">Belum Ada Berita</h4>
-                            <p class="text-muted">Berita akan segera hadir. Silakan kembali lagi nanti.</p>
+                        <div class="text-center py-5 bg-white border rounded-3">
+                            <p class="fw-bold mb-1" style="color: var(--pub-navy);">
+                                {{ $search !== '' ? 'Berita tidak ditemukan' : 'Belum ada berita tersedia' }}
+                            </p>
+                            <p class="text-muted small mb-3">
+                                {{ $search !== '' ? 'Coba kata kunci lain atau tampilkan seluruh berita.' : 'Berita kesehatan terbaru akan segera ditambahkan.' }}
+                            </p>
+                            @if ($search !== '')
+                                <a href="{{ route('berita') }}" class="kp-btn kp-btn-outline" style="min-height: 40px;">Tampilkan Semua</a>
+                            @endif
                         </div>
                     </div>
                 @endforelse
             </div>
 
-            <!-- Pagination -->
             @if ($news->hasPages())
-                <div class="pagination-wrapper text-center mt-5" data-aos="fade-up">
-                    <nav aria-label="Page navigation">
-                        <ul class="pagination justify-content-center">
-                            {{-- Previous Page Link --}}
-                            @if ($news->onFirstPage())
-                                <li class="page-item disabled">
-                                    <span class="page-link">
-                                        <i class="bi bi-chevron-left"></i>
-                                    </span>
-                                </li>
-                            @else
-                                <li class="page-item">
-                                    <a class="page-link" href="{{ $news->previousPageUrl() }}">
-                                        <i class="bi bi-chevron-left"></i>
-                                    </a>
-                                </li>
-                            @endif
-
-                            {{-- Pagination Elements --}}
-                            @foreach ($news->getUrlRange(1, $news->lastPage()) as $page => $url)
-                                @if ($page == $news->currentPage())
-                                    <li class="page-item active">
-                                        <span class="page-link">{{ $page }}</span>
-                                    </li>
-                                @else
-                                    <li class="page-item">
-                                        <a class="page-link" href="{{ $url }}">{{ $page }}</a>
-                                    </li>
-                                @endif
-                            @endforeach
-
-                            {{-- Next Page Link --}}
-                            @if ($news->hasMorePages())
-                                <li class="page-item">
-                                    <a class="page-link" href="{{ $news->nextPageUrl() }}">
-                                        <i class="bi bi-chevron-right"></i>
-                                    </a>
-                                </li>
-                            @else
-                                <li class="page-item disabled">
-                                    <span class="page-link">
-                                        <i class="bi bi-chevron-right"></i>
-                                    </span>
-                                </li>
-                            @endif
-                        </ul>
-                    </nav>
+                <div class="kp-pagination d-flex justify-content-center mt-5">
+                    {{ $news->onEachSide(1)->links('pagination::bootstrap-5') }}
                 </div>
             @endif
-
         </div>
-
     </section>
 
-@include('components.public-search-bar', ['action' => route('berita'), 'placeholder' => 'Cari berita kesehatan...'])<!-- /Blog Posts Section -->
-
-    <!-- Call to Action Section -->
-    <section id="call-to-action" class="call-to-action section accent-background">
-
+    <section class="kp-cta">
         <div class="container">
-            <div class="row justify-content-center" data-aos="zoom-in" data-aos-delay="100">
-                <div class="col-xl-10">
-                    <div class="text-center">
-                        <h3>Mulai Kelola Hipertensi Anda Hari Ini</h3>
-                        <p>Jangan biarkan hipertensi menguasai hidup Anda. Bergabunglah dengan pengguna yang telah
-                            merasakan manfaat Klik Farmasi dalam mengelola tekanan darah tinggi.</p>
-                        <a class="cta-btn" href="{{ route('kelas.preview') }}">Mulai Kelas Hipertensi</a>
+            <div class="row align-items-center gy-3">
+                <div class="col-lg-8">
+                    <h2>Ingin pendampingan hipertensi lebih terarah?</h2>
+                    <p>Ikuti Kelas Hipertensi 6 bulan dan Cek Bulanan 12 bulan secara gratis bersama keluarga.</p>
+                </div>
+                <div class="col-lg-4">
+                    <div class="kp-cta-actions">
+                        <a href="{{ route('kelas.preview') }}" class="kp-btn kp-btn-light">Lihat Kelas Hipertensi</a>
                     </div>
                 </div>
             </div>
         </div>
-
-    </section><!-- /Call to Action Section -->
-
+    </section>
 @endsection
-
-@push('scripts')
-    <script>
-        // Custom JavaScript untuk halaman berita medicio jika diperlukan
-        document.addEventListener('DOMContentLoaded', function() {
-            console.log('Halaman Berita Medicio Template siap!');
-        });
-    </script>
-@endpush
-
-@push('head')
-    <style>
-        /* Medicio Blog Posts Style tanpa gambar */
-        .blog-posts .post-content {
-            padding: 30px;
-            background: #fff;
-            border-radius: 10px;
-            box-shadow: 0px 0 25px rgba(0, 0, 0, 0.08);
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .blog-posts .post-title {
-            font-size: 24px;
-            font-weight: 700;
-            padding: 0;
-            margin: 0 0 20px 0;
-            color: var(--heading-color);
-        }
-
-        .blog-posts .post-title:hover {
-            color: var(--accent-color);
-        }
-
-        .blog-posts .meta {
-            margin-bottom: 20px;
-            color: color-mix(in srgb, var(--default-color), transparent 40%);
-            font-size: 14px;
-        }
-
-        .blog-posts .meta i {
-            font-size: 16px;
-            margin-right: 8px;
-            color: color-mix(in srgb, var(--default-color), transparent 40%);
-        }
-
-        .blog-posts .readmore {
-            margin-top: auto;
-            background: var(--accent-color);
-            color: var(--contrast-color);
-            padding: 12px 30px;
-            border-radius: 5px;
-            text-decoration: none;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            transition: 0.3s;
-            align-self: flex-start;
-        }
-
-        .blog-posts .readmore:hover {
-            background: color-mix(in srgb, var(--accent-color), transparent 20%);
-            color: var(--contrast-color);
-        }
-
-        .blog-posts .readmore i {
-            font-size: 16px;
-            margin-left: 5px;
-        }
-    </style>
-@endpush

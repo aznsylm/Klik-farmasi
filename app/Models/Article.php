@@ -31,14 +31,31 @@ class Article extends Model
         parent::boot();
 
         static::creating(function ($article) {
-            $article->slug = Str::slug($article->title);
+            if (empty($article->slug)) {
+                $article->slug = static::generateUniqueSlug($article->title);
+            }
         });
 
         static::updating(function ($article) {
             if ($article->isDirty('title')) {
-                $article->slug = Str::slug($article->title);
+                $article->slug = static::generateUniqueSlug($article->title, $article->id);
             }
         });
+    }
+
+    public static function generateUniqueSlug(string $title, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($title) ?: 'artikel';
+        $slug = $base;
+        $counter = 1;
+
+        while (static::where('slug', $slug)
+            ->when($ignoreId, fn($q) => $q->where('id', '!=', $ignoreId))
+            ->exists()) {
+            $slug = $base . '-' . $counter++;
+        }
+
+        return $slug;
     }
 
     public function reads()
@@ -46,17 +63,20 @@ class Article extends Model
         return $this->hasMany(ArticleRead::class);
     }
 
-    // Get views count filtered by puskesmas for admin
+    // Get views count filtered by puskesmas (Super Admin / Mahasiswa melihat seluruh puskesmas)
     public function getViewsByPuskesmas($puskesmas = null)
     {
-        if (!$puskesmas && Auth::check()) {
+        $hasCrossAccess = Auth::check() && Auth::user()->hasCrossPuskesmasAccess();
+        if (!$puskesmas && Auth::check() && !$hasCrossAccess) {
             $puskesmas = Auth::user()->puskesmas;
         }
-        
+
         return $this->reads()
-            ->whereHas('user', function($query) use ($puskesmas) {
-                $query->where('puskesmas', $puskesmas)
-                      ->where('role', 'pasien');
+            ->whereHas('user', function ($query) use ($puskesmas, $hasCrossAccess) {
+                $query->where('role', 'pasien');
+                if (!$hasCrossAccess && $puskesmas) {
+                    $query->where('puskesmas', $puskesmas);
+                }
             })
             ->count();
     }
@@ -64,21 +84,22 @@ class Article extends Model
     // Get readers list filtered by puskesmas with access count
     public function getReadersByPuskesmas($puskesmas = null)
     {
-        // Get puskesmas from logged in user if not provided
-        if (!$puskesmas && Auth::check()) {
+        $hasCrossAccess = Auth::check() && Auth::user()->hasCrossPuskesmasAccess();
+        if (!$puskesmas && Auth::check() && !$hasCrossAccess) {
             $puskesmas = Auth::user()->puskesmas;
         }
-        
-        // If still no puskesmas, return empty collection
-        if (!$puskesmas) {
+
+        if (!$hasCrossAccess && !$puskesmas) {
             return collect();
         }
-        
+
         return $this->reads()
-            ->with('user')
-            ->whereHas('user', function($query) use ($puskesmas) {
-                $query->where('puskesmas', $puskesmas)
-                      ->where('role', 'pasien');
+            ->with('user.puskesmasUnit')
+            ->whereHas('user', function ($query) use ($puskesmas, $hasCrossAccess) {
+                $query->where('role', 'pasien');
+                if (!$hasCrossAccess && $puskesmas) {
+                    $query->where('puskesmas', $puskesmas);
+                }
             })
             ->orderBy('access_count', 'desc')
             ->get();

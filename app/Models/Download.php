@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -9,24 +10,27 @@ class Download extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['title', 'description', 'image', 'file_link'];
+    protected $fillable = ['title', 'description', 'image', 'file_link', 'views'];
 
     public function reads()
     {
         return $this->hasMany(DownloadRead::class);
     }
 
-    // Get views count filtered by puskesmas for admin
+    // Get views count filtered by puskesmas (Super Admin / Mahasiswa melihat lintas puskesmas)
     public function getViewsByPuskesmas($puskesmas = null)
     {
-        if (!$puskesmas && Auth::check()) {
+        $hasCrossAccess = Auth::check() && Auth::user()->hasCrossPuskesmasAccess();
+        if (!$puskesmas && Auth::check() && !$hasCrossAccess) {
             $puskesmas = Auth::user()->puskesmas;
         }
-        
+
         return $this->reads()
-            ->whereHas('user', function($query) use ($puskesmas) {
-                $query->where('puskesmas', $puskesmas)
-                      ->where('role', 'pasien');
+            ->whereHas('user', function ($query) use ($puskesmas, $hasCrossAccess) {
+                $query->where('role', 'pasien');
+                if (!$hasCrossAccess && $puskesmas) {
+                    $query->where('puskesmas', $puskesmas);
+                }
             })
             ->count();
     }
@@ -34,15 +38,22 @@ class Download extends Model
     // Get readers list filtered by puskesmas with access count
     public function getReadersByPuskesmas($puskesmas = null)
     {
-        if (!$puskesmas && Auth::check()) {
+        $hasCrossAccess = Auth::check() && Auth::user()->hasCrossPuskesmasAccess();
+        if (!$puskesmas && Auth::check() && !$hasCrossAccess) {
             $puskesmas = Auth::user()->puskesmas;
         }
-        
+
+        if (!$hasCrossAccess && !$puskesmas) {
+            return collect();
+        }
+
         return $this->reads()
-            ->with('user')
-            ->whereHas('user', function($query) use ($puskesmas) {
-                $query->where('puskesmas', $puskesmas)
-                      ->where('role', 'pasien');
+            ->with('user.puskesmasUnit')
+            ->whereHas('user', function ($query) use ($puskesmas, $hasCrossAccess) {
+                $query->where('role', 'pasien');
+                if (!$hasCrossAccess && $puskesmas) {
+                    $query->where('puskesmas', $puskesmas);
+                }
             })
             ->orderBy('access_count', 'desc')
             ->get();

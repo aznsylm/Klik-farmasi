@@ -45,23 +45,35 @@
                         </script>
                     @endif
 
-                    <form action="{{ route('admin.berita.store') }}" method="POST">
+                    <form action="{{ route('admin.berita.store') }}" method="POST" enctype="multipart/form-data">
                         @csrf
+                        <div class="form-group">
+                            <label for="link" class="font-weight-bold">Link Berita Sumber<span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <input type="url" name="link" id="link" class="form-control"
+                                    value="{{ old('link') }}" placeholder="https://..." required>
+                                <div class="input-group-append">
+                                    <button type="button" id="btnFetchMeta" class="btn btn-primary font-weight-bold">
+                                        <i class="fas fa-sync-alt mr-1"></i> Ambil Info Otomatis
+                                    </button>
+                                </div>
+                            </div>
+                            <small class="text-muted">Tempel link berita lalu klik <strong>Ambil Info Otomatis</strong> untuk mengisi judul, sumber, ringkasan, dan thumbnail.</small>
+                        </div>
+
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="title" class="font-weight-bold">Judul<span
-                                            class="text-danger">*</span></label>
+                                    <label for="title" class="font-weight-bold">Judul<span class="text-danger">*</span></label>
                                     <input type="text" name="title" id="title" class="form-control"
                                         value="{{ old('title') }}" required>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="source" class="font-weight-bold">Sumber<span
-                                            class="text-danger">*</span></label>
+                                    <label for="source" class="font-weight-bold">Sumber / Media</label>
                                     <input type="text" name="source" id="source" class="form-control"
-                                        value="{{ old('source') }}">
+                                        value="{{ old('source') }}" placeholder="Contoh: Kemenkes RI / Kompas">
                                 </div>
                             </div>
                         </div>
@@ -69,24 +81,35 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="link" class="font-weight-bold">Link<span
-                                            class="text-danger">*</span></label>
-                                    <input type="url" name="link" id="link" class="form-control"
-                                        value="{{ old('link') }}" required>
+                                    <label for="thumbnail_url" class="font-weight-bold">URL Gambar Thumbnail (Opsional)</label>
+                                    <input type="url" name="thumbnail_url" id="thumbnail_url" class="form-control mb-2"
+                                        value="{{ old('thumbnail_url') }}" placeholder="Otomatis terisi dari link berita">
+                                    <label for="thumbnail_file" class="small font-weight-bold text-muted mb-1">Atau Unggah Gambar Manual (JPG/PNG/WEBP, maks 3 MB)</label>
+                                    <input type="file" name="thumbnail_file" id="thumbnail_file" class="form-control-file small"
+                                        accept="image/jpeg,image/png,image/webp">
+                                    <div id="thumbPreviewWrap" class="mt-2 {{ old('thumbnail_url') ? '' : 'd-none' }}">
+                                        <img id="thumbPreview" src="{{ old('thumbnail_url') }}" alt="Preview thumbnail"
+                                            class="img-thumbnail" style="max-height: 120px; width: auto;" referrerpolicy="no-referrer">
+                                    </div>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="published_at" class="font-weight-bold">Waktu<span
-                                            class="text-danger">*</span></label>
+                                    <label for="published_at" class="font-weight-bold">Waktu Publikasi<span class="text-danger">*</span></label>
                                     <input type="datetime-local" name="published_at" id="published_at" class="form-control"
-                                        value="{{ old('published_at') }}" required>
+                                        value="{{ old('published_at', now('Asia/Jakarta')->format('Y-m-d\TH:i')) }}" required>
                                 </div>
                             </div>
                         </div>
 
+                        <div class="form-group">
+                            <label for="excerpt" class="font-weight-bold">Ringkasan Singkat (Opsional)</label>
+                            <textarea name="excerpt" id="excerpt" rows="2" maxlength="500" class="form-control"
+                                placeholder="Otomatis terisi dari sumber berita bila tersedia">{{ old('excerpt') }}</textarea>
+                        </div>
+
                         <div class="text-right mt-4">
-                            <button type="submit" class="btn btn-success">
+                            <button type="submit" class="btn btn-primary font-weight-bold">
                                 <i class="fas fa-save mr-1"></i> Simpan
                             </button>
                         </div>
@@ -97,4 +120,82 @@
     </section>
 
     @include('components.admin.modal-scripts')
+@endsection
+
+@section('additional_scripts')
+    <script>
+        (function() {
+            const btn = document.getElementById('btnFetchMeta');
+            const linkEl = document.getElementById('link');
+            const thumbInput = document.getElementById('thumbnail_url');
+            const thumbWrap = document.getElementById('thumbPreviewWrap');
+            const thumbImg = document.getElementById('thumbPreview');
+
+            function updatePreview(url) {
+                if (url && /^https?:\/\//i.test(url)) {
+                    thumbImg.src = url;
+                    thumbWrap.classList.remove('d-none');
+                } else {
+                    thumbWrap.classList.add('d-none');
+                }
+            }
+
+            if (thumbInput) {
+                thumbInput.addEventListener('input', function() { updatePreview(this.value.trim()); });
+            }
+            const thumbFile = document.getElementById('thumbnail_file');
+            if (thumbFile) {
+                thumbFile.addEventListener('change', function() {
+                    const file = this.files && this.files[0];
+                    if (file) {
+                        thumbImg.src = URL.createObjectURL(file);
+                        thumbWrap.classList.remove('d-none');
+                    }
+                });
+            }
+
+            if (!btn || !linkEl) return;
+            btn.addEventListener('click', function() {
+                const url = linkEl.value.trim();
+                if (!/^https?:\/\//i.test(url)) {
+                    window.kfToast?.('Masukkan link berita yang diawali http:// atau https://.', 'warning');
+                    return;
+                }
+                const origHtml = btn.innerHTML;
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Mengambil...';
+
+                fetch('{{ route('admin.berita.fetch-metadata') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ url: url })
+                })
+                .then(r => r.json().then(d => ({ ok: r.ok, d })))
+                .then(({ ok, d }) => {
+                    if (!ok || !d.success) {
+                        window.kfToast?.(d.message || 'Gagal mengambil info otomatis.', 'warning');
+                        return;
+                    }
+                    const data = d.data || {};
+                    if (data.title) document.getElementById('title').value = data.title;
+                    if (data.source) document.getElementById('source').value = data.source;
+                    if (data.excerpt) document.getElementById('excerpt').value = data.excerpt;
+                    if (data.thumbnail_url) {
+                        thumbInput.value = data.thumbnail_url;
+                        updatePreview(data.thumbnail_url);
+                    }
+                    window.kfToast?.('Info berita berhasil diambil otomatis.', 'success');
+                })
+                .catch(() => window.kfToast?.('Gagal menghubungi sumber berita.', 'error'))
+                .finally(() => {
+                    btn.disabled = false;
+                    btn.innerHTML = origHtml;
+                });
+            });
+        })();
+    </script>
 @endsection

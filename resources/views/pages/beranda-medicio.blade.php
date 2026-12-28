@@ -213,19 +213,33 @@
         </div>
     </section>
 
-    {{-- 6. Testimoni Ringkas (3 Kartu) --}}
+    {{-- 6. Testimoni Swipeable (Semua Testimoni, 0 KB Vendor JS) --}}
     @if ($testimonials->count() > 0)
         <section class="kp-section kp-section-white">
             <div class="container">
-                <div class="kp-head">
-                    <span class="kp-eyebrow">Cerita Pengguna</span>
-                    <h2 class="kp-h2">Pengalaman pasien dan keluarga.</h2>
+                <div class="kp-testi-head">
+                    <div>
+                        <span class="kp-eyebrow">Cerita Pengguna</span>
+                        <h2 class="kp-h2 mb-1">Pengalaman pasien dan keluarga.</h2>
+                        <p class="kp-sub mb-0">{{ $testimonials->count() }} cerita nyata peserta Klik Farmasi — geser untuk membaca selengkapnya.</p>
+                    </div>
+                    @if ($testimonials->count() > 3)
+                        <div class="kp-testi-nav d-none d-md-inline-flex">
+                            <button type="button" onclick="document.getElementById('kpTestiTrack')?.scrollBy({left: -380, behavior: 'smooth'})" aria-label="Testimoni sebelumnya">
+                                <i class="bi bi-arrow-left"></i>
+                            </button>
+                            <button type="button" onclick="document.getElementById('kpTestiTrack')?.scrollBy({left: 380, behavior: 'smooth'})" aria-label="Testimoni berikutnya">
+                                <i class="bi bi-arrow-right"></i>
+                            </button>
+                        </div>
+                    @endif
                 </div>
-                <div class="row gy-4">
-                    @foreach ($testimonials->take(3) as $testimonial)
-                        <div class="col-md-4">
+
+                <div id="kpTestiTrack" class="kp-testi-track">
+                    @foreach ($testimonials as $testimonial)
+                        <div class="kp-testi-slide">
                             <div class="kp-quote">
-                                <blockquote>&ldquo;{{ Str::words(strip_tags($testimonial->quote), 32, '...') }}&rdquo;</blockquote>
+                                <blockquote>&ldquo;{{ Str::words(strip_tags($testimonial->quote), 36, '...') }}&rdquo;</blockquote>
                                 <div>
                                     <div class="who">{{ $testimonial->name }}</div>
                                     <div class="role">{{ $testimonial->profession ?: 'Peserta Klik Farmasi' }}</div>

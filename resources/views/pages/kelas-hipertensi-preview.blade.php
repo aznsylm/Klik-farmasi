@@ -1,112 +1,92 @@
 @extends('layouts.medicio')
 
-@section('title', 'Kelas Hipertensi - Klik Farmasi')
+@section('title', 'Kelas Hipertensi — Klik Farmasi')
+@section('description', 'Program Kelas Hipertensi 6 bulan dan pemantauan kesehatan 12 bulan bersama apoteker Universitas Alma Ata dan pendamping keluarga.')
 
 @section('content')
-    <div class="page-title" data-aos="fade">
-        <div class="heading">
-            <div class="container">
-                <div class="row d-flex justify-content-center text-center">
-                    <div class="col-lg-8">
-                        <h1>Kelas Hipertensi</h1>
-                        <p class="mb-0">Program edukasi bertahap Bulan 1–6 dan pemantauan kesehatan hingga Bulan 12 bersama tim farmasi Universitas Alma Ata.</p>
-                    </div>
-                </div>
+    <section class="kp-page-head">
+        <div class="container">
+            <nav class="kp-breadcrumb" aria-label="Breadcrumb">
+                <a href="{{ route('beranda') }}">Beranda</a>
+                <span>/</span>
+                <span>Kelas Hipertensi</span>
+            </nav>
+
+            <span class="kp-eyebrow">Program Pendampingan Keluarga &bull; 12 Bulan</span>
+            <h1>Kelas Hipertensi</h1>
+            <p>Edukasi bertahap selama 6 bulan bersama keluarga, dilanjutkan Cek Bulanan hingga Bulan 12 dan Rapor Kesehatan siap cetak untuk kontrol ke dokter.</p>
+
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                @auth
+                    <a href="{{ Auth::user()->isPasien() ? route('pasien.kelas.index') : route('dashboard') }}" class="kp-btn kp-btn-primary">
+                        Buka Kelas Hipertensi <i class="bi bi-arrow-right"></i>
+                    </a>
+                @else
+                    <a href="{{ route('login') }}" class="kp-btn kp-btn-primary">
+                        Masuk dengan Google <i class="bi bi-arrow-right"></i>
+                    </a>
+                @endauth
+                <a href="{{ route('petunjuk') }}" class="kp-btn kp-btn-outline">Lihat Petunjuk</a>
             </div>
         </div>
-        <nav class="breadcrumbs">
-            <div class="container">
-                <ol>
-                    <li><a href="{{ route('beranda') }}">Beranda</a></li>
-                    <li class="current">Kelas Hipertensi</li>
-                </ol>
-            </div>
-        </nav>
-    </div>
+    </section>
 
-    {{-- Ringkasan Program & Alur Mengikuti --}}
-    <section class="section py-5 bg-white">
+    {{-- Alur & Komponen Materi --}}
+    <section class="kp-section kp-section-white" style="padding: 56px 0;">
         <div class="container">
-            <div class="row align-items-start g-4">
+            <div class="row gy-4 align-items-start">
                 <div class="col-lg-7">
-                    <p class="small fw-bold text-uppercase mb-2" style="color: var(--kf-primary); letter-spacing: 0.04em;">
-                        Program Pendampingan Keluarga • 12 Bulan
-                    </p>
-                    <h2 class="h3 fw-bold mb-3" style="color: #0F172A;">
-                        Edukasi Bertahap untuk Mengontrol Tekanan Darah di Rumah
-                    </h2>
-                    <p class="mb-4" style="color: #475569; line-height: 1.7;">
-                        Kelas Hipertensi membantu pasien dan pendamping keluarga memahami cara minum obat yang teratur, pola makan rendah garam, penggunaan herbal yang aman, serta pencatatan tekanan darah dan keluhan obat secara rutin selama 12 bulan.
-                    </p>
-
-                    <div class="mb-4">
-                        <div class="d-flex align-items-start mb-3">
-                            <span class="fw-bold me-3 d-inline-flex align-items-center justify-content-center flex-shrink-0"
-                                style="width: 28px; height: 28px; border-radius: 6px; background-color: var(--kf-primary-soft); color: var(--kf-primary); border: 1px solid #99F6E4; font-size: 0.85rem;">1</span>
-                            <div>
-                                <div class="fw-bold" style="color: #0F172A;">Masuk dengan Akun Google</div>
-                                <div class="small" style="color: #475569;">Daftar dan masuk langsung tanpa formulir panjang, lalu pilih unit Puskesmas Anda.</div>
+                    <span class="kp-eyebrow">Alur Mengikuti</span>
+                    <h2 class="kp-h2">Tiga langkah mudah dari rumah.</h2>
+                    <div class="row gy-4 mt-2">
+                        <div class="col-12">
+                            <div class="kp-guide-card mb-0" style="padding: 20px 22px;">
+                                <div class="kp-guide-head mb-2">
+                                    <span class="kp-guide-num">1</span>
+                                    <h2>Masuk dengan Akun Google</h2>
+                                </div>
+                                <p class="text-muted small mb-0">Daftar cepat tanpa formulir panjang, lalu pilih unit puskesmas tempat Anda kontrol.</p>
                             </div>
                         </div>
-                        <div class="d-flex align-items-start mb-3">
-                            <span class="fw-bold me-3 d-inline-flex align-items-center justify-content-center flex-shrink-0"
-                                style="width: 28px; height: 28px; border-radius: 6px; background-color: var(--kf-primary-soft); color: var(--kf-primary); border: 1px solid #99F6E4; font-size: 0.85rem;">2</span>
-                            <div>
-                                <div class="fw-bold" style="color: #0F172A;">Isi Data Awal Tekanan Darah</div>
-                                <div class="small" style="color: #475569;">Catat angka tensi awal dan daftar obat yang sedang diminum sebagai dasar pemantauan.</div>
+                        <div class="col-12">
+                            <div class="kp-guide-card mb-0" style="padding: 20px 22px;">
+                                <div class="kp-guide-head mb-2">
+                                    <span class="kp-guide-num">2</span>
+                                    <h2>Isi Data Awal Tekanan Darah</h2>
+                                </div>
+                                <p class="text-muted small mb-0">Catat tensi awal dan daftar obat rutin sebagai dasar pemantauan perkembangan 12 bulan.</p>
                             </div>
                         </div>
-                        <div class="d-flex align-items-start">
-                            <span class="fw-bold me-3 d-inline-flex align-items-center justify-content-center flex-shrink-0"
-                                style="width: 28px; height: 28px; border-radius: 6px; background-color: var(--kf-primary-soft); color: var(--kf-primary); border: 1px solid #99F6E4; font-size: 0.85rem;">3</span>
-                            <div>
-                                <div class="fw-bold" style="color: #0F172A;">Ikuti Kelas (Bulan 1–6) &amp; Cek Bulanan (Bulan 1–12)</div>
-                                <div class="small" style="color: #475569;">Materi ringan 2–4 menit per langkah, dilanjutkan pencatatan bulanan hingga Rapor 12 Bulan siap cetak.</div>
+                        <div class="col-12">
+                            <div class="kp-guide-card mb-0" style="padding: 20px 22px;">
+                                <div class="kp-guide-head mb-2">
+                                    <span class="kp-guide-num">3</span>
+                                    <h2>Ikuti Kelas (Bulan 1–6) &amp; Cek Bulanan (Bulan 1–12)</h2>
+                                </div>
+                                <p class="text-muted small mb-0">Materi ringan 2–4 menit per langkah bersama keluarga, dilanjutkan pencatatan bulanan hingga Rapor 12 Bulan siap cetak.</p>
                             </div>
                         </div>
-                    </div>
-
-                    <div class="d-flex flex-wrap gap-2">
-                        @auth
-                            <a href="{{ Auth::user()->isPasien() ? route('pasien.kelas.index') : route('dashboard') }}"
-                                class="btn fw-bold px-4 py-2 text-white"
-                                style="background-color: var(--kf-primary); border-color: var(--kf-primary); border-radius: 6px;">
-                                Buka Kelas Hipertensi
-                            </a>
-                        @else
-                            <a href="{{ route('login') }}"
-                                class="btn fw-bold px-4 py-2 text-white"
-                                style="background-color: var(--kf-primary); border-color: var(--kf-primary); border-radius: 6px;">
-                                Masuk dengan Google
-                            </a>
-                        @endauth
-                        <a href="{{ route('petunjuk') }}" class="btn btn-outline-secondary px-4 py-2"
-                            style="border-radius: 6px; color: #0F172A; border-color: #CBD5E1;">
-                            Lihat Petunjuk
-                        </a>
                     </div>
                 </div>
 
                 <div class="col-lg-5">
-                    <div class="p-4 h-100" style="background-color: #F8FAFC; border: 1px solid #CBD5E1; border-left: 4px solid var(--kf-primary); border-radius: 8px;">
-                        <h3 class="h6 fw-bold text-uppercase mb-3" style="color: #0F172A; letter-spacing: 0.03em;">
-                            Isi Program di Dalam Kelas
-                        </h3>
-                        <ul class="list-unstyled mb-0 small" style="color: #0F172A; line-height: 1.7;">
-                            <li class="pb-2 mb-2 border-bottom" style="border-color: #E2E8F0 !important;">
-                                <strong>Poster Visual:</strong> Ringkasan gambar edukasi yang mudah dibaca pasien dan keluarga.
+                    <div class="kp-side-card mb-0" style="border-left: 4px solid var(--pub-emerald);">
+                        <h4>Isi Program di Dalam Kelas</h4>
+                        <ul class="list-unstyled mb-0 small" style="color: var(--pub-body); line-height: 1.75;">
+                            <li class="pb-2 mb-2 border-bottom">
+                                <strong style="color: var(--pub-navy);">Poster Visual:</strong> Ringkasan gambar edukasi yang mudah dibaca dan dapat diperbesar.
                             </li>
-                            <li class="pb-2 mb-2 border-bottom" style="border-color: #E2E8F0 !important;">
-                                <strong>Artikel Ringkas:</strong> Penjelasan praktis dari tim farmasi mengenai obat dan gaya hidup.
+                            <li class="pb-2 mb-2 border-bottom">
+                                <strong style="color: var(--pub-navy);">Artikel Ringkas:</strong> Penjelasan praktis dari tim farmasi mengenai obat dan gaya hidup.
                             </li>
-                            <li class="pb-2 mb-2 border-bottom" style="border-color: #E2E8F0 !important;">
-                                <strong>Tebak Mitos / Fakta:</strong> Meluruskan kebiasaan keliru dengan penjelasan langsung apoteker.
+                            <li class="pb-2 mb-2 border-bottom">
+                                <strong style="color: var(--pub-navy);">Tebak Mitos / Fakta:</strong> Meluruskan kebiasaan keliru dengan penjelasan apoteker.
                             </li>
-                            <li class="pb-2 mb-2 border-bottom" style="border-color: #E2E8F0 !important;">
-                                <strong>Video Edukasi &amp; Evaluasi:</strong> Video singkat serta evaluasi bulanan untuk membuka tahap berikutnya.
+                            <li class="pb-2 mb-2 border-bottom">
+                                <strong style="color: var(--pub-navy);">Video &amp; Evaluasi Bulanan:</strong> Video singkat serta kuis ringan untuk membuka bulan berikutnya.
                             </li>
                             <li>
-                                <strong>Cek Bulanan &amp; Rapor 12 Bulan:</strong> Rekaman tensi, obat, herbal, dan keluhan (ESO) yang dapat dicetak untuk kontrol ke dokter.
+                                <strong style="color: var(--pub-navy);">Rapor 12 Bulan:</strong> Ringkasan tensi, obat, herbal, dan keluhan ESO siap cetak untuk dokter.
                             </li>
                         </ul>
                     </div>
@@ -115,26 +95,27 @@
         </div>
     </section>
 
-    {{-- Daftar Kurikulum 6 Bulan --}}
-    <section class="section light-background py-5" style="border-top: 1px solid #E2E8F0;">
+    {{-- Kurikulum 6 Bulan (Pita Navy) --}}
+    <section class="kp-section kp-program" style="padding: 64px 0;">
         <div class="container">
-            <div class="section-title pb-3" data-aos="fade-up">
-                <h2>Kurikulum Kelas Hipertensi (Bulan 1–6)</h2>
-                <p>Materi disusun bertahap dari pengenalan hipertensi hingga kemandirian keluarga</p>
+            <div class="kp-head">
+                <span class="kp-eyebrow">Kurikulum Resmi</span>
+                <h2 class="kp-h2">Kurikulum Kelas Hipertensi (Bulan 1–6)</h2>
+                <p class="kp-sub mb-0">Materi disusun bertahap dari pengenalan hipertensi hingga kemandirian keluarga dalam menjaga tekanan darah.</p>
             </div>
 
-            <div class="row g-3">
+            <div class="row gy-4">
                 @foreach ($months as $m)
-                    <div class="col-md-6 col-lg-4" data-aos="fade-up">
-                        <div class="bg-white h-100 p-4" style="border: 1px solid #CBD5E1; border-radius: 8px;">
-                            <div class="d-flex justify-content-between align-items-center pb-2 mb-3 border-bottom" style="border-color: #E2E8F0 !important;">
-                                <strong class="small text-uppercase" style="color: var(--kf-primary);">{{ $m->label }}</strong>
-                                <span class="small" style="color: #475569;">{{ $m->cadence }}</span>
+                    <div class="col-lg-4 col-md-6">
+                        <div class="h-100 p-4 rounded-3" style="background-color: var(--pub-navy-2); border: 1px solid rgba(255,255,255,0.12);">
+                            <div class="d-flex justify-content-between align-items-center pb-2 mb-3" style="border-bottom: 1px solid rgba(255,255,255,0.12);">
+                                <span class="small fw-bold text-uppercase" style="color: var(--pub-gold); letter-spacing: .06em;">{{ $m->label }}</span>
+                                <span class="small" style="color: rgba(255,255,255,0.62);">{{ $m->cadence }}</span>
                             </div>
-                            <h3 class="h6 fw-bold mb-2" style="color: #0F172A;">{{ $m->title }}</h3>
-                            <ul class="small ps-3 mb-0" style="color: #475569; line-height: 1.6;">
+                            <h3 class="h6 fw-bold text-white mb-3">{{ $m->title }}</h3>
+                            <ul class="small ps-3 mb-0" style="color: rgba(255,255,255,0.78); line-height: 1.65;">
                                 @foreach ($m->weeks as $w)
-                                    <li class="mb-1"><strong style="color: #0F172A;">{{ $w->label }}:</strong> {{ $w->title }}</li>
+                                    <li class="mb-1"><strong class="text-white">{{ $w->label }}:</strong> {{ $w->title }}</li>
                                 @endforeach
                             </ul>
                         </div>
