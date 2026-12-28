@@ -14,6 +14,7 @@ use App\Http\Controllers\TekananDarahController;
 
 
 Route::get('/', [PageController::class, 'berandaMedicio'])->name('beranda');
+Route::get('/sitemap.xml', [PageController::class, 'sitemap'])->name('sitemap');
 
 // Halaman Publik (Medicio Template)
 Route::get('/artikel/hipertensi-kehamilan', [PageController::class, 'artikelKehamilanMedicio'])->name('artikel.kehamilan');

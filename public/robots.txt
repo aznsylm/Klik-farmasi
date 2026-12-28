@@ -1,9 +1,13 @@
 User-agent: *
 Allow: /
 
-# Disallow admin paths
+# Halaman internal & autentikasi tidak perlu diindeks Google
 Disallow: /admin/
 Disallow: /superadmin/
+Disallow: /pasien/
+Disallow: /portal-nakes/
+Disallow: /lengkapi-profil
+Disallow: /api/
 
-# Sitemap
+# Sitemap Dinamis
 Sitemap: https://klikfarmasi.com/sitemap.xml

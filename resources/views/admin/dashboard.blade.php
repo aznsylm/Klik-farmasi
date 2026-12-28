@@ -1,4 +1,4 @@
-﻿@extends(Auth::user()->isSuperAdmin() ? 'layouts.superadmin' : 'layouts.admin')
+@extends(Auth::user()->isSuperAdmin() ? 'layouts.superadmin' : 'layouts.admin')
 
 @section('content')
 <!-- Content Header -->

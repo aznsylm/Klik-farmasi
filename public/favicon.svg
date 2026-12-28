@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <style>
+    .kf-ring { stroke: #0B1F3A; }
+    .kf-bell { fill: #0B1F3A; }
+    .kf-hand { stroke: #B8A26A; }
+    .kf-cap-l { fill: #0B1F3A; }
+    .kf-cap-r { fill: #B8A26A; }
+    @media (prefers-color-scheme: dark) {
+      .kf-ring { stroke: #FFFFFF; }
+      .kf-bell { fill: #FFFFFF; }
+      .kf-cap-l { fill: #FFFFFF; }
+    }
+  </style>
+  <!-- Top crown & alarm bells -->
+  <rect class="kf-bell" x="27" y="4" width="10" height="4.5" rx="2.2" />
+  <rect class="kf-bell" x="30.2" y="8" width="3.6" height="4" />
+  <path class="kf-bell" d="M11 19.5a9.5 9.5 0 0 1 13.5-8.5l-11 11a9.4 9.4 0 0 1-2.5-2.5z" />
+  <path class="kf-bell" d="M53 19.5a9.5 9.5 0 0 0-13.5-8.5l11 11a9.4 9.4 0 0 0 2.5-2.5z" />
+  <!-- Clock ring -->
+  <circle class="kf-ring" cx="32" cy="36" r="22" stroke-width="5.2" />
+  <!-- Clock hands -->
+  <path class="kf-hand" d="M32 23v13l9.5-5.5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Capsule pill -->
+  <path class="kf-cap-l" d="M25 43h7v8h-7a4 4 0 0 1 0-8z" />
+  <path class="kf-cap-r" d="M32 43h7a4 4 0 0 1 0 8h-7v-8z" />
+</svg>

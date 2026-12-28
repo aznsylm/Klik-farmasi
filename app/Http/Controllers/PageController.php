@@ -253,4 +253,51 @@ class PageController extends Controller
     {
         return view('pages.petunjuk-medicio');
     }
+
+    /**
+     * Sitemap XML dinamis: otomatis mencakup seluruh halaman publik aktif & artikel terbit.
+     */
+    public function sitemap()
+    {
+        $staticUrls = [
+            ['loc' => route('beranda'), 'priority' => '1.0', 'changefreq' => 'weekly'],
+            ['loc' => route('kelas.preview'), 'priority' => '0.9', 'changefreq' => 'weekly'],
+            ['loc' => route('artikel.non-kehamilan'), 'priority' => '0.9', 'changefreq' => 'daily'],
+            ['loc' => route('artikel.kehamilan'), 'priority' => '0.9', 'changefreq' => 'daily'],
+            ['loc' => route('tanya-jawab.non-kehamilan'), 'priority' => '0.8', 'changefreq' => 'weekly'],
+            ['loc' => route('tanya-jawab.kehamilan'), 'priority' => '0.8', 'changefreq' => 'weekly'],
+            ['loc' => route('unduhan'), 'priority' => '0.8', 'changefreq' => 'weekly'],
+            ['loc' => route('berita'), 'priority' => '0.8', 'changefreq' => 'daily'],
+            ['loc' => route('petunjuk'), 'priority' => '0.7', 'changefreq' => 'monthly'],
+            ['loc' => route('tim-pengelola'), 'priority' => '0.7', 'changefreq' => 'monthly'],
+            ['loc' => route('privacy-policy'), 'priority' => '0.4', 'changefreq' => 'yearly'],
+            ['loc' => route('terms'), 'priority' => '0.4', 'changefreq' => 'yearly'],
+        ];
+
+        $articles = Article::orderByDesc('updated_at')->get(['slug', 'article_type', 'updated_at']);
+
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        foreach ($staticUrls as $u) {
+            $xml .= "  <url>\n";
+            $xml .= '    <loc>' . e($u['loc']) . "</loc>\n";
+            $xml .= '    <changefreq>' . $u['changefreq'] . "</changefreq>\n";
+            $xml .= '    <priority>' . $u['priority'] . "</priority>\n";
+            $xml .= "  </url>\n";
+        }
+        foreach ($articles as $art) {
+            $routeName = $art->article_type === 'kehamilan' ? 'artikel.detail.kehamilan' : 'artikel.detail.non-kehamilan';
+            $xml .= "  <url>\n";
+            $xml .= '    <loc>' . e(route($routeName, $art->slug)) . "</loc>\n";
+            if ($art->updated_at) {
+                $xml .= '    <lastmod>' . $art->updated_at->toAtomString() . "</lastmod>\n";
+            }
+            $xml .= "    <changefreq>monthly</changefreq>\n";
+            $xml .= "    <priority>0.7</priority>\n";
+            $xml .= "  </url>\n";
+        }
+        $xml .= "</urlset>\n";
+
+        return response($xml, 200)->header('Content-Type', 'application/xml; charset=UTF-8');
+    }
 }

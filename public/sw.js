@@ -1,9 +1,11 @@
-const CACHE_VERSION = "klik-farmasi-v5";
+const CACHE_VERSION = "klik-farmasi-v6";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE_URLS = [
     "/",
     "/offline.html",
     "/manifest.webmanifest",
+    "/favicon.svg",
+    "/assets/favicon-96.png",
     "/assets/pwa/icon-192.png",
     "/assets/pwa/icon-512.png",
     "/assets/pwa/apple-touch-icon.png",
@@ -12,7 +14,6 @@ const PRECACHE_URLS = [
     "/assets/hero1-opt.webp",
     "/css/kf-theme.css",
     "/css/kf-public.css",
-    "/medicio/css/main.css",
     "/medicio/vendor/bootstrap/css/bootstrap.min.css",
     "/medicio/vendor/bootstrap-icons/bootstrap-icons.css",
     "/medicio/vendor/bootstrap/js/bootstrap.bundle.min.js",

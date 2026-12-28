@@ -3,6 +3,30 @@
 @section('title', 'Tanya Jawab Hipertensi Umum — Klik Farmasi')
 @section('description', 'Jawaban terpercaya dari apoteker Universitas Alma Ata untuk pertanyaan umum seputar hipertensi, obat tekanan darah, dan gaya hidup sehat.')
 
+@if ($faqs->count() > 0)
+    @php
+        $faqEntities = [];
+        foreach ($faqs as $faqItem) {
+            $faqEntities[] = [
+                '@type' => 'Question',
+                'name' => trim(strip_tags((string) $faqItem->question)),
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => trim(preg_replace('/\s+/', ' ', strip_tags((string) $faqItem->answer))),
+                ],
+            ];
+        }
+        $faqSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'FAQPage',
+            'mainEntity' => $faqEntities,
+        ];
+    @endphp
+    @push('head')
+        <script type="application/ld+json">@json($faqSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
+    @endpush
+@endif
+
 @section('content')
     @php $search = trim((string) request('search', '')); @endphp
 

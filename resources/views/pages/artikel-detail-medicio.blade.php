@@ -4,11 +4,34 @@
 @section('description', Str::limit(strip_tags($article->content), 160))
 
 @push('head')
-    <meta property="og:title" content="{{ $article->title }}">
-    <meta property="og:description" content="{{ Str::limit(strip_tags($article->content), 160) }}">
-    <meta property="og:image" content="{{ $article->image ? asset('storage/' . $article->image) : asset('assets/logo-navbar.webp') }}">
-    <meta property="og:url" content="{{ url()->current() }}">
+    @php
+        $ogImg = $article->image ? asset('storage/' . $article->image) : asset('assets/hero1-opt.webp');
+        $articleJsonLd = [
+            '@context' => 'https://schema.org',
+            '@type' => 'Article',
+            'headline' => $article->title,
+            'description' => Str::limit(strip_tags($article->content), 160),
+            'image' => $ogImg,
+            'author' => [
+                '@type' => 'Organization',
+                'name' => $article->author ?: 'Tim Farmasi Universitas Alma Ata',
+            ],
+            'publisher' => [
+                '@type' => 'Organization',
+                'name' => 'Klik Farmasi — Universitas Alma Ata',
+                'logo' => [
+                    '@type' => 'ImageObject',
+                    'url' => asset('assets/favicon-96.png'),
+                ],
+            ],
+            'datePublished' => ($article->published_at ?? $article->created_at)->toIso8601String(),
+            'dateModified' => $article->updated_at->toIso8601String(),
+            'mainEntityOfPage' => url()->current(),
+        ];
+    @endphp
+    <meta property="og:image" content="{{ $ogImg }}">
     <meta property="og:type" content="article">
+    <script type="application/ld+json">{!! json_encode($articleJsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 @endpush
 
 @section('content')

@@ -19,9 +19,45 @@
     @endif
     <meta name="description" content="@yield('description', 'Kelas edukasi hipertensi 6 bulan, cek bulanan, dan rapor kesehatan 12 bulan bersama apoteker Universitas Alma Ata.')">
     <meta name="keywords" content="@yield('keywords', 'hipertensi, kelas hipertensi, tekanan darah, apoteker, farmasi, puskesmas')">
+    <link rel="canonical" href="{{ url()->current() }}">
 
-    <!-- Favicons & PWA -->
-    <link href="{{ asset('assets/pwa/icon-192.png') }}" rel="icon" type="image/png" sizes="192x192">
+    <!-- Open Graph & Twitter Card (SEO & Preview WhatsApp/Sosmed) -->
+    <meta property="og:site_name" content="Klik Farmasi — Universitas Alma Ata">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:title" content="@yield('title', 'Klik Farmasi — Pendampingan Hipertensi Berbasis Keluarga')">
+    <meta property="og:description" content="@yield('description', 'Kelas edukasi hipertensi 6 bulan, cek bulanan, dan rapor kesehatan 12 bulan bersama apoteker Universitas Alma Ata.')">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="{{ asset('assets/hero1-opt.webp') }}">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <!-- Structured Data (Organization & WebSite) -->
+    @php
+        $orgJsonLd = [
+            '@context' => 'https://schema.org',
+            '@type' => 'Organization',
+            'name' => 'Klik Farmasi — Program Studi S1 Farmasi Universitas Alma Ata',
+            'url' => url('/'),
+            'logo' => asset('assets/favicon-96.png'),
+            'sameAs' => [
+                'https://www.instagram.com/klikfarmasi.official/',
+                'https://www.tiktok.com/@klikfarmasi.official',
+            ],
+            'contactPoint' => [
+                '@type' => 'ContactPoint',
+                'telephone' => '+62-877-3998-1693',
+                'contactType' => 'customer support',
+                'areaServed' => 'ID',
+                'availableLanguage' => 'Indonesian',
+            ],
+        ];
+    @endphp
+    <script type="application/ld+json">{!! json_encode($orgJsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+
+    <!-- Favicons (Transparan Tanpa Kotak) & PWA -->
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ asset('assets/favicon-96.png') }}" type="image/png" sizes="96x96">
+    <link rel="icon" href="{{ asset('assets/favicon-48.png') }}" type="image/png" sizes="48x48">
     <link href="{{ asset('assets/pwa/apple-touch-icon.png') }}" rel="apple-touch-icon" sizes="180x180">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
     <meta name="theme-color" content="#0B1F3A">
@@ -29,18 +65,18 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Klik Farmasi">
 
-    <!-- Fonts -->
+    <!-- Fonts (Non-Render-Blocking untuk PageSpeed Mobile) -->
     <link href="https://fonts.googleapis.com" rel="preconnect">
     <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 
-    <!-- Vendor CSS Files (hanya yang dibutuhkan agar tidak render-blocking) -->
+    <!-- Vendor CSS Files (Minimal & Non-Render-Blocking) -->
     <link href="{{ asset('medicio/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ asset('medicio/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="{{ asset('medicio/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet"></noscript>
 
-    <!-- Main CSS File + Token & Sistem Desain Klik Farmasi -->
-    <link href="{{ asset('medicio/css/main.css') }}" rel="stylesheet">
+    <!-- Token & Sistem Desain Klik Farmasi (Bebas medicio/css/main.css 42 KB) -->
     <link href="{{ asset('css/kf-theme.css') }}?v={{ filemtime(public_path('css/kf-theme.css')) }}" rel="stylesheet">
     <link href="{{ asset('css/kf-public.css') }}?v={{ filemtime(public_path('css/kf-public.css')) }}" rel="stylesheet">
 

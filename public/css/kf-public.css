@@ -1355,3 +1355,66 @@ body.kf-public {
     .kp-filmstrip-item img { height: 180px; }
     .kp-guide-card { padding: 20px 18px; }
 }
+
+
+/* ---------- Desktop Navmenu & Scroll-Top Mandiri (Pengganti medicio/css/main.css 42 KB) ---------- */
+@media (min-width: 1200px) {
+    .kf-public .navmenu { padding: 0; }
+    .kf-public .navmenu ul {
+        margin: 0;
+        padding: 0;
+        display: flex;
+        list-style: none;
+        align-items: center;
+    }
+    .kf-public .navmenu li { position: relative; }
+    .kf-public .navmenu a,
+    .kf-public .navmenu a:focus {
+        color: var(--nav-color);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        white-space: nowrap;
+        text-decoration: none;
+        transition: color .2s ease;
+    }
+    .kf-public .navmenu a i { font-size: 12px; margin-left: 5px; }
+    .kf-public .navmenu .dropdown ul {
+        margin: 0;
+        display: block;
+        position: absolute;
+        left: 14px;
+        top: calc(100% + 14px);
+        opacity: 0;
+        visibility: hidden;
+        z-index: 99;
+        background: var(--nav-dropdown-background-color);
+        min-width: 215px;
+        transition: opacity .2s ease, top .2s ease, visibility .2s ease;
+    }
+    .kf-public .navmenu .dropdown:hover > ul,
+    .kf-public .navmenu .dropdown:focus-within > ul {
+        opacity: 1;
+        top: 100%;
+        visibility: visible;
+    }
+}
+
+.kf-public .scroll-top {
+    position: fixed;
+    visibility: hidden;
+    opacity: 0;
+    right: 16px;
+    bottom: 16px;
+    z-index: 999;
+    background-color: var(--pub-emerald);
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    color: #FFFFFF;
+    text-decoration: none;
+    transition: opacity .25s ease, visibility .25s ease, background-color .15s ease;
+}
+.kf-public .scroll-top i { font-size: 24px; color: #FFFFFF; line-height: 0; }
+.kf-public .scroll-top:hover { background-color: var(--pub-emerald-dark); color: #FFFFFF; }
+.kf-public .scroll-top.active { visibility: visible; opacity: 1; }
