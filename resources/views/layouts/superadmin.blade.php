@@ -349,61 +349,42 @@
     @yield('additional_scripts')
 
     <!-- Modal Profil Super Admin -->
-    <div class="modal fade" id="modalProfilSuperAdmin" tabindex="-1">
-        <div class="modal-dialog modal-lg">
+    <div class="modal fade" id="modalProfilSuperAdmin" tabindex="-1" role="dialog" aria-labelledby="modalProfilSuperAdminLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
             <div class="modal-content">
                 <div class="modal-header bg-primary">
-                    <h4 class="modal-title text-white">Profil Super Administrator</h4>
-                    <button type="button" class="close text-white" data-dismiss="modal">
-                        <span>&times;</span>
+                    <h5 class="modal-title text-white font-weight-bold" id="modalProfilSuperAdminLabel">Profil Super Administrator</h5>
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Tutup">
+                        <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
                 <div class="modal-body">
-                    <div class="row">
-                        <div class="col-md-9">
-                            <div class="form-group">
-                                <label class="font-weight-bold">Email</label>
-                                <p>{{ Auth::user()->email }}</p>
-                            </div>
-                            <div class="form-group">
-                                <label class="font-weight-bold">Role</label>
-                                <p>Super Administrator</p>
-                            </div>
-                            <div class="form-group">
-                                <label class="font-weight-bold">Terdaftar</label>
-                                <p>{{ Auth::user()->created_at->format('d M Y, H:i') }}</p>
-                            </div>
-
-                            <div class="alert alert-info mt-3">
-                                <h6>Cara Mengubah Data Super Admin:</h6>
-                                <ol class="mb-0 pl-3">
-                                    <li>Buka file <span
-                                            style="color: black; background: #f4f4f4; padding: 2px 4px; border-radius: 3px;">.env</span>
-                                        di root project</li>
-                                    <li>Edit konfigurasi berikut:
-                                        <ul>
-                                            <li><span
-                                                    style="color: black; background: #f4f4f4; padding: 2px 4px; border-radius: 3px;">SUPER_ADMIN_NAME="Nama
-                                                    Baru"</span></li>
-                                            <li><span
-                                                    style="color: black; background: #f4f4f4; padding: 2px 4px; border-radius: 3px;">SUPER_ADMIN_EMAIL="email@baru.com"</span>
-                                            </li>
-                                            <li><span
-                                                    style="color: black; background: #f4f4f4; padding: 2px 4px; border-radius: 3px;">SUPER_ADMIN_PASSWORD="PasswordBaru123!"</span>
-                                            </li>
-                                        </ul>
-                                    </li>
-                                    <li>Jalankan command: <span
-                                            style="color: black; background: #f4f4f4; padding: 2px 4px; border-radius: 3px;">php
-                                            artisan superadmin:setup</span></li>
-                                    <li>Data SuperAdmin akan diperbarui otomatis</li>
-                                </ol>
-                            </div>
-                        </div>
-                    </div>
+                    <table class="table table-sm table-borderless mb-0">
+                        <tbody>
+                            <tr>
+                                <th class="text-muted pl-0" style="width: 34%;">Nama</th>
+                                <td class="font-weight-bold text-dark">{{ Auth::user()->name }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted pl-0">Email</th>
+                                <td class="text-dark">{{ Auth::user()->email }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted pl-0">Peran</th>
+                                <td><span class="badge badge-primary">Super Administrator</span></td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted pl-0">Terdaftar</th>
+                                <td class="text-dark">{{ Auth::user()->created_at?->format('d M Y, H:i') }} WIB</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p class="small text-muted border-top pt-3 mt-3 mb-0">
+                        Demi keamanan sistem, perubahan email atau kata sandi akun Super Administrator dilakukan melalui Terminal server.
+                    </p>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Tutup</button>
                 </div>
             </div>
         </div>

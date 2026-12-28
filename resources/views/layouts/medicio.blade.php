@@ -151,23 +151,6 @@
                                 <li><a href="{{ route('tim-pengelola') }}">Tim</a></li>
                             </ul>
                         </li>
-                        @auth
-                            <li class="dropdown">
-                                <a href="#">
-                                    <span>{{ \Illuminate\Support\Str::words(Auth::user()->name, 1, '') }}</span>
-                                    <i class="bi bi-chevron-down toggle-dropdown"></i>
-                                </a>
-                                <ul>
-                                    <li><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                                    <li>
-                                        <form method="POST" action="{{ route('logout') }}" class="m-0">
-                                            @csrf
-                                            <button type="submit" class="nav-logout">Keluar</button>
-                                        </form>
-                                    </li>
-                                </ul>
-                            </li>
-                        @endauth
                     </ul>
                 </nav>
 
@@ -206,7 +189,7 @@
                 </div>
 
                 <div class="col-lg-2 col-6">
-                    <h4>Program</h4>
+                    <h3>Program</h3>
                     <ul>
                         <li><a href="{{ route('kelas.preview') }}">Kelas Hipertensi</a></li>
                         <li><a href="{{ route('login') }}">Cek Bulanan</a></li>
@@ -216,7 +199,7 @@
                 </div>
 
                 <div class="col-lg-3 col-6">
-                    <h4>Informasi</h4>
+                    <h3>Informasi</h3>
                     <ul>
                         <li><a href="{{ route('artikel.non-kehamilan') }}">Artikel Kesehatan</a></li>
                         <li><a href="{{ route('tanya-jawab.non-kehamilan') }}">Tanya Jawab</a></li>
@@ -227,7 +210,7 @@
                 </div>
 
                 <div class="col-lg-3 col-md-12">
-                    <h4>Kontak</h4>
+                    <h3>Kontak</h3>
                     <ul>
                         <li>Program Studi S1 Farmasi<br>Universitas Alma Ata</li>
                         <li><a href="https://wa.me/6287739981693" target="_blank" rel="noopener noreferrer">+62 877-3998-1693</a></li>
@@ -303,7 +286,7 @@
 
     <!-- Bottom Sheet Menu Informasi (Mobile) -->
     <div id="kpInfoBackdrop" class="kp-sheet-backdrop d-xl-none" aria-hidden="true"></div>
-    <div id="kpInfoSheet" class="kp-sheet d-xl-none" role="dialog" aria-modal="true" aria-label="Menu Informasi" aria-hidden="true">
+    <div id="kpInfoSheet" class="kp-sheet d-xl-none" role="dialog" aria-modal="true" aria-label="Menu Informasi" aria-hidden="true" inert>
         <div class="kp-sheet-header">
             <span>Menu Informasi</span>
             <button type="button" id="kpInfoSheetClose" aria-label="Tutup menu"><i class="bi bi-x-lg"></i></button>
@@ -365,7 +348,7 @@
     </div>
 
     <!-- Modal Panduan Install PWA (untuk iOS Safari & browser tanpa prompt otomatis) -->
-    <div id="kpPwaGuide" class="kp-pwa-guide-backdrop" role="dialog" aria-modal="true" aria-labelledby="kpPwaGuideTitle" aria-hidden="true">
+    <div id="kpPwaGuide" class="kp-pwa-guide-backdrop" role="dialog" aria-modal="true" aria-labelledby="kpPwaGuideTitle" aria-hidden="true" inert>
         <div class="kp-pwa-guide-box">
             <h3 id="kpPwaGuideTitle">Pasang Klik Farmasi di HP</h3>
             <p id="kpPwaGuideDesc">Ikuti 2 langkah singkat berikut agar Klik Farmasi muncul di layar utama HP Anda:</p>
@@ -427,6 +410,7 @@
                 sheet.classList.toggle('is-open', open);
                 backdrop.classList.toggle('is-open', open);
                 sheet.setAttribute('aria-hidden', open ? 'false' : 'true');
+                sheet.inert = !open;
                 btn.setAttribute('aria-expanded', open ? 'true' : 'false');
             }
 
@@ -579,12 +563,14 @@
                 }
                 guide.classList.add('is-open');
                 guide.setAttribute('aria-hidden', 'false');
+                guide.inert = false;
             }
 
             function closeGuide() {
                 if (!guide) return;
                 guide.classList.remove('is-open');
                 guide.setAttribute('aria-hidden', 'true');
+                guide.inert = true;
             }
 
             // Tampilkan tombol permanen di footer & sheet untuk pengguna mobile (termasuk iOS Safari)

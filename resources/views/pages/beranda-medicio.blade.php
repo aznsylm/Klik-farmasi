@@ -276,7 +276,7 @@
                         <a href="{{ $detailRoute }}" class="kp-article">
                             <div class="img">
                                 <img src="{{ $article->image ? asset('storage/' . $article->image) : asset('assets/pencegahan.webp') }}"
-                                     alt="{{ $article->title }}" loading="lazy" decoding="async">
+                                     alt="{{ $article->title }}" width="640" height="400" loading="lazy" decoding="async">
                             </div>
                             <div class="cat">{{ $article->category ?? 'Hipertensi' }}</div>
                             <h3>{{ $article->title }}</h3>

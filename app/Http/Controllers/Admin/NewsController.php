@@ -31,10 +31,12 @@ class NewsController extends Controller
 
     public function store(Request $request)
     {
+        $request->merge(['link' => $this->cleanTrackingParams((string) $request->input('link', ''))]);
+
         $validated = $request->validate([
-            'title' => 'required|string|max:555|unique:news,title',
-            'source' => 'nullable|string|max:555',
-            'link' => ['required', 'url', 'regex:/^https?:\/\//i'],
+            'title' => 'required|string|max:255|unique:news,title',
+            'source' => 'nullable|string|max:255',
+            'link' => ['required', 'url', 'max:2000', 'regex:/^https?:\/\//i'],
             'thumbnail_url' => ['nullable', 'url', 'max:1000', 'regex:/^https?:\/\//i'],
             'thumbnail_file' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
             'excerpt' => 'nullable|string|max:500',
@@ -63,10 +65,12 @@ class NewsController extends Controller
 
     public function update(Request $request, News $news)
     {
+        $request->merge(['link' => $this->cleanTrackingParams((string) $request->input('link', ''))]);
+
         $validated = $request->validate([
-            'title' => 'required|string|max:555|unique:news,title,' . $news->id,
-            'source' => 'nullable|string|max:555',
-            'link' => ['required', 'url', 'regex:/^https?:\/\//i'],
+            'title' => 'required|string|max:255|unique:news,title,' . $news->id,
+            'source' => 'nullable|string|max:255',
+            'link' => ['required', 'url', 'max:2000', 'regex:/^https?:\/\//i'],
             'thumbnail_url' => ['nullable', 'url', 'max:1000', 'regex:/^https?:\/\//i'],
             'thumbnail_file' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
             'excerpt' => 'nullable|string|max:500',
@@ -207,10 +211,49 @@ class NewsController extends Controller
         }
 
         return [
-            'title' => $title ? mb_substr($title, 0, 500) : null,
+            'title' => $title ? mb_substr($title, 0, 255) : null,
             'source' => $source ? mb_substr($source, 0, 120) : null,
             'excerpt' => $excerpt ? mb_substr($excerpt, 0, 320) : null,
             'thumbnail_url' => $image,
         ];
+    }
+
+    /**
+     * Hapus parameter pelacak panjang (_gl, utm_*, fbclid, gclid) agar URL berita lebih bersih.
+     */
+    private function cleanTrackingParams(string $url): string
+    {
+        $url = trim($url);
+        $parts = parse_url($url);
+        if (!$parts || empty($parts['query'])) {
+            return $url;
+        }
+
+        parse_str($parts['query'], $params);
+        foreach (array_keys($params) as $key) {
+            $lower = strtolower((string) $key);
+            if (
+                str_starts_with($lower, 'utm_') ||
+                str_starts_with($lower, '_gl') ||
+                str_starts_with($lower, '_ga') ||
+                in_array($lower, ['fbclid', 'gclid', 'igshid', 'mc_cid', 'mc_eid'], true)
+            ) {
+                unset($params[$key]);
+            }
+        }
+
+        $clean = ($parts['scheme'] ?? 'https') . '://' . ($parts['host'] ?? '');
+        if (!empty($parts['port'])) {
+            $clean .= ':' . $parts['port'];
+        }
+        $clean .= $parts['path'] ?? '';
+        if (!empty($params)) {
+            $clean .= '?' . http_build_query($params);
+        }
+        if (!empty($parts['fragment'])) {
+            $clean .= '#' . $parts['fragment'];
+        }
+
+        return $clean;
     }
 }
