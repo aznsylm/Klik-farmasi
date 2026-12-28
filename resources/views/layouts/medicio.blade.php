@@ -452,6 +452,37 @@
                 });
             }
         })();
+
+        // Pelacakan Custom Event GA4 untuk CTA penting (hanya halaman publik)
+        (function() {
+            if (typeof window.gtag !== 'function') return;
+            document.addEventListener('click', function(e) {
+                const a = e.target.closest('a[href]');
+                if (!a) return;
+                const href = a.getAttribute('href') || '';
+                const label = (a.textContent || '').trim().slice(0, 80);
+
+                if (href.includes('wa.me/6287739981693')) {
+                    window.gtag('event', 'click_whatsapp_admin', {
+                        event_category: 'engagement',
+                        event_label: label || 'WhatsApp Admin',
+                        page_path: window.location.pathname
+                    });
+                } else if (href.includes('/download/') && href.includes('/track')) {
+                    window.gtag('event', 'click_download_materi', {
+                        event_category: 'engagement',
+                        event_label: label || 'Unduh Materi',
+                        page_path: window.location.pathname
+                    });
+                } else if (href.includes('/kelas-hipertensi') || (href.includes('/login') && (a.classList.contains('kp-btn') || a.classList.contains('cta-btn')))) {
+                    window.gtag('event', 'click_mulai_kelas', {
+                        event_category: 'engagement',
+                        event_label: label || 'Mulai Kelas Hipertensi',
+                        page_path: window.location.pathname
+                    });
+                }
+            });
+        })();
     </script>
 
     @stack('scripts')

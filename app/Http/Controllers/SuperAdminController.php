@@ -24,6 +24,7 @@ class SuperAdminController extends Controller
             })
             ->count();
         $puskesmasList = Puskesmas::orderBy('name')->get();
+        $gaStats = app(\App\Services\GoogleAnalyticsService::class)->getPublicStats();
 
         return view('superadmin.dashboard', compact(
             'totalAdmin',
@@ -32,7 +33,8 @@ class SuperAdminController extends Controller
             'activePuskesmas',
             'totalUsers',
             'esoPendingCount',
-            'puskesmasList'
+            'puskesmasList',
+            'gaStats'
         ));
     }
 

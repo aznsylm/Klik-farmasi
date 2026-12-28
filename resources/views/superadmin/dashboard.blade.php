@@ -98,6 +98,48 @@
                 </div>
             </div>
         </div>
+
+        {{-- Statistik Akses Publik (Google Analytics 4) --}}
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center flex-wrap" style="gap: 8px;">
+                <h3 class="card-title font-weight-bold mb-0">Statistik Akses Publik (Google Analytics 4)</h3>
+                <div class="d-flex align-items-center" style="gap: 10px;">
+                    @if (($gaStats['source'] ?? 'fallback') === 'ga4')
+                        <span class="badge badge-success">Tersambung GA4 (Cache 24 Jam)</span>
+                    @else
+                        <span class="badge badge-secondary">Mode Fallback (Belum Tersambung)</span>
+                    @endif
+                    <a href="https://analytics.google.com/" target="_blank" rel="noopener noreferrer" class="small font-weight-bold">
+                        Buka Google Analytics &rarr;
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-12 col-md-4 mb-3 mb-md-0 border-md-right">
+                        <div class="text-muted small font-weight-bold text-uppercase mb-1">Total Kunjungan</div>
+                        <div class="h3 font-weight-bold text-dark mb-0">
+                            {{ number_format($gaStats['total_visits'] ?? 0, 0, ',', '.') }}
+                        </div>
+                        <div class="small text-muted">Tayangan halaman sepanjang waktu</div>
+                    </div>
+                    <div class="col-12 col-md-4 mb-3 mb-md-0 border-md-right">
+                        <div class="text-muted small font-weight-bold text-uppercase mb-1">Pengunjung Bulan Ini</div>
+                        <div class="h3 font-weight-bold text-dark mb-0">
+                            {{ number_format($gaStats['monthly_visitors'] ?? 0, 0, ',', '.') }}
+                        </div>
+                        <div class="small text-muted">Pengguna aktif bulan berjalan</div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="text-muted small font-weight-bold text-uppercase mb-1">Jangkauan Wilayah</div>
+                        <div class="h3 font-weight-bold text-dark mb-0">
+                            {{ $gaStats['region_count'] ?? '-' }}
+                        </div>
+                        <div class="small text-muted">Kota/kabupaten unik</div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
 
