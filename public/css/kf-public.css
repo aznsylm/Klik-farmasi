@@ -275,7 +275,9 @@ body.kf-public {
 .kp-hero-visual { position: relative; }
 .kp-hero-visual img {
     width: 100%;
-    aspect-ratio: 5 / 4;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    max-height: 420px;
     object-fit: cover;
     border-radius: var(--pub-radius);
     display: block;
