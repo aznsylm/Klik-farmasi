@@ -158,6 +158,9 @@ body.kf-public {
     min-height: 60px;
     padding: 6px 0;
 }
+.kf-public .header .logo {
+    text-decoration: none;
+}
 .kf-public .header .logo img {
     height: 42px;
     width: auto;
@@ -173,6 +176,7 @@ body.kf-public {
     font-size: 0.9rem;
     padding: 10px 20px;
     margin-left: 24px;
+    text-decoration: none;
     transition: background-color .18s ease, transform .18s ease;
 }
 .kf-public .header .cta-btn:hover { background-color: var(--pub-emerald-dark); color: #FFFFFF; }
@@ -205,6 +209,7 @@ body.kf-public {
     .kf-public .header .cta-btn { margin: 0; padding: 8px 16px; font-size: 0.86rem; min-height: 40px; display: inline-flex; align-items: center; }
     body.kf-public { padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
     .kf-public .scroll-top { bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important; }
+    body.kf-public.has-pwa-bar .scroll-top { bottom: calc(144px + env(safe-area-inset-bottom, 0px)) !important; }
 }
 
 /* ---------- Mobile Bottom Navigation Bar ---------- */
@@ -361,7 +366,7 @@ body.kf-public {
 }
 .kf-public .kp-footer a { color: rgba(255, 255, 255, 0.78); text-decoration: none; }
 .kf-public .kp-footer a:hover { color: #FFFFFF; }
-.kp-footer-top { padding: 64px 0 40px; }
+.kp-footer-top { padding-top: 64px; padding-bottom: 40px; }
 .kp-footer h4 {
     color: #FFFFFF;
     font-size: 0.82rem;
@@ -374,7 +379,7 @@ body.kf-public {
 .kp-footer ul li { margin-bottom: 10px; }
 .kp-footer-brand img { height: 44px; width: auto; margin-bottom: 16px; }
 .kp-footer-brand p { max-width: 22rem; line-height: 1.65; }
-.kp-footer-social { display: flex; gap: 10px; margin-top: 18px; }
+.kp-footer-social { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .kp-footer-social a {
     width: 44px;
     height: 44px;
@@ -386,6 +391,27 @@ body.kf-public {
     font-size: 1.05rem;
 }
 .kp-footer-social a:hover { border-color: #FFFFFF; }
+.kp-footer-pwa-btn {
+    margin-top: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background-color: var(--pub-navy-2);
+    color: #FFFFFF;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+.kp-footer-pwa-btn:hover {
+    background-color: var(--pub-emerald);
+    border-color: var(--pub-emerald);
+    color: #FFFFFF;
+}
 .kp-footer-stats {
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     padding: 20px 0;
@@ -396,6 +422,162 @@ body.kf-public {
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     padding: 18px 0;
     font-size: 0.82rem;
+}
+
+@media (max-width: 767.98px) {
+    .kf-public .kp-footer .container {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+    .kp-footer-top {
+        padding-top: 44px;
+        padding-bottom: 32px;
+    }
+    .kp-footer-bottom {
+        padding: 18px 0 28px;
+    }
+}
+
+/* ---------- PWA Install Bar (Mobile) & Panduan Install Modal ---------- */
+.kp-pwa-bar {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+    z-index: 1025;
+    background-color: var(--pub-navy);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: none;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 10px 28px rgba(7, 22, 41, 0.28);
+}
+.kp-pwa-bar.is-visible { display: flex; }
+.kp-pwa-bar-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background-color: #FFFFFF;
+    padding: 4px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.kp-pwa-bar-icon img { width: 100%; height: 100%; object-fit: contain; }
+.kp-pwa-bar-text { flex: 1; min-width: 0; }
+.kp-pwa-bar-title { font-size: 0.88rem; font-weight: 800; line-height: 1.25; color: #FFFFFF; }
+.kp-pwa-bar-sub { font-size: 0.76rem; color: rgba(255, 255, 255, 0.75); line-height: 1.3; margin-top: 2px; }
+.kp-pwa-bar-action {
+    background-color: var(--pub-emerald);
+    color: #FFFFFF;
+    border: 0;
+    border-radius: 8px;
+    min-height: 40px;
+    padding: 0 14px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.kp-pwa-bar-action:hover { background-color: var(--pub-emerald-dark); }
+.kp-pwa-bar-close {
+    background: transparent;
+    border: 0;
+    color: rgba(255, 255, 255, 0.65);
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.kp-pwa-bar-close:hover { color: #FFFFFF; }
+
+.kp-pwa-sheet-btn {
+    margin-top: 12px;
+    width: 100%;
+    min-height: 46px;
+    border-radius: 10px;
+    border: 1px solid var(--pub-navy);
+    background-color: var(--pub-navy);
+    color: #FFFFFF;
+    font-size: 0.88rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+}
+.kp-pwa-sheet-btn:hover { background-color: var(--pub-navy-2); }
+
+.kp-pwa-guide-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(7, 22, 41, 0.55);
+    z-index: 1050;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.kp-pwa-guide-backdrop.is-open { display: flex; }
+.kp-pwa-guide-box {
+    width: 100%;
+    max-width: 380px;
+    background-color: #FFFFFF;
+    border-radius: 14px;
+    padding: 22px 20px;
+    color: var(--pub-ink);
+    box-shadow: 0 18px 40px rgba(7, 22, 41, 0.25);
+}
+.kp-pwa-guide-box h3 {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--pub-navy);
+    margin: 0 0 8px;
+}
+.kp-pwa-guide-box p {
+    font-size: 0.88rem;
+    color: var(--pub-muted);
+    margin: 0 0 14px;
+    line-height: 1.55;
+}
+.kp-pwa-guide-steps {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.kp-pwa-guide-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--pub-body);
+}
+.kp-pwa-guide-steps .step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background-color: var(--pub-emerald-soft);
+    color: var(--pub-emerald-dark);
+    font-weight: 800;
+    font-size: 0.78rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
 }
 
 /* ---------- Kerangka Section ---------- */

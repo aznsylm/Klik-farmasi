@@ -199,6 +199,10 @@
                         <a href="https://www.tiktok.com/@klikfarmasi.official" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok"><i class="bi bi-tiktok"></i></a>
                         <a href="mailto:klikfarmasi.official@gmail.com" aria-label="Email" title="Email"><i class="bi bi-envelope"></i></a>
                     </div>
+                    <button type="button" class="kp-footer-pwa-btn" data-kp-pwa-install hidden>
+                        <i class="bi bi-phone"></i>
+                        <span>Pasang Aplikasi di HP</span>
+                    </button>
                 </div>
 
                 <div class="col-lg-2 col-6">
@@ -330,6 +334,10 @@
                 <i class="bi bi-people"></i><span>Tim Pengelola</span>
             </a>
         </div>
+        <button type="button" class="kp-pwa-sheet-btn" data-kp-pwa-install hidden>
+            <i class="bi bi-phone"></i>
+            <span>Pasang Aplikasi di Layar Utama</span>
+        </button>
         @auth
             <div class="kp-sheet-auth">
                 <a href="{{ route('dashboard') }}" class="kp-btn kp-btn-primary w-100 mb-2">Buka Dashboard</a>
@@ -339,6 +347,31 @@
                 </form>
             </div>
         @endauth
+    </div>
+
+    <!-- Floating Install PWA Bar (Khusus Mobile, otomatis sembunyi jika sudah terpasang) -->
+    <div id="kpPwaBar" class="kp-pwa-bar d-xl-none" role="region" aria-label="Pasang aplikasi Klik Farmasi">
+        <div class="kp-pwa-bar-icon">
+            <img src="{{ asset('assets/favicon-48.png') }}" alt="" width="32" height="32">
+        </div>
+        <div class="kp-pwa-bar-text">
+            <div class="kp-pwa-bar-title">Pasang Aplikasi Klik Farmasi</div>
+            <div class="kp-pwa-bar-sub">Akses cepat dari layar utama HP</div>
+        </div>
+        <button type="button" class="kp-pwa-bar-action" data-kp-pwa-install>Pasang</button>
+        <button type="button" id="kpPwaBarClose" class="kp-pwa-bar-close" aria-label="Tutup banner pasang aplikasi">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+
+    <!-- Modal Panduan Install PWA (untuk iOS Safari & browser tanpa prompt otomatis) -->
+    <div id="kpPwaGuide" class="kp-pwa-guide-backdrop" role="dialog" aria-modal="true" aria-labelledby="kpPwaGuideTitle" aria-hidden="true">
+        <div class="kp-pwa-guide-box">
+            <h3 id="kpPwaGuideTitle">Pasang Klik Farmasi di HP</h3>
+            <p id="kpPwaGuideDesc">Ikuti 2 langkah singkat berikut agar Klik Farmasi muncul di layar utama HP Anda:</p>
+            <ol id="kpPwaGuideSteps" class="kp-pwa-guide-steps"></ol>
+            <button type="button" id="kpPwaGuideClose" class="kp-btn kp-btn-primary w-100" style="min-height: 44px;">Mengerti</button>
+        </div>
     </div>
 
     <!-- Top Navigation Progress Bar -->
@@ -487,6 +520,135 @@
                     runLiveSearch('');
                 });
             }
+        })();
+
+        // PWA Install Prompt (Android Chrome/Edge + panduan iOS Safari)
+        (function() {
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            if (isStandalone) return;
+
+            const bar = document.getElementById('kpPwaBar');
+            const barClose = document.getElementById('kpPwaBarClose');
+            const guide = document.getElementById('kpPwaGuide');
+            const guideSteps = document.getElementById('kpPwaGuideSteps');
+            const guideClose = document.getElementById('kpPwaGuideClose');
+            const installBtns = Array.from(document.querySelectorAll('[data-kp-pwa-install]'));
+            if (!installBtns.length) return;
+
+            const ua = window.navigator.userAgent || '';
+            const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const isMobile = window.matchMedia('(max-width: 1199px)').matches || /Android|iPhone|iPad|iPod/i.test(ua);
+            const DISMISS_KEY = 'kf_pwa_bar_dismissed_at';
+            const DISMISS_DAYS = 7;
+
+            let deferredPrompt = null;
+
+            function isBarDismissed() {
+                try {
+                    const ts = Number(localStorage.getItem(DISMISS_KEY) || 0);
+                    return ts > 0 && (Date.now() - ts) < (DISMISS_DAYS * 86400000);
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            function revealButtons(showFloatingBar) {
+                installBtns.forEach(function(btn) { btn.hidden = false; });
+                if (showFloatingBar && bar && !isBarDismissed()) {
+                    bar.classList.add('is-visible');
+                    document.body.classList.add('has-pwa-bar');
+                }
+            }
+
+            function hideAllInstallUI() {
+                installBtns.forEach(function(btn) { btn.hidden = true; });
+                if (bar) bar.classList.remove('is-visible');
+                document.body.classList.remove('has-pwa-bar');
+            }
+
+            function openGuide() {
+                if (!guide || !guideSteps) return;
+                if (isIOS) {
+                    guideSteps.innerHTML =
+                        '<li><span class="step-num">1</span><span>Ketuk ikon <strong>Bagikan (Share)</strong> <i class="bi bi-box-arrow-up"></i> di bagian bawah browser Safari.</span></li>' +
+                        '<li><span class="step-num">2</span><span>Gulir ke bawah lalu pilih <strong>Tambahkan ke Layar Utama (Add to Home Screen)</strong>, kemudian ketuk <strong>Tambah</strong>.</span></li>';
+                } else {
+                    guideSteps.innerHTML =
+                        '<li><span class="step-num">1</span><span>Ketuk menu <strong>titik tiga (&vellip;)</strong> di pojok kanan atas browser Anda.</span></li>' +
+                        '<li><span class="step-num">2</span><span>Pilih <strong>Tambahkan ke layar utama</strong> atau <strong>Instal aplikasi</strong>.</span></li>';
+                }
+                guide.classList.add('is-open');
+                guide.setAttribute('aria-hidden', 'false');
+            }
+
+            function closeGuide() {
+                if (!guide) return;
+                guide.classList.remove('is-open');
+                guide.setAttribute('aria-hidden', 'true');
+            }
+
+            // Tampilkan tombol permanen di footer & sheet untuk pengguna mobile (termasuk iOS Safari)
+            if (isMobile) {
+                revealButtons(isIOS);
+            }
+
+            window.addEventListener('beforeinstallprompt', function(e) {
+                e.preventDefault();
+                deferredPrompt = e;
+                revealButtons(true);
+            });
+
+            window.addEventListener('appinstalled', function() {
+                deferredPrompt = null;
+                hideAllInstallUI();
+                if (typeof window.gtag === 'function') {
+                    window.gtag('event', 'pwa_install_accepted', { event_category: 'engagement' });
+                }
+            });
+
+            installBtns.forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    // Tutup sheet Informasi jika tombol ditekan dari dalam sheet
+                    const sheet = document.getElementById('kpInfoSheet');
+                    const backdrop = document.getElementById('kpInfoBackdrop');
+                    if (sheet && sheet.classList.contains('is-open')) {
+                        sheet.classList.remove('is-open');
+                        if (backdrop) backdrop.classList.remove('is-open');
+                        sheet.setAttribute('aria-hidden', 'true');
+                    }
+
+                    if (deferredPrompt) {
+                        deferredPrompt.prompt();
+                        deferredPrompt.userChoice.then(function(choice) {
+                            if (choice && choice.outcome === 'accepted') {
+                                hideAllInstallUI();
+                            }
+                            deferredPrompt = null;
+                        }).catch(function() {
+                            deferredPrompt = null;
+                        });
+                    } else {
+                        openGuide();
+                    }
+                });
+            });
+
+            if (barClose && bar) {
+                barClose.addEventListener('click', function() {
+                    bar.classList.remove('is-visible');
+                    document.body.classList.remove('has-pwa-bar');
+                    try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {}
+                });
+            }
+            if (guideClose) guideClose.addEventListener('click', closeGuide);
+            if (guide) {
+                guide.addEventListener('click', function(e) {
+                    if (e.target === guide) closeGuide();
+                });
+            }
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') closeGuide();
+            });
         })();
 
         // Pelacakan Custom Event GA4 untuk CTA penting (hanya halaman publik)
