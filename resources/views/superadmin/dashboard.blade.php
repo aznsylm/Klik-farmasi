@@ -1,4 +1,4 @@
-﻿@extends('layouts.superadmin')
+@extends('layouts.superadmin')
 @section('title', 'Dashboard Super Admin')
 
 @section('content')
@@ -99,45 +99,112 @@
             </div>
         </div>
 
-        {{-- Statistik Akses Publik (Google Analytics 4) --}}
+        {{-- Statistik Pengunjung Website --}}
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center flex-wrap" style="gap: 8px;">
-                <h3 class="card-title font-weight-bold mb-0">Statistik Akses Publik (Google Analytics 4)</h3>
+                <h3 class="card-title font-weight-bold mb-0">Statistik Pengunjung Website</h3>
                 <div class="d-flex align-items-center" style="gap: 10px;">
                     @if (($gaStats['source'] ?? 'fallback') === 'ga4')
-                        <span class="badge badge-success">Tersambung GA4 (Cache 24 Jam)</span>
+                        <span class="badge badge-success">Aktif (Diperbarui Harian)</span>
                     @else
-                        <span class="badge badge-secondary">Mode Fallback (Belum Tersambung)</span>
+                        <span class="badge badge-secondary">Belum Tersambung</span>
                     @endif
                     <a href="https://analytics.google.com/" target="_blank" rel="noopener noreferrer" class="small font-weight-bold">
-                        Buka Google Analytics &rarr;
+                        Laporan Lengkap &rarr;
                     </a>
                 </div>
             </div>
             <div class="card-body">
-                <div class="row text-center">
-                    <div class="col-12 col-md-4 mb-3 mb-md-0 border-md-right">
-                        <div class="text-muted small font-weight-bold text-uppercase mb-1">Total Kunjungan</div>
-                        <div class="h3 font-weight-bold text-dark mb-0">
-                            {{ number_format($gaStats['total_visits'] ?? 0, 0, ',', '.') }}
+                <div class="row text-center mb-3">
+                    <div class="col-6 col-lg-3 mb-3 mb-lg-0">
+                        <div class="border rounded p-3 h-100">
+                            <div class="text-muted small font-weight-bold text-uppercase mb-1">Total Kunjungan</div>
+                            <div class="h3 font-weight-bold text-dark mb-0">
+                                {{ number_format($gaStats['total_visits'] ?? 0, 0, ',', '.') }}
+                            </div>
+                            <div class="small text-muted">Sepanjang waktu</div>
                         </div>
-                        <div class="small text-muted">Tayangan halaman sepanjang waktu</div>
                     </div>
-                    <div class="col-12 col-md-4 mb-3 mb-md-0 border-md-right">
-                        <div class="text-muted small font-weight-bold text-uppercase mb-1">Pengunjung Bulan Ini</div>
-                        <div class="h3 font-weight-bold text-dark mb-0">
-                            {{ number_format($gaStats['monthly_visitors'] ?? 0, 0, ',', '.') }}
+                    <div class="col-6 col-lg-3 mb-3 mb-lg-0">
+                        <div class="border rounded p-3 h-100">
+                            <div class="text-muted small font-weight-bold text-uppercase mb-1">Bulan Ini</div>
+                            <div class="h3 font-weight-bold text-dark mb-0">
+                                {{ number_format($gaStats['monthly_visitors'] ?? 0, 0, ',', '.') }}
+                            </div>
+                            <div class="small text-muted">Pengunjung aktif</div>
                         </div>
-                        <div class="small text-muted">Pengguna aktif bulan berjalan</div>
                     </div>
-                    <div class="col-12 col-md-4">
-                        <div class="text-muted small font-weight-bold text-uppercase mb-1">Jangkauan Wilayah</div>
-                        <div class="h3 font-weight-bold text-dark mb-0">
-                            {{ $gaStats['region_count'] ?? '-' }}
+                    <div class="col-6 col-lg-3">
+                        <div class="border rounded p-3 h-100">
+                            <div class="text-muted small font-weight-bold text-uppercase mb-1">7 Hari Terakhir</div>
+                            <div class="h3 font-weight-bold text-dark mb-0">
+                                {{ number_format($gaStats['weekly_visitors'] ?? 0, 0, ',', '.') }}
+                            </div>
+                            <div class="small text-muted">Pengunjung mingguan</div>
                         </div>
-                        <div class="small text-muted">Kota/kabupaten unik</div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="border rounded p-3 h-100">
+                            <div class="text-muted small font-weight-bold text-uppercase mb-1">Jangkauan Wilayah</div>
+                            <div class="h3 font-weight-bold text-dark mb-0">
+                                {{ $gaStats['region_count'] ?? '-' }}
+                            </div>
+                            <div class="small text-muted">Kota/kabupaten unik</div>
+                        </div>
                     </div>
                 </div>
+
+                @if (($gaStats['source'] ?? 'fallback') === 'ga4' && (!empty($gaStats['top_pages']) || !empty($gaStats['top_cities'])))
+                    <div class="row pt-2 border-top">
+                        <div class="col-12 col-lg-6 mb-3 mb-lg-0">
+                            <div class="small font-weight-bold text-dark text-uppercase mb-2">5 Halaman Paling Sering Dibuka</div>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered mb-0 small">
+                                    <thead class="thead-light">
+                                        <tr>
+                                            <th>Halaman</th>
+                                            <th class="text-right" style="width: 90px;">Dilihat</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @forelse ($gaStats['top_pages'] ?? [] as $pg)
+                                            <tr>
+                                                <td class="text-break text-dark">{{ $pg['path'] === '/' ? '/ (Beranda)' : $pg['path'] }}</td>
+                                                <td class="text-right font-weight-bold text-dark">{{ number_format($pg['views'], 0, ',', '.') }}</td>
+                                            </tr>
+                                        @empty
+                                            <tr><td colspan="2" class="text-center text-muted">Belum ada data</td></tr>
+                                        @endforelse
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-lg-6">
+                            <div class="small font-weight-bold text-dark text-uppercase mb-2">5 Kota Pengunjung Terbanyak</div>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered mb-0 small">
+                                    <thead class="thead-light">
+                                        <tr>
+                                            <th>Kota / Wilayah</th>
+                                            <th class="text-right" style="width: 110px;">Pengunjung</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @forelse ($gaStats['top_cities'] ?? [] as $ct)
+                                            <tr>
+                                                <td class="text-dark">{{ $ct['city'] }}</td>
+                                                <td class="text-right font-weight-bold text-dark">{{ number_format($ct['users'], 0, ',', '.') }}</td>
+                                            </tr>
+                                        @empty
+                                            <tr><td colspan="2" class="text-center text-muted">Belum ada data</td></tr>
+                                        @endforelse
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                @endif
             </div>
         </div>
     </div>

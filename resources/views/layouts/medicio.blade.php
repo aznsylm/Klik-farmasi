@@ -203,7 +203,7 @@
                 <div class="container">
                     <div class="row align-items-center gy-3">
                         <div class="col-md-6 text-center text-md-start">
-                            <span class="lbl">Statistik akses publik (Google Analytics, diperbarui harian)</span>
+                            <span class="lbl">Statistik Pengunjung (diperbarui harian)</span>
                         </div>
                         <div class="col-md-6">
                             <div class="row text-center text-md-end g-2">

@@ -20,7 +20,10 @@ class GoogleAnalyticsService
             $fallback = [
                 'total_visits' => (int) config('services.google_analytics.fallback_total_visits', 14820),
                 'monthly_visitors' => (int) config('services.google_analytics.fallback_monthly_visitors', 1945),
+                'weekly_visitors' => 0,
                 'region_count' => (string) config('services.google_analytics.fallback_region_count', '18 Kota/Kab'),
+                'top_pages' => [],
+                'top_cities' => [],
                 'source' => 'fallback',
             ];
 
@@ -60,7 +63,15 @@ class GoogleAnalyticsService
                 $monthRes = $client->runReport($monthReq);
                 $monthlyVisitors = $this->extractFirstMetric($monthRes);
 
-                // 3. Jangkauan Wilayah (jumlah kota unik selain "(not set)")
+                // 3. Pengunjung 7 Hari Terakhir
+                $weekReq = (new \Google\Analytics\Data\V1beta\RunReportRequest())
+                    ->setProperty($property)
+                    ->setDateRanges([(new \Google\Analytics\Data\V1beta\DateRange())->setStartDate('7daysAgo')->setEndDate('today')])
+                    ->setMetrics([(new \Google\Analytics\Data\V1beta\Metric())->setName('activeUsers')]);
+                $weekRes = $client->runReport($weekReq);
+                $weeklyVisitors = $this->extractFirstMetric($weekRes);
+
+                // 4. Jangkauan Wilayah & 5 Kota Terbanyak
                 $cityReq = (new \Google\Analytics\Data\V1beta\RunReportRequest())
                     ->setProperty($property)
                     ->setDateRanges([(new \Google\Analytics\Data\V1beta\DateRange())->setStartDate('2023-01-01')->setEndDate('today')])
@@ -70,19 +81,50 @@ class GoogleAnalyticsService
 
                 $cities = [];
                 foreach ($cityRes->getRows() as $row) {
-                    $cityName = $row->getDimensionValues()[0]->getValue();
-                    if ($cityName && strtolower($cityName) !== '(not set)') {
-                        $cities[$cityName] = true;
+                    $cityName = trim((string) $row->getDimensionValues()[0]->getValue());
+                    $users = (int) $row->getMetricValues()[0]->getValue();
+                    if ($cityName !== '' && strtolower($cityName) !== '(not set)') {
+                        $cities[$cityName] = ($cities[$cityName] ?? 0) + $users;
                     }
                 }
+                arsort($cities);
                 $cityCount = count($cities);
+                $topCities = [];
+                foreach (array_slice($cities, 0, 5, true) as $name => $users) {
+                    $topCities[] = ['city' => $name, 'users' => $users];
+                }
+
+                // 5. 5 Halaman Paling Sering Dibuka
+                $pageReq = (new \Google\Analytics\Data\V1beta\RunReportRequest())
+                    ->setProperty($property)
+                    ->setDateRanges([(new \Google\Analytics\Data\V1beta\DateRange())->setStartDate('2023-01-01')->setEndDate('today')])
+                    ->setDimensions([(new \Google\Analytics\Data\V1beta\Dimension())->setName('pagePath')])
+                    ->setMetrics([(new \Google\Analytics\Data\V1beta\Metric())->setName('screenPageViews')])
+                    ->setLimit(10);
+                $pageRes = $client->runReport($pageReq);
+
+                $topPages = [];
+                foreach ($pageRes->getRows() as $row) {
+                    $path = trim((string) $row->getDimensionValues()[0]->getValue());
+                    $views = (int) $row->getMetricValues()[0]->getValue();
+                    if ($path === '' || str_starts_with($path, '/admin') || str_starts_with($path, '/superadmin') || str_starts_with($path, '/pasien')) {
+                        continue;
+                    }
+                    $topPages[] = ['path' => $path, 'views' => $views];
+                    if (count($topPages) >= 5) {
+                        break;
+                    }
+                }
 
                 $client->close();
 
                 return [
                     'total_visits' => $totalVisits > 0 ? $totalVisits : $fallback['total_visits'],
                     'monthly_visitors' => $monthlyVisitors > 0 ? $monthlyVisitors : $fallback['monthly_visitors'],
+                    'weekly_visitors' => $weeklyVisitors,
                     'region_count' => $cityCount > 0 ? ($cityCount . ' Kota/Kab') : $fallback['region_count'],
+                    'top_pages' => $topPages,
+                    'top_cities' => $topCities,
                     'source' => 'ga4',
                 ];
             } catch (\Throwable $e) {
