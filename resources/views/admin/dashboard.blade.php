@@ -22,192 +22,111 @@
 <!-- Main content -->
 <section class="content">
     <div class="container-fluid">
-<!-- Dashboard Statistics -->
-<div class="row">
-    <!-- Statistik Tekanan Darah -->
-    <div class="col-lg-8">
-        <div class="card">
-            <div class="card-header">
-                <h3 class="card-title">Statistik Tekanan Darah Pasien</h3>
+        {{-- Ringkasan KPI (Seragam dengan Super Admin, Bersih Tanpa Kartu Menu Redundan) --}}
+        <div class="row">
+            <div class="col-6 col-lg-3 mb-3">
+                <div class="card h-100 mb-0">
+                    <div class="card-body">
+                        <div class="text-muted small font-weight-bold text-uppercase mb-1">Total Pasien</div>
+                        <div class="h2 font-weight-bold mb-1" style="color: var(--kf-primary);">{{ $totalPasien }}</div>
+                        <div class="small text-muted mb-2">{{ Auth::user()->hasCrossPuskesmasAccess() ? 'Lintas semua unit' : 'Unit puskesmas Anda' }}</div>
+                        <a href="{{ route('admin.pasien') }}" class="small font-weight-bold">Kelola Pasien &rarr;</a>
+                    </div>
+                </div>
             </div>
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-6 col-md-3 mb-2 mb-md-0">
-                        <div class="p-3 rounded text-white h-100" style="cursor: pointer; background-color: #059669;" data-toggle="modal" data-target="#modalNormal">
-                            <div class="h3 font-weight-bold mb-0">{{ $tdStats['normal']['count'] ?? 0 }}</div>
-                            <div class="font-weight-bold small">Normal</div>
-                            <small>&lt; 120/80 mmHg</small>
+
+            <div class="col-6 col-lg-3 mb-3">
+                <div class="card h-100 mb-0">
+                    <div class="card-body">
+                        <div class="text-muted small font-weight-bold text-uppercase mb-1">Dugaan ESO Pending</div>
+                        <div class="h2 font-weight-bold mb-1" style="color: {{ ($esoPendingCount ?? 0) > 0 ? '#D97706' : '#0F766E' }};">
+                            {{ $esoPendingCount ?? 0 }}
+                        </div>
+                        <div class="small text-muted mb-2">Menunggu tindak lanjut</div>
+                        <a href="{{ route('admin.riset.status-kelas', ['tindak_lanjut' => 'eso_pending']) }}" class="small font-weight-bold">Tindak Lanjut &rarr;</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3 mb-3">
+                <div class="card h-100 mb-0">
+                    <div class="card-body">
+                        <div class="text-muted small font-weight-bold text-uppercase mb-1">Artikel &amp; Berita</div>
+                        <div class="h2 font-weight-bold mb-1" style="color: var(--kf-primary);">{{ ($totalArtikel ?? 0) + ($totalBerita ?? 0) }}</div>
+                        <div class="small text-muted mb-2">{{ $totalArtikel }} artikel &bull; {{ $totalBerita }} berita</div>
+                        <a href="{{ route('admin.artikel.index') }}" class="small font-weight-bold">Kelola Artikel &rarr;</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3 mb-3">
+                <div class="card h-100 mb-0">
+                    <div class="card-body">
+                        <div class="text-muted small font-weight-bold text-uppercase mb-1">FAQ, Unduhan &amp; Testimoni</div>
+                        <div class="h2 font-weight-bold mb-1" style="color: var(--kf-primary);">{{ ($totalFaq ?? 0) + ($totalUnduhan ?? 0) + ($totalTestimoni ?? 0) }}</div>
+                        <div class="small text-muted mb-2">{{ $totalFaq }} FAQ &bull; {{ $totalUnduhan }} file &bull; {{ $totalTestimoni }} ulasan</div>
+                        <a href="{{ route('admin.tanya-jawab.index') }}" class="small font-weight-bold">Kelola Tanya Jawab &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Statistik & Distribusi Tekanan Darah --}}
+        <div class="row">
+            <div class="col-lg-8 mb-3">
+                <div class="card h-100 mb-0">
+                    <div class="card-header d-flex justify-content-between align-items-center flex-wrap" style="gap: 6px;">
+                        <h3 class="card-title font-weight-bold mb-0">Statistik Tekanan Darah Pasien</h3>
+                        <small class="text-muted">Klik kategori untuk melihat daftar pasien</small>
+                    </div>
+                    <div class="card-body d-flex flex-column justify-content-center">
+                        <div class="row">
+                            <div class="col-6 col-md-3 mb-2 mb-md-0">
+                                <div class="p-3 rounded text-white h-100" style="cursor: pointer; background-color: #059669;" data-toggle="modal" data-target="#modalNormal">
+                                    <div class="h3 font-weight-bold mb-0">{{ $tdStats['normal']['count'] ?? 0 }}</div>
+                                    <div class="font-weight-bold small">Normal</div>
+                                    <small>&lt; 120/80 mmHg</small>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3 mb-2 mb-md-0">
+                                <div class="p-3 rounded text-dark h-100" style="cursor: pointer; background-color: #FACC15;" data-toggle="modal" data-target="#modalTinggi">
+                                    <div class="h3 font-weight-bold mb-0">{{ $tdStats['tinggi']['count'] ?? 0 }}</div>
+                                    <div class="font-weight-bold small">Pre Hipertensi</div>
+                                    <small>120-129 / &lt;80</small>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="p-3 rounded text-white h-100" style="cursor: pointer; background-color: var(--kf-accent);" data-toggle="modal" data-target="#modalSangatTinggi">
+                                    <div class="h3 font-weight-bold mb-0">{{ $tdStats['sangat_tinggi']['count'] ?? 0 }}</div>
+                                    <div class="font-weight-bold small">Stage 1</div>
+                                    <small>130-139 / 80-89</small>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="p-3 rounded text-white h-100" style="cursor: pointer; background-color: #DC2626;" data-toggle="modal" data-target="#modalStage2">
+                                    <div class="h3 font-weight-bold mb-0">{{ $tdStats['stage_2']['count'] ?? 0 }}</div>
+                                    <div class="font-weight-bold small">Stage 2</div>
+                                    <small>&ge; 140/90 mmHg</small>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    <div class="col-6 col-md-3 mb-2 mb-md-0">
-                        <div class="p-3 rounded text-dark h-100" style="cursor: pointer; background-color: #FACC15;" data-toggle="modal" data-target="#modalTinggi">
-                            <div class="h3 font-weight-bold mb-0">{{ $tdStats['tinggi']['count'] ?? 0 }}</div>
-                            <div class="font-weight-bold small">Pre Hipertensi</div>
-                            <small>120-129 / &lt;80</small>
-                        </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 mb-3">
+                <div class="card h-100 mb-0">
+                    <div class="card-header">
+                        <h3 class="card-title font-weight-bold mb-0">Distribusi Tekanan Darah</h3>
                     </div>
-                    <div class="col-6 col-md-3">
-                        <div class="p-3 rounded text-white h-100" style="cursor: pointer; background-color: var(--kf-accent);" data-toggle="modal" data-target="#modalSangatTinggi">
-                            <div class="h3 font-weight-bold mb-0">{{ $tdStats['sangat_tinggi']['count'] ?? 0 }}</div>
-                            <div class="font-weight-bold small">Stage 1</div>
-                            <small>130-139 / 80-89</small>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-3">
-                        <div class="p-3 rounded text-white h-100" style="cursor: pointer; background-color: #DC2626;" data-toggle="modal" data-target="#modalStage2">
-                            <div class="h3 font-weight-bold mb-0">{{ $tdStats['stage_2']['count'] ?? 0 }}</div>
-                            <div class="font-weight-bold small">Stage 2</div>
-                            <small>â‰¥ 140/90 mmHg</small>
+                    <div class="card-body">
+                        <div style="height: 240px; position: relative;">
+                            <canvas id="tdChart"></canvas>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-    
-    <!-- Chart -->
-    <div class="col-lg-4">
-        <div class="card">
-            <div class="card-header">
-                <h3 class="card-title">Distribusi TD</h3>
-            </div>
-            <div class="card-body">
-                <div style="height: 250px; position: relative;">
-                    <canvas id="tdChart"></canvas>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Features Grid -->
-<div class="row">
-    <!-- Kelola Data Pasien -->
-    <div class="col-lg-4 col-md-6">
-        <div class="card feature-card">
-            <div class="card-body">
-                <div class="d-flex align-items-center mb-3">
-                    <div class="bg-primary rounded p-3 mr-3">
-                        <i class="fas fa-users text-white fa-2x"></i>
-                    </div>
-                    <div>
-                        <h5 class="card-title mb-0">Kelola Data Pasien</h5>
-                    </div>
-                </div>
-                <small class="text-muted d-block mb-2">{{ $totalPasien }} pasien</small>
-                <p class="card-text">Akses dan kelola data pasien dengan mudah. Pantau informasi personal, riwayat medis, dan status kesehatan secara terintegrasi.</p>
-                <a href="{{ route('admin.pasien') }}" class="btn btn-primary btn-block">
-                    <i class="fas fa-arrow-right mr-1"></i> Kelola Data Pasien
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <!-- Kelola Artikel -->
-    <div class="col-lg-4 col-md-6">
-        <div class="card feature-card">
-            <div class="card-body">
-                <div class="d-flex align-items-center mb-3">
-                    <div class="bg-info rounded p-3 mr-3">
-                        <i class="fas fa-file-alt text-white fa-2x"></i>
-                    </div>
-                    <div>
-                        <h5 class="card-title mb-0">Kelola Artikel</h5>
-                    </div>
-                </div>
-                <small class="text-muted d-block mb-2">{{ $totalArtikel }} artikel</small>
-                <p class="card-text">Buat dan publikasikan artikel kesehatan berkualitas. Berikan edukasi dan informasi terkini tentang hipertensi kepada pasien.</p>
-                <a href="{{ route('admin.artikel.index') }}" class="btn btn-info btn-block">
-                    <i class="fas fa-arrow-right mr-1"></i> Kelola Artikel
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <!-- Kelola Berita -->
-    <div class="col-lg-4 col-md-6">
-        <div class="card feature-card">
-            <div class="card-body">
-                <div class="d-flex align-items-center mb-3">
-                    <div class="bg-warning rounded p-3 mr-3">
-                        <i class="fas fa-newspaper text-white fa-2x"></i>
-                    </div>
-                    <div>
-                        <h5 class="card-title mb-0">Kelola Berita</h5>
-                    </div>
-                </div>
-                <small class="text-muted d-block mb-2">{{ $totalBerita }} berita</small>
-                <p class="card-text">Update berita terkini seputar kesehatan dan hipertensi. Bagikan informasi penting dari sumber terpercaya kepada pengguna.</p>
-                <a href="{{ route('admin.berita.index') }}" class="btn btn-warning btn-block">
-                    <i class="fas fa-arrow-right mr-1"></i> Kelola Berita
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <!-- Kelola Tanya Jawab -->
-    <div class="col-lg-4 col-md-6">
-        <div class="card feature-card">
-            <div class="card-body">
-                <div class="d-flex align-items-center mb-3">
-                    <div class="bg-secondary rounded p-3 mr-3">
-                        <i class="fas fa-question-circle text-white fa-2x"></i>
-                    </div>
-                    <div>
-                        <h5 class="card-title mb-0">Kelola Tanya Jawab</h5>
-                    </div>
-                </div>
-                <small class="text-muted d-block mb-2">{{ $totalFaq }} FAQ</small>
-                <p class="card-text">Sediakan jawaban untuk pertanyaan umum tentang hipertensi. Bantu pasien mendapatkan informasi yang mereka butuhkan dengan cepat.</p>
-                <a href="{{ route('admin.tanya-jawab.index') }}" class="btn btn-secondary btn-block">
-                    <i class="fas fa-arrow-right mr-1"></i> Kelola Tanya Jawab
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <!-- Kelola Unduhan -->
-    <div class="col-lg-4 col-md-6">
-        <div class="card feature-card">
-            <div class="card-body">
-                <div class="d-flex align-items-center mb-3">
-                    <div class="bg-dark rounded p-3 mr-3">
-                        <i class="fas fa-download text-white fa-2x"></i>
-                    </div>
-                    <div>
-                        <h5 class="card-title mb-0">Kelola Unduhan</h5>
-                    </div>
-                </div>
-                <small class="text-muted d-block mb-2">{{ $totalUnduhan }} file</small>
-                <p class="card-text">Sediakan materi edukasi dan panduan kesehatan yang dapat diunduh. Berikan akses mudah ke sumber informasi penting bagi pasien.</p>
-                <a href="{{ route('admin.unduhan.index') }}" class="btn btn-dark btn-block">
-                    <i class="fas fa-arrow-right mr-1"></i> Kelola Unduhan
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <!-- Kelola Testimoni -->
-    <div class="col-lg-4 col-md-6">
-        <div class="card feature-card">
-            <div class="card-body">
-                <div class="d-flex align-items-center mb-3">
-                    <div class="bg-primary rounded p-3 mr-3">
-                        <i class="fas fa-quote-left text-white fa-2x"></i>
-                    </div>
-                    <div>
-                        <h5 class="card-title mb-0">Kelola Testimoni</h5>
-                    </div>
-                </div>
-                <small class="text-muted d-block mb-2">{{ $totalTestimoni }} testimoni</small>
-                <p class="card-text">Tampilkan pengalaman positif dari pengguna layanan. Bangun kepercayaan dan kredibilitas melalui cerita sukses pasien.</p>
-                <a href="{{ route('admin.testimoni.index') }}" class="btn btn-primary btn-block">
-                    <i class="fas fa-arrow-right mr-1"></i> Kelola Testimoni
-                </a>
-            </div>
-        </div>
-    </div>
-</div>
 
 <!-- Modals -->
 <!-- Modal Normal -->
