@@ -47,10 +47,10 @@ return [
     ],
 
     'google_analytics' => [
-        'measurement_id' => env('GA_MEASUREMENT_ID'),
-        'property_id' => env('GA_PROPERTY_ID'),
-        'credentials_path' => env('GA_CREDENTIALS_PATH', 'storage/app/analytics/service-account.json'),
-        'cache_hours' => env('GA_CACHE_HOURS', 24),
+        'measurement_id' => env('GA4_MEASUREMENT_ID', env('GA_MEASUREMENT_ID')),
+        'property_id' => env('GA4_PROPERTY_ID', env('GA_PROPERTY_ID')),
+        'credentials_path' => env('GA4_CREDENTIALS_PATH', env('GA_CREDENTIALS_PATH', 'storage/app/klik-farmasi-4c16d61d3531.json')),
+        'cache_hours' => env('GA4_CACHE_HOURS', env('GA_CACHE_HOURS', 24)),
         'fallback_total_visits' => env('GA_TOTAL_VISITS', 14820),
         'fallback_monthly_visitors' => env('GA_MONTHLY_VISITORS', 1945),
         'fallback_region_count' => env('GA_REGION_COUNT', '18 Kota/Kab'),
