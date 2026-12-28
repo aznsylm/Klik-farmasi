@@ -68,37 +68,6 @@
             </div>
         </div>
 
-        {{-- Aksi Cepat --}}
-        <div class="card">
-            <div class="card-header">
-                <h3 class="card-title font-weight-bold mb-0">Aksi Cepat</h3>
-            </div>
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-12 col-sm-6 col-lg-3 mb-2 mb-lg-0">
-                        <a href="{{ route('superadmin.puskesmas.index') }}" class="btn btn-primary btn-block">
-                            Kelola Puskesmas
-                        </a>
-                    </div>
-                    <div class="col-12 col-sm-6 col-lg-3 mb-2 mb-lg-0">
-                        <button type="button" class="btn btn-outline-primary btn-block" data-toggle="modal" data-target="#modalTambahAdmin">
-                            Tambah Staf Baru
-                        </button>
-                    </div>
-                    <div class="col-12 col-sm-6 col-lg-3 mb-2 mb-sm-0">
-                        <a href="{{ route('superadmin.kurikulum.index') }}" class="btn btn-outline-primary btn-block">
-                            Kurikulum Kelas
-                        </a>
-                    </div>
-                    <div class="col-12 col-sm-6 col-lg-3">
-                        <a href="{{ route('superadmin.riset.status-kelas') }}" class="btn btn-outline-secondary btn-block">
-                            Status Kelas &amp; Ekspor SPSS
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
         {{-- Statistik Pengunjung Website --}}
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center flex-wrap" style="gap: 8px;">
@@ -209,7 +178,4 @@
         </div>
     </div>
 </section>
-
-@include('components.superadmin.modal-tambah-user', ['role' => 'admin'])
-@include('components.superadmin.modal-scripts')
 @endsection
