@@ -25,7 +25,7 @@
             <div class="row align-items-center gy-4">
                 <div class="col-lg-6">
                     <span class="kp-eyebrow">Program Farmasi Klinis &bull; Universitas Alma Ata</span>
-                    <h1>Kelola hipertensi lebih terarah <span>bersama keluarga.</span></h1>
+                    <h1>Kelola hipertensi lebih terarah <span>bersama keluarga</span></h1>
                     <p class="kp-lead">
                         Ikuti Kelas Hipertensi bertahap selama 6 bulan, catat Cek Bulanan hingga bulan ke-12, dan bawa Rapor Kesehatan terpadu saat kontrol ke puskesmas.
                     </p>
@@ -67,10 +67,12 @@
     <section class="kp-trust">
         <div class="container">
             <div class="kp-trust-inner">
-                <img src="{{ asset('assets/logo-uaa-blue.webp') }}"
-                     alt="Program Studi Farmasi Universitas Alma Ata"
-                     width="172" height="40"
-                     class="kp-trust-logo" loading="lazy" decoding="async">
+                <span class="kp-trust-logo-wrap">
+                    <img src="{{ asset('assets/logo-uaa-blue.webp') }}"
+                         alt="Program Studi Farmasi Universitas Alma Ata"
+                         width="146" height="34"
+                         class="kp-trust-logo" loading="lazy" decoding="async">
+                </span>
                 <span class="kp-trust-label">Bersama Mitra Puskesmas</span>
                 <ul class="kp-trust-list">
                     @foreach ($mitraPuskesmas as $pkmName)

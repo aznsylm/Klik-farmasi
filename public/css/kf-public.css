@@ -304,7 +304,14 @@ body.kf-public {
 .kp-trust { background-color: var(--pub-surface); border-top: 1px solid var(--pub-line); border-bottom: 1px solid var(--pub-line); padding: 26px 0; }
 .kp-trust-inner { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 32px; }
 .kp-trust-label { font-size: 0.78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--pub-muted); }
-.kp-trust-logo { height: 40px; width: auto; }
+.kp-trust-logo-wrap {
+    display: inline-flex;
+    align-items: center;
+    background-color: var(--pub-navy);
+    padding: 8px 14px;
+    border-radius: 8px;
+}
+.kp-trust-logo { height: 34px; width: auto; display: block; }
 .kp-trust-list { display: flex; flex-wrap: wrap; gap: 10px 28px; list-style: none; margin: 0; padding: 0; }
 .kp-trust-list li { font-weight: 700; color: var(--pub-navy); font-size: 0.95rem; }
 
