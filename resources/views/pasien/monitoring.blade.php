@@ -4,6 +4,11 @@
 
 @section('additional_css')
 <style>
+    .kf-seg-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+    }
     .touch-radio {
         min-height: 44px;
         display: flex;
@@ -12,23 +17,38 @@
         cursor: pointer;
         border-radius: 8px;
         font-weight: 600;
-        font-size: 0.88rem;
+        font-size: 0.85rem;
+        border: 1.5px solid #CBD5E1;
+        background: #FFFFFF;
+        color: #0F172A;
+        padding: 6px 8px;
+        text-align: center;
+        transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+    }
+    .touch-radio input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+    .touch-radio.is-selected {
+        border-color: var(--kf-primary) !important;
+        background-color: var(--kf-primary-soft) !important;
+        color: var(--kf-primary-dark) !important;
+    }
+    @media (max-width: 575.98px) {
+        .kf-save-btn { width: 100%; min-height: 46px; }
     }
 </style>
 @endsection
 
 @section('content')
-<div class="content-header">
+<div class="content-header pb-2">
     <div class="container-fluid">
-        <div class="row mb-2 align-items-center">
-            <div class="col-sm-6">
-                <h1 class="m-0">Cek Bulanan</h1>
-            </div>
-            <div class="col-sm-6 text-sm-right mt-2 mt-sm-0">
-                <a href="{{ route('pasien.rapor.index') }}" class="btn btn-outline-primary btn-sm font-weight-bold">
-                    Rapor Kesehatan
-                </a>
-            </div>
+        <div class="d-flex justify-content-between align-items-center">
+            <h1 class="m-0" style="font-size: 1.4rem;">Cek Bulanan</h1>
+            <a href="{{ route('pasien.rapor.index') }}" class="btn btn-outline-primary btn-sm font-weight-bold d-none d-md-inline-block">
+                Rapor Kesehatan
+            </a>
         </div>
     </div>
 </div>
@@ -125,34 +145,29 @@
                 </div>
             </div>
         @else
-        {{-- Pemilih Periode Kompak (1 Baris di HP & Desktop) --}}
+        {{-- Pemilih Periode Kompak (1 Baris di HP & Desktop, tanpa teks status duplikat) --}}
         <div class="card mb-3">
             <div class="card-body py-2 px-3">
-                <div class="row align-items-center">
-                    <div class="col-12 col-md-7 mb-2 mb-md-0">
-                        <label for="periodeSelect" class="small font-weight-bold text-dark mb-1 d-block">
-                            Pilih Periode ({{ $monthlyFilledCount }}/12 Bulan sudah diisi)
-                        </label>
-                        <select id="periodeSelect" class="form-control form-control-sm"
-                                onchange="window.location.href='{{ route('pasien.monitoring.index') }}?periode=' + this.value">
-                            @foreach ($periodes as $key => $label)
-                                @php $isFilled = $recordsByPeriode->has($key); @endphp
-                                <option value="{{ $key }}" {{ $selectedPeriode === $key ? 'selected' : '' }}>
-                                    {{ $label }} — {{ $isFilled ? 'Sudah diisi' : 'Belum diisi' }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-12 col-md-5 text-md-right small text-muted">
-                        @if ($isAllComplete)
-                            <a href="{{ route('pasien.monitoring.index') }}" class="btn btn-outline-secondary btn-xs mr-2">
-                                Lihat Ringkasan 12 Bulan
-                            </a>
-                        @endif
-                        Status <strong>{{ $periodes[$selectedPeriode] }}</strong>:
-                        <span class="text-dark font-weight-bold">{{ $currentRecord ? 'Sudah diisi' : 'Belum diisi' }}</span>
-                    </div>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label for="periodeSelect" class="small font-weight-bold text-dark mb-0">Pilih Periode</label>
+                    <span class="badge badge-light border text-dark">{{ $monthlyFilledCount }}/12 Bulan</span>
                 </div>
+                <select id="periodeSelect" class="form-control form-control-sm"
+                        onchange="window.location.href='{{ route('pasien.monitoring.index') }}?periode=' + this.value">
+                    @foreach ($periodes as $key => $label)
+                        @php $isFilled = $recordsByPeriode->has($key); @endphp
+                        <option value="{{ $key }}" {{ $selectedPeriode === $key ? 'selected' : '' }}>
+                            {{ $label }} — {{ $isFilled ? 'Sudah diisi' : 'Belum diisi' }}
+                        </option>
+                    @endforeach
+                </select>
+                @if ($isAllComplete)
+                    <div class="mt-2">
+                        <a href="{{ route('pasien.monitoring.index') }}" class="btn btn-outline-secondary btn-xs">
+                            &larr; Kembali ke Ringkasan 12 Bulan
+                        </a>
+                    </div>
+                @endif
             </div>
         </div>
 
@@ -169,8 +184,8 @@
 
                 <div class="card-body text-dark">
                     {{-- 1. Tensi & Tanggal --}}
-                    <h6 class="font-weight-bold text-dark border-bottom pb-2 mb-3">1. Tensi &amp; Tanggal Periksa</h6>
-                    <div class="row">
+                    <h6 class="font-weight-bold text-dark border-bottom pb-2 mb-3">1. Tekanan Darah &amp; Tanggal Periksa</h6>
+                    <div class="row align-items-end">
                         <div class="col-12 col-md-6 form-group">
                             <label class="font-weight-bold small">Tanggal Periksa <span class="text-danger">*</span></label>
                             <input type="date" name="tanggal_pemeriksaan" class="form-control"
@@ -186,21 +201,22 @@
                                 <option value="apotek" {{ $src === 'apotek' ? 'selected' : '' }}>Apotek</option>
                             </select>
                         </div>
-                        <div class="col-6 form-group">
-                            <label class="font-weight-bold small">Angka Atas / Sistol (mmHg)</label>
-                            <input type="number" inputmode="numeric" name="sistol" class="form-control" min="60" max="260"
-                                value="{{ old('sistol', $currentRecord?->sistol ?? $prefillBp?->sistol) }}" placeholder="Contoh: 130">
+                        <div class="col-6 form-group mb-2">
+                            <label class="font-weight-bold small mb-1">Tensi Atas (Sistol)</label>
+                            <input type="number" inputmode="numeric" id="monSistol" name="sistol" class="form-control" min="60" max="260"
+                                value="{{ old('sistol', $currentRecord?->sistol ?? $prefillBp?->sistol) }}" placeholder="130">
                         </div>
-                        <div class="col-6 form-group">
-                            <label class="font-weight-bold small">Angka Bawah / Diastol (mmHg)</label>
-                            <input type="number" inputmode="numeric" name="diastol" class="form-control" min="40" max="160"
-                                value="{{ old('diastol', $currentRecord?->diastol ?? $prefillBp?->diastol) }}" placeholder="Contoh: 82">
+                        <div class="col-6 form-group mb-2">
+                            <label class="font-weight-bold small mb-1">Tensi Bawah (Diastol)</label>
+                            <input type="number" inputmode="numeric" id="monDiastol" name="diastol" class="form-control" min="40" max="160"
+                                value="{{ old('diastol', $currentRecord?->diastol ?? $prefillBp?->diastol) }}" placeholder="82">
                         </div>
                     </div>
+                    <div id="monBpPreview" class="mb-2 d-none"></div>
                     @if (!$currentRecord && $prefillBp)
-                        <small class="text-muted d-block mb-4">Diisi otomatis dari Catat Tensi terakhir ({{ $prefillBp->created_at?->format('d M Y') }}). Ubah jika ada hasil baru.</small>
+                        <small class="text-muted d-block mb-4">Diisi otomatis dari catatan tensi terbaru ({{ $prefillBp->created_at?->format('d M Y') }}). Ubah jika ada hasil baru.</small>
                     @else
-                        <small class="text-muted d-block mb-4">Kosongkan bila belum sempat ukur tensi.</small>
+                        <small class="text-muted d-block mb-4">Satuan mmHg. Kosongkan bila belum sempat ukur tensi.</small>
                     @endif
 
                     {{-- 2. Obat yang Diminum --}}
@@ -224,23 +240,17 @@
                     {{-- 3. Jamu / Herbal --}}
                     <h6 class="font-weight-bold text-dark border-bottom pb-2 mb-3">3. Jamu / Herbal</h6>
                     <div class="form-group">
-                        <label class="font-weight-bold small d-block">Apakah minum jamu atau herbal? <span class="text-danger">*</span></label>
-                        <div class="row">
-                            <div class="col-12 col-sm-4 mb-2 mb-sm-0">
-                                <label class="btn btn-outline-secondary btn-block touch-radio text-dark mb-0">
-                                    <input type="radio" name="herbal_status" value="ya" class="mr-1" {{ $herbalVal === 'ya' ? 'checked' : '' }} onchange="toggleHerbalBox(true)" required> Ya
-                                </label>
-                            </div>
-                            <div class="col-12 col-sm-4 mb-2 mb-sm-0">
-                                <label class="btn btn-outline-secondary btn-block touch-radio text-dark mb-0">
-                                    <input type="radio" name="herbal_status" value="tidak" class="mr-1" {{ $herbalVal === 'tidak' ? 'checked' : '' }} onchange="toggleHerbalBox(false)"> Tidak
-                                </label>
-                            </div>
-                            <div class="col-12 col-sm-4">
-                                <label class="btn btn-outline-secondary btn-block touch-radio text-dark mb-0">
-                                    <input type="radio" name="herbal_status" value="tidak_yakin" class="mr-1" {{ $herbalVal === 'tidak_yakin' ? 'checked' : '' }} onchange="toggleHerbalBox(false)"> Tidak Yakin
-                                </label>
-                            </div>
+                        <label class="font-weight-bold small d-block mb-2">Apakah minum jamu atau herbal? <span class="text-danger">*</span></label>
+                        <div class="kf-seg-grid" data-seg-group="herbal_status">
+                            <label class="touch-radio mb-0 {{ $herbalVal === 'ya' ? 'is-selected' : '' }}">
+                                <input type="radio" name="herbal_status" value="ya" {{ $herbalVal === 'ya' ? 'checked' : '' }} onchange="selectSegRadio(this); toggleHerbalBox(true)" required> Ya
+                            </label>
+                            <label class="touch-radio mb-0 {{ $herbalVal === 'tidak' ? 'is-selected' : '' }}">
+                                <input type="radio" name="herbal_status" value="tidak" {{ $herbalVal === 'tidak' ? 'checked' : '' }} onchange="selectSegRadio(this); toggleHerbalBox(false)"> Tidak
+                            </label>
+                            <label class="touch-radio mb-0 {{ $herbalVal === 'tidak_yakin' ? 'is-selected' : '' }}">
+                                <input type="radio" name="herbal_status" value="tidak_yakin" {{ $herbalVal === 'tidak_yakin' ? 'checked' : '' }} onchange="selectSegRadio(this); toggleHerbalBox(false)"> Tidak Yakin
+                            </label>
                         </div>
                     </div>
 
@@ -272,23 +282,17 @@
                     {{-- 4. Keluhan Setelah Minum Obat --}}
                     <h6 class="font-weight-bold text-dark border-bottom pb-2 mb-3">4. Keluhan Setelah Minum Obat</h6>
                     <div class="form-group">
-                        <label class="font-weight-bold small d-block">Ada keluhan baru setelah minum obat/jamu? <span class="text-danger">*</span></label>
-                        <div class="row">
-                            <div class="col-12 col-sm-4 mb-2 mb-sm-0">
-                                <label class="btn btn-outline-secondary btn-block touch-radio text-dark mb-0">
-                                    <input type="radio" name="eso_status" value="ada" class="mr-1" {{ $esoVal === 'ada' ? 'checked' : '' }} onchange="toggleEsoBox(true)" required> Ada
-                                </label>
-                            </div>
-                            <div class="col-12 col-sm-4 mb-2 mb-sm-0">
-                                <label class="btn btn-outline-secondary btn-block touch-radio text-dark mb-0">
-                                    <input type="radio" name="eso_status" value="tidak_ada" class="mr-1" {{ $esoVal === 'tidak_ada' ? 'checked' : '' }} onchange="toggleEsoBox(false)"> Tidak Ada
-                                </label>
-                            </div>
-                            <div class="col-12 col-sm-4">
-                                <label class="btn btn-outline-secondary btn-block touch-radio text-dark mb-0">
-                                    <input type="radio" name="eso_status" value="tidak_yakin" class="mr-1" {{ $esoVal === 'tidak_yakin' ? 'checked' : '' }} onchange="toggleEsoBox(false)"> Tidak Yakin
-                                </label>
-                            </div>
+                        <label class="font-weight-bold small d-block mb-2">Ada keluhan baru setelah minum obat/jamu? <span class="text-danger">*</span></label>
+                        <div class="kf-seg-grid" data-seg-group="eso_status">
+                            <label class="touch-radio mb-0 {{ $esoVal === 'ada' ? 'is-selected' : '' }}">
+                                <input type="radio" name="eso_status" value="ada" {{ $esoVal === 'ada' ? 'checked' : '' }} onchange="selectSegRadio(this); toggleEsoBox(true)" required> Ada
+                            </label>
+                            <label class="touch-radio mb-0 {{ $esoVal === 'tidak_ada' ? 'is-selected' : '' }}">
+                                <input type="radio" name="eso_status" value="tidak_ada" {{ $esoVal === 'tidak_ada' ? 'checked' : '' }} onchange="selectSegRadio(this); toggleEsoBox(false)"> Tidak Ada
+                            </label>
+                            <label class="touch-radio mb-0 {{ $esoVal === 'tidak_yakin' ? 'is-selected' : '' }}">
+                                <input type="radio" name="eso_status" value="tidak_yakin" {{ $esoVal === 'tidak_yakin' ? 'checked' : '' }} onchange="selectSegRadio(this); toggleEsoBox(false)"> Tidak Yakin
+                            </label>
                         </div>
                     </div>
 
@@ -334,7 +338,7 @@
                 </div>
 
                 <div class="card-footer">
-                    <div class="d-flex flex-wrap justify-content-between align-items-center" style="gap: 8px;">
+                    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center" style="gap: 8px;">
                         <small class="text-muted">
                             @if ($currentRecord)
                                 Terakhir disimpan: {{ $currentRecord->tanggal_input?->format('d M Y, H:i') }}
@@ -342,8 +346,8 @@
                                 Belum disimpan
                             @endif
                         </small>
-                        <button type="submit" class="btn btn-primary font-weight-bold px-4" style="min-height: 44px;">
-                            Simpan
+                        <button type="submit" class="btn btn-primary font-weight-bold px-4 kf-save-btn" style="min-height: 44px;">
+                            Simpan Cek Bulanan
                         </button>
                     </div>
                 </div>
@@ -356,6 +360,12 @@
 
 @section('additional_scripts')
 <script>
+    function selectSegRadio(input) {
+        const group = input.closest('[data-seg-group]');
+        if (!group) return;
+        group.querySelectorAll('.touch-radio').forEach(el => el.classList.remove('is-selected'));
+        input.closest('.touch-radio')?.classList.add('is-selected');
+    }
     function toggleHerbalBox(show) {
         document.getElementById('herbalDetailBox')?.classList.toggle('d-none', !show);
         const namaInp = document.getElementById('herbalNamaInput');
@@ -365,20 +375,64 @@
         document.getElementById('esoDetailBox')?.classList.toggle('d-none', !show);
     }
 
+    // Live preview kategori tekanan darah (Standar Kemenkes RI / PERHI)
+    (function() {
+        const sInp = document.getElementById('monSistol');
+        const dInp = document.getElementById('monDiastol');
+        const box = document.getElementById('monBpPreview');
+        if (!sInp || !dInp || !box) return;
+
+        function updatePreview() {
+            const s = parseInt(sInp.value, 10);
+            const d = parseInt(dInp.value, 10);
+            if (!s || !d || s <= d) {
+                box.classList.add('d-none');
+                box.innerHTML = '';
+                return;
+            }
+            let label = 'Normal', cls = 'badge-success', extra = '';
+            if (s >= 180 || d >= 120) {
+                label = 'Krisis Hipertensi'; cls = 'badge-danger'; extra = ' — Segera periksa ke IGD';
+            } else if (s >= 160 || d >= 100) {
+                label = 'Hipertensi Derajat 2'; cls = 'badge-danger';
+            } else if (s >= 140 || d >= 90) {
+                label = 'Hipertensi Derajat 1'; cls = 'badge-warning';
+            } else if (s >= 120 || d >= 80) {
+                label = 'Pra-Hipertensi'; cls = 'badge-info';
+            }
+            box.innerHTML = `<span class="badge ${cls} px-2 py-1" style="font-size:0.8rem;">Kategori: ${label}${extra}</span>`;
+            box.classList.remove('d-none');
+        }
+        sInp.addEventListener('input', updatePreview);
+        dInp.addEventListener('input', updatePreview);
+        updatePreview();
+    })();
+
     document.getElementById('monitoringForm')?.addEventListener('submit', function(e) {
         const sVal = this.querySelector('input[name="sistol"]')?.value?.trim();
         const dVal = this.querySelector('input[name="diastol"]')?.value?.trim();
         if ((sVal && !dVal) || (!sVal && dVal)) {
             e.preventDefault();
             this.dataset.submitting = 'false';
-            window.kfToast?.('Isi Angka Atas dan Angka Bawah sekaligus.', 'warning');
+            window.kfToast?.('Isi Tensi Atas dan Tensi Bawah sekaligus.', 'warning');
             return;
         }
         if (sVal && dVal && Number(sVal) <= Number(dVal)) {
             e.preventDefault();
             this.dataset.submitting = 'false';
-            window.kfToast?.('Angka Atas harus lebih besar dari Angka Bawah.', 'error');
+            window.kfToast?.('Tensi Atas harus lebih besar dari Tensi Bawah.', 'error');
             return;
+        }
+        const esoVal = this.querySelector('input[name="eso_status"]:checked')?.value;
+        if (esoVal === 'ada') {
+            const anyChecked = this.querySelectorAll('input[name="eso_symptoms[]"]:checked').length > 0;
+            const otherVal = (this.querySelector('input[name="eso_other"]')?.value || '').trim();
+            if (!anyChecked && !otherVal) {
+                e.preventDefault();
+                this.dataset.submitting = 'false';
+                window.kfToast?.('Pilih minimal 1 keluhan atau tulis keluhan lain.', 'warning');
+                return;
+            }
         }
     });
 </script>

@@ -162,23 +162,33 @@ class DetailObatController extends Controller
         ]);
 
         $obat = DetailObatPengingat::with('pengingatObat')->findOrFail($request->obat_id);
-        
-        // Check if user owns this obat
-        if ($obat->pengingatObat->user_id !== Auth::id()) {
+
+        if (!$obat->pengingatObat || $obat->pengingatObat->user_id !== Auth::id()) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => 'Tidak diizinkan mengubah data ini.'], 403);
+            }
             return back()->with('error', 'Tidak diizinkan mengubah data ini.');
         }
 
         $obat->update(['status_obat' => $request->status]);
 
-        // Update pengingat status based on obat status
         $pengingat = $obat->pengingatObat;
         $hasActiveObat = $pengingat->detailObat()->where('status_obat', 'aktif')->exists();
-        
         $newPengingatStatus = $hasActiveObat ? 'aktif' : 'tidak_aktif';
         $pengingat->update(['status' => $newPengingatStatus]);
 
-        $statusText = $request->status === 'aktif' ? 'Aktif' : 'Tidak Aktif';
-        return back()->with('success', "Status obat berhasil diubah menjadi {$statusText}!");
+        $statusText = $request->status === 'aktif' ? 'Aktif' : 'Habis';
+        $msg = "Status obat berhasil diubah menjadi {$statusText}.";
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => $msg,
+                'pengingat_status' => $newPengingatStatus,
+            ]);
+        }
+
+        return back()->with('success', $msg);
     }
 
     public function adminUpdateStatus(Request $request)

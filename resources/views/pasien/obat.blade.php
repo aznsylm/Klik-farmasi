@@ -52,7 +52,39 @@
                         </div>
                     </div>
                     <div class="card-body p-0">
-                        <div class="table-responsive">
+                        {{-- Tampilan Kartu Ringkas Khusus Mobile --}}
+                        <div class="d-md-none p-3">
+                            @foreach ($latestPengingat->detailObat as $obat)
+                                <div class="border rounded p-3 mb-2 bg-white">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div>
+                                            <div class="font-weight-bold text-dark">
+                                                {{ $isSuplemen ? ($obat->suplemen ?? '-') : ($obat->nama_obat ?? '-') }}
+                                            </div>
+                                            @if ($isSuplemen && $obat->nama_obat)
+                                                <div class="small text-muted">Obat tambahan: {{ $obat->nama_obat }}</div>
+                                            @elseif (!$isSuplemen && $obat->suplemen)
+                                                <div class="small text-muted">Suplemen: {{ $obat->suplemen }}</div>
+                                            @endif
+                                        </div>
+                                        <span class="badge badge-light border text-dark">
+                                            {{ substr((string) $obat->waktu_minum, 0, 5) }} WIB
+                                        </span>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center" style="gap: 10px;">
+                                        <span class="small text-muted">Jumlah: <strong class="text-dark">{{ $obat->jumlah_obat }}</strong></span>
+                                        <select class="form-control form-control-sm obat-status-select" style="max-width: 130px; min-height: 40px;"
+                                                data-obat-id="{{ $obat->id }}" aria-label="Status Obat">
+                                            <option value="aktif" {{ $obat->status_obat === 'aktif' ? 'selected' : '' }}>Aktif</option>
+                                            <option value="tidak_aktif" {{ $obat->status_obat === 'tidak_aktif' ? 'selected' : '' }}>Habis</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        {{-- Tabel Desktop --}}
+                        <div class="table-responsive d-none d-md-block">
                             <table class="table table-hover mb-0">
                                 <thead class="thead-dark">
                                     <tr>
@@ -100,10 +132,17 @@
                 <div class="card">
                     <div class="card-body text-center py-5">
                         <h5 class="font-weight-bold text-dark mb-1">Belum Ada Jadwal {{ $itemLabel }}</h5>
-                        <p class="small text-muted mb-3">Tambahkan jadwal minum {{ strtolower($itemLabel) }} agar Anda menerima pengingat rutin.</p>
-                        <a href="{{ route('pengingat') }}" class="btn btn-primary btn-sm font-weight-bold px-4">
-                            Atur Pengingat {{ $itemLabel }}
-                        </a>
+                        <p class="small text-muted mb-3">
+                            Daftar jadwal {{ strtolower($itemLabel) }} akan diisi oleh apoteker puskesmas, atau Anda dapat mencatat {{ strtolower($itemLabel) }} yang diminum pada Cek Bulanan.
+                        </p>
+                        <div class="d-flex flex-column flex-sm-row justify-content-center" style="gap: 8px;">
+                            <a href="{{ route('pasien.monitoring.index') }}" class="btn btn-primary font-weight-bold px-4" style="min-height: 44px; display: inline-flex; align-items: center; justify-content: center;">
+                                Catat di Cek Bulanan
+                            </a>
+                            <a href="{{ route('pasien.konsultasi') }}" class="btn btn-outline-primary font-weight-bold px-4" style="min-height: 44px; display: inline-flex; align-items: center; justify-content: center;">
+                                Tanya Apoteker
+                            </a>
+                        </div>
                     </div>
                 </div>
             @endif
@@ -115,9 +154,11 @@
 <script>
     document.querySelectorAll('.obat-status-select').forEach(function (select) {
         select.addEventListener('change', function () {
-            const obatId = this.dataset.obatId;
-            const status = this.value;
+            const self = this;
+            const obatId = self.dataset.obatId;
+            const status = self.value;
             const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
+            self.disabled = true;
 
             fetch('{{ route("pasien.obat.update-status") }}', {
                 method: 'POST',
@@ -131,13 +172,17 @@
             .then(r => r.json())
             .then(data => {
                 if (data.success) {
-                    window.kfToast?.('Status berhasil diperbarui.', 'success');
-                    setTimeout(() => location.reload(), 700);
+                    window.kfToast?.(data.message || 'Status berhasil diperbarui.', 'success');
+                    setTimeout(() => location.reload(), 650);
                 } else {
+                    self.disabled = false;
                     window.kfToast?.(data.message || 'Gagal memperbarui status.', 'error');
                 }
             })
-            .catch(() => window.kfToast?.('Terjadi kesalahan jaringan.', 'error'));
+            .catch(() => {
+                self.disabled = false;
+                window.kfToast?.('Terjadi kesalahan jaringan.', 'error');
+            });
         });
     });
 </script>

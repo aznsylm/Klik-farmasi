@@ -119,11 +119,18 @@ class TekananDarahController extends Controller
 
     public function userIndex()
     {
-        $recentRecords = CatatanTekananDarah::where('user_id', auth()->id())
-            ->orderBy('created_at', 'desc')
+        $userId = auth()->id();
+        $recentRecords = CatatanTekananDarah::where('user_id', $userId)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->paginate(10);
-            
-        return view('pasien.tekanan-darah', compact('recentRecords'));
+
+        $latestTekananDarah = CatatanTekananDarah::where('user_id', $userId)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->first();
+
+        return view('pasien.tekanan-darah', compact('recentRecords', 'latestTekananDarah'));
     }
 
     public function store(Request $request)
@@ -161,29 +168,27 @@ class TekananDarahController extends Controller
 
             CatatanTekananDarah::create([
                 'user_id' => auth()->id(),
-                'pengingat_obat_id' => null, // Tidak terikat pengingat obat
+                'pengingat_obat_id' => null, // Catatan harian mandiri (tidak menimpa Data Awal / Cek Bulanan riset)
                 'sistol' => $request->sistol,
                 'diastol' => $request->diastol,
                 'sumber' => 'input_harian'
             ]);
 
-            $this->syncBpToMonitoring((int) auth()->id(), (int) $request->sistol, (int) $request->diastol, Carbon::now('Asia/Jakarta'));
-
             return response()->json([
                 'success' => true,
-                'message' => 'Data tekanan darah berhasil disimpan'
+                'message' => 'Data tekanan darah berhasil disimpan.'
             ]);
 
         } catch (\Illuminate\Validation\ValidationException $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Validasi gagal: ' . implode(', ', $e->validator->errors()->all())
+                'message' => implode(' ', $e->validator->errors()->all())
             ], 422);
         } catch (\Exception $e) {
             \Log::error('Error storing blood pressure data: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Terjadi kesalahan server: ' . $e->getMessage()
+                'message' => 'Terjadi kesalahan saat menyimpan data. Silakan coba lagi.'
             ], 500);
         }
     }
@@ -211,30 +216,41 @@ class TekananDarahController extends Controller
 
             $catatan->sistol = $validated['sistol'];
             $catatan->diastol = $validated['diastol'];
-            $catatan->sumber = 'input_harian';
             $catatan->save();
 
-            $this->syncBpToMonitoring(
-                (int) $catatan->user_id,
-                (int) $catatan->sistol,
-                (int) $catatan->diastol,
-                Carbon::parse($catatan->created_at, 'Asia/Jakarta')
-            );
+            // Sinkronisasi 2 arah hanya jika catatan memang berasal dari Cek Bulanan
+            if ($catatan->sumber === 'monitoring_bulanan') {
+                if (!empty($catatan->periode)) {
+                    $periodeKey = array_search($catatan->periode, MonitoringBulanan::PERIODES, true);
+                    if ($periodeKey !== false) {
+                        MonitoringBulanan::where('user_id', $catatan->user_id)
+                            ->where('periode', $periodeKey)
+                            ->update(['sistol' => (int) $catatan->sistol, 'diastol' => (int) $catatan->diastol]);
+                    }
+                } else {
+                    $this->syncBpToMonitoring(
+                        (int) $catatan->user_id,
+                        (int) $catatan->sistol,
+                        (int) $catatan->diastol,
+                        Carbon::parse($catatan->created_at, 'Asia/Jakarta')
+                    );
+                }
+            }
 
             return response()->json([
                 'success' => true,
-                'message' => 'Data berhasil diupdate'
+                'message' => 'Data tekanan darah berhasil diperbarui.'
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Data tidak valid: ' . implode(', ', $e->validator->errors()->all())
+                'message' => implode(' ', $e->validator->errors()->all())
             ], 422);
         } catch (\Exception $e) {
             \Log::error('User Update Error: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Error: ' . $e->getMessage()
+                'message' => 'Terjadi kesalahan saat memperbarui data. Silakan coba lagi.'
             ], 500);
         }
     }
@@ -397,7 +413,7 @@ class TekananDarahController extends Controller
             return response()->json(['success' => false, 'message' => 'Validasi gagal: ' . implode(', ', $e->validator->errors()->all())], 422);
         } catch (\Exception $e) {
             \Log::error('Admin Store Error: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan saat menyimpan data: ' . $e->getMessage()], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan saat menyimpan data.'], 500);
         }
     }
 
@@ -431,7 +447,7 @@ class TekananDarahController extends Controller
             return response()->json(['success' => false, 'message' => 'Validasi gagal: ' . implode(', ', $e->validator->errors()->all())], 422);
         } catch (\Exception $e) {
             \Log::error('Admin Update Error: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan saat mengupdate data: ' . $e->getMessage()], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan saat mengupdate data.'], 500);
         }
     }
 
@@ -457,7 +473,7 @@ class TekananDarahController extends Controller
             return response()->json(['success' => false, 'message' => 'Akses ditolak atau data tidak ditemukan'], 403);
         } catch (\Exception $e) {
             \Log::error('Admin Delete Error: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan saat menghapus data: ' . $e->getMessage()], 500);
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan saat menghapus data.'], 500);
         }
     }
 

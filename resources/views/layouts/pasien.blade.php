@@ -317,7 +317,7 @@
         </div>
 
         <!-- Footer -->
-        <footer class="main-footer">
+        <footer class="main-footer d-none d-md-block">
             <strong>&copy; <a href="{{ route('beranda') }}">Klik Farmasi</a></strong> — Program Studi S1 Farmasi, Universitas Alma Ata.
             <div class="float-right d-none d-sm-inline-block">
                 <b>Versi</b> 2.1
@@ -326,24 +326,18 @@
     </div>
 
     <!-- Profile Modal -->
-    <div class="modal fade" id="profileModal" tabindex="-1">
-        <div class="modal-dialog">
+    <div class="modal fade" id="profileModal" tabindex="-1" role="dialog" aria-labelledby="profileModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
             <div class="modal-content">
                 <div class="modal-header bg-primary">
-                    <h4 class="modal-title text-white">Profil Saya</h4>
-                    <button type="button" class="close text-white" data-dismiss="modal">
-                        <span>&times;</span>
+                    <h5 class="modal-title text-white font-weight-bold" id="profileModalLabel">Profil Saya</h5>
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Tutup">
+                        <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body" style="max-height: 65vh; overflow-y: auto;">
                     @php
                         $profUser = Auth::user();
-                        $profMonCount = \App\Models\MonitoringBulanan::where('user_id', $profUser->id)
-                            ->where('periode', '!=', 'baseline')
-                            ->count();
-                        $profKelasCount = $profUser->canAccessKelas()
-                            ? \App\Models\KelasMonthCompletion::where('user_id', $profUser->id)->where('passed', true)->count()
-                            : null;
                         $profProgramLabel = match ($profUser->kelompok_rct ?? 'umum') {
                             'intervensi' => 'Program Kelas & Pemantauan 12 Bulan',
                             'kontrol' => 'Program Pemantauan 12 Bulan',
@@ -352,7 +346,7 @@
                     @endphp
                     <div class="text-center mb-3">
                         <div class="bg-primary rounded-circle d-inline-flex align-items-center justify-content-center"
-                            style="width: 72px; height: 72px; font-size: 1.8rem; color: white;">
+                            style="width: 64px; height: 64px; font-size: 1.55rem; color: white;">
                             {{ strtoupper(substr($profUser->name, 0, 1)) }}
                         </div>
                         <div class="mt-2 font-weight-bold text-dark">{{ $profUser->name }}</div>
@@ -364,45 +358,52 @@
                             </button>
                         </div>
                     </div>
-                    <table class="table table-sm table-borderless mb-0 small">
+                    <table class="table table-sm table-borderless mb-3 small">
                         <tr>
-                            <td class="font-weight-bold text-muted" style="width: 40%;">Email</td>
-                            <td class="text-dark">{{ $profUser->email }}</td>
+                            <td class="font-weight-bold text-muted pl-0" style="width: 38%;">Email</td>
+                            <td class="text-dark text-break">{{ $profUser->email }}</td>
                         </tr>
                         <tr>
-                            <td class="font-weight-bold text-muted">Usia / JK</td>
+                            <td class="font-weight-bold text-muted pl-0">Usia / JK</td>
                             <td class="text-dark">{{ $profUser->usia ?? '-' }} tahun / {{ $profUser->jenis_kelamin ?? '-' }}</td>
                         </tr>
                         <tr>
-                            <td class="font-weight-bold text-muted">No. WhatsApp</td>
-                            <td class="text-dark">{{ $profUser->nomor_hp ? '+' . ltrim($profUser->nomor_hp, '+') : '-' }}</td>
+                            <td class="font-weight-bold text-muted pl-0">No. WhatsApp</td>
+                            <td class="text-dark" id="profWaDisplay">{{ $profUser->nomor_hp ? '+' . ltrim($profUser->nomor_hp, '+') : '-' }}</td>
                         </tr>
                         <tr>
-                            <td class="font-weight-bold text-muted">Unit Puskesmas</td>
+                            <td class="font-weight-bold text-muted pl-0">Unit Puskesmas</td>
                             <td class="text-dark">{{ $profUser->puskesmasName() }}</td>
                         </tr>
                         <tr>
-                            <td class="font-weight-bold text-muted">Program Layanan</td>
+                            <td class="font-weight-bold text-muted pl-0">Program</td>
                             <td class="text-dark">{{ $profProgramLabel }}</td>
                         </tr>
                         <tr>
-                            <td class="font-weight-bold text-muted">Mode Pengingat</td>
-                            <td class="text-dark">{{ $profUser->reminderItemLabel() }}</td>
-                        </tr>
-                        <tr>
-                            <td class="font-weight-bold text-muted">Progres Pemantauan</td>
-                            <td class="text-dark">
-                                Cek Bulanan: {{ $profMonCount }} / 12 Bulan
-                                @if ($profKelasCount !== null)
-                                    &bull; Kelas: {{ $profKelasCount }} / 6 Bulan
-                                @endif
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="font-weight-bold text-muted">Bergabung Sejak</td>
+                            <td class="font-weight-bold text-muted pl-0">Bergabung</td>
                             <td class="text-dark">{{ optional($profUser->created_at)->format('d M Y') ?? '-' }}</td>
                         </tr>
                     </table>
+
+                    <div class="border-top pt-3">
+                        <form id="profWaForm" method="POST" action="{{ route('pasien.profil.whatsapp') }}" data-no-lock="true">
+                            @csrf
+                            <label for="profWaInput" class="small font-weight-bold text-dark mb-1">Perbarui Nomor WhatsApp</label>
+                            <div class="input-group input-group-sm">
+                                <input type="tel" id="profWaInput" name="nomor_hp" class="form-control"
+                                       value="{{ $profUser->nomor_hp }}" placeholder="Contoh: 081234567890" required>
+                                <div class="input-group-append">
+                                    <button type="submit" id="profWaBtn" class="btn btn-primary font-weight-bold">Simpan</button>
+                                </div>
+                            </div>
+                            <small class="text-muted d-block mt-1">
+                                Perubahan Nama, Usia, atau Puskesmas dilakukan oleh apoteker puskesmas demi keakuratan rekam pemantauan.
+                            </small>
+                        </form>
+                    </div>
+                </div>
+                <div class="modal-footer py-2">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-dismiss="modal">Tutup</button>
                 </div>
             </div>
         </div>
@@ -465,6 +466,37 @@
     </script>
     @yield('additional_scripts')
     <script>
+        (function() {
+            const form = document.getElementById('profWaForm');
+            if (!form) return;
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const btn = document.getElementById('profWaBtn');
+                const input = document.getElementById('profWaInput');
+                const display = document.getElementById('profWaDisplay');
+                const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                if (btn) { btn.disabled = true; btn.textContent = '...'; }
+
+                fetch(form.action, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token },
+                    body: JSON.stringify({ nomor_hp: input?.value || '' })
+                })
+                .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, data: d }; }); })
+                .then(function(res) {
+                    if (res.ok && res.data.success) {
+                        if (display && res.data.nomor_hp) display.textContent = res.data.nomor_hp;
+                        window.kfToast?.(res.data.message || 'Nomor WhatsApp berhasil diperbarui.', 'success');
+                    } else {
+                        const firstErr = res.data?.errors ? Object.values(res.data.errors).flat()[0] : null;
+                        window.kfToast?.(firstErr || res.data?.message || 'Gagal memperbarui nomor WhatsApp.', 'error');
+                    }
+                })
+                .catch(function() { window.kfToast?.('Terjadi kesalahan jaringan.', 'error'); })
+                .finally(function() { if (btn) { btn.disabled = false; btn.textContent = 'Simpan'; } });
+            });
+        })();
+
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', function() {
                 navigator.serviceWorker.register('{{ asset('sw.js') }}').catch(function() {});

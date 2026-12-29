@@ -83,6 +83,7 @@ Route::middleware(['auth', 'superadmin'])->prefix('superadmin')->name('superadmi
     // Monitoring Klinis Pasien, Riset, Kurikulum & Konten di bawah prefix /superadmin (tanpa pindah ke /admin)
     Route::get('/pasien/{id}', [AdminController::class, 'show'])->name('pasienDetail');
     Route::get('/pasien/{id}/rapor', [MonitoringBulananController::class, 'staffRapor'])->name('pasien.rapor');
+    Route::get('/pasien/{id}/rapor/pdf', [MonitoringBulananController::class, 'staffRaporPdf'])->name('pasien.rapor.pdf');
     Route::post('/pasien/{id}/monitoring', [MonitoringBulananController::class, 'staffStore'])->name('pasien.monitoring.store');
     Route::delete('/monitoring/{monitoring}', [MonitoringBulananController::class, 'staffDestroy'])->name('monitoring.destroy');
     Route::get('/status-kelas', [\App\Http\Controllers\Admin\RisetController::class, 'statusKelas'])->name('riset.status-kelas');
@@ -182,6 +183,7 @@ Route::middleware(['auth', \App\Http\Middleware\RoleMiddleware::class . ':admin,
 
     // Rapor Formal 12 Bulan & CRUD Monitoring Bulanan Pasien (Admin unit, Mahasiswa & Super Admin)
     Route::get('/pasien/{id}/rapor', [MonitoringBulananController::class, 'staffRapor'])->name('pasien.rapor');
+    Route::get('/pasien/{id}/rapor/pdf', [MonitoringBulananController::class, 'staffRaporPdf'])->name('pasien.rapor.pdf');
     Route::post('/pasien/{id}/monitoring', [MonitoringBulananController::class, 'staffStore'])->name('pasien.monitoring.store');
     Route::delete('/monitoring/{monitoring}', [MonitoringBulananController::class, 'staffDestroy'])->name('monitoring.destroy');
 
@@ -213,21 +215,16 @@ Route::middleware(['auth', \App\Http\Middleware\RoleMiddleware::class . ':pasien
 // Dashboard User - Multiple Pages
 Route::middleware(['auth', \App\Http\Middleware\RoleMiddleware::class . ':pasien', 'profile.completed'])->prefix('pasien')->name('pasien.')->group(function () {
     // Dashboard - Overview
-    Route::get('/dashboard', function() {
-        $user = auth()->user();
-        $latestPengingat = $user->pengingatObat()->latest()->first();
-        return view('pasien.dashboard', compact('user', 'latestPengingat'));
-    })->name('dashboard');
+    Route::get('/dashboard', [\App\Http\Controllers\PasienDashboardController::class, 'index'])->name('dashboard');
     
     // Tekanan Darah - Chart & Input
     Route::get('/tekanan-darah', [TekananDarahController::class, 'userIndex'])->name('tekanan-darah');
     
     // Daftar Obat
-    Route::get('/obat', function() {
-        $user = auth()->user();
-        $latestPengingat = $user->pengingatObat()->latest()->first();
-        return view('pasien.obat', compact('latestPengingat'));
-    })->name('obat');
+    Route::get('/obat', [\App\Http\Controllers\PasienDashboardController::class, 'obat'])->name('obat');
+
+    // Update Nomor WhatsApp Mandiri (Nama, Usia, Puskesmas, Kelompok tetap terkunci demi riset)
+    Route::post('/profil/whatsapp', [\App\Http\Controllers\PasienDashboardController::class, 'updateWhatsapp'])->name('profil.whatsapp');
     
     // Konsultasi
     Route::get('/konsultasi', function() {
@@ -241,6 +238,7 @@ Route::middleware(['auth', \App\Http\Middleware\RoleMiddleware::class . ':pasien
     Route::get('/monitoring', [MonitoringBulananController::class, 'index'])->name('monitoring.index');
     Route::post('/monitoring', [MonitoringBulananController::class, 'store'])->name('monitoring.store');
     Route::get('/rapor', [MonitoringBulananController::class, 'rapor'])->name('rapor.index');
+    Route::get('/rapor/pdf', [MonitoringBulananController::class, 'raporPdf'])->name('rapor.pdf');
 
     // Kelas Hipertensi (Bulan 1–6) & Sahabat Hipertensi (Bulan 6–12) di dalam Dashboard Pasien
     Route::get('/kelas-hipertensi', [KelasHipertensiController::class, 'index'])->name('kelas.index');

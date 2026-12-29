@@ -26,3 +26,17 @@
     --accent-color: var(--kf-primary);
     --contrast-color: #FFFFFF;
 }
+
+/* Penyeragaman warna link & tombol disabled pada seluruh dashboard AdminLTE (tanpa biru default Bootstrap) */
+body:not(.kf-public) a:not(.btn):not(.nav-link):not(.dropdown-item):not(.page-link) {
+    color: var(--kf-primary);
+}
+body:not(.kf-public) a:not(.btn):not(.nav-link):not(.dropdown-item):not(.page-link):hover {
+    color: var(--kf-primary-dark);
+}
+body:not(.kf-public) .btn-primary:disabled,
+body:not(.kf-public) .btn-primary.disabled {
+    background-color: var(--kf-primary) !important;
+    border-color: var(--kf-primary) !important;
+    opacity: 0.48;
+}

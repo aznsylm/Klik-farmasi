@@ -155,19 +155,67 @@
     .kf-lightbox-close:hover {
         background: rgba(255, 255, 255, 0.32);
     }
+    .kf-step-collapsed {
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 8px;
+        padding: 12px 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+    }
+    .kf-step-done-bar {
+        background: var(--kf-primary-soft);
+        border: 1px solid #99F6E4;
+        border-radius: 8px;
+        padding: 10px 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+    }
+    .kf-step-highlight {
+        animation: kfStepPulse 1.2s ease;
+    }
+    @keyframes kfStepPulse {
+        0% { box-shadow: 0 0 0 0 rgba(15, 118, 110, 0.35); }
+        70% { box-shadow: 0 0 0 8px rgba(15, 118, 110, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(15, 118, 110, 0); }
+    }
+    @media (max-width: 767.98px) {
+        .kf-cta-mobile { width: 100%; min-height: 46px; font-size: 0.94rem; }
+    }
+    @media (min-width: 768px) {
+        .kf-cta-mobile { min-height: 44px; padding-left: 20px; padding-right: 20px; }
+    }
+    .kf-week-sheet-backdrop {
+        position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+        z-index: 1060; display: none; align-items: flex-end; justify-content: center; padding: 16px;
+    }
+    .kf-week-sheet-backdrop.is-open { display: flex; }
+    .kf-week-sheet {
+        width: 100%; max-width: 440px; background: #FFFFFF; border-radius: 14px;
+        padding: 22px 20px; box-shadow: 0 18px 40px rgba(15, 23, 42, 0.25);
+        animation: kfSheetUp .25s ease;
+    }
+    @keyframes kfSheetUp {
+        from { transform: translateY(24px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
 </style>
 @endsection
 
 @section('content')
-<div class="content-header">
+<div class="content-header pb-2">
     <div class="container-fluid">
-        <div class="row mb-2">
+        <div class="row mb-1 align-items-center">
             <div class="col-sm-6">
-                <h1 class="m-0">Kelas Hipertensi (Bulan 1–6)</h1>
+                <h1 class="m-0" style="font-size: 1.4rem;">Kelas Hipertensi (Bulan 1–6)</h1>
             </div>
-            <div class="col-sm-6">
+            <div class="col-sm-6 d-none d-sm-block">
                 <ol class="breadcrumb float-sm-right">
-                    <li class="breadcrumb-item"><a href="{{ route('pasien.dashboard') }}">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="{{ route('pasien.dashboard') }}">Beranda</a></li>
                     <li class="breadcrumb-item active">Kelas Hipertensi</li>
                 </ol>
             </div>
@@ -181,55 +229,6 @@
             $passedMonthsCount = collect($monthStatuses)->filter(fn($s) => !empty($s['passed']))->count();
             $totalMonthsCount = max(1, $months->count());
             $overallPct = (int) round(($passedMonthsCount / $totalMonthsCount) * 100);
-        @endphp
-
-        {{-- Baris Progres Ringkas + Navigasi Bulan 1–6 Kompak (Langsung Masuk Materi di HP) --}}
-        <div class="card mb-3">
-            <div class="card-body py-2 px-3">
-                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
-                    <div class="small font-weight-bold kf-text">
-                        Progres Kelas: {{ $passedMonthsCount }} dari {{ $totalMonthsCount }} Bulan ({{ $overallPct }}%)
-                    </div>
-                    <a href="{{ route('pasien.rapor.index') }}" class="btn btn-outline-primary btn-xs font-weight-bold">
-                        Rapor Kesehatan
-                    </a>
-                </div>
-                <div class="progress mb-3" style="height: 6px;">
-                    <div class="progress-bar bg-primary" style="width: {{ $overallPct }}%;"></div>
-                </div>
-
-                <div class="month-strip">
-                    @foreach ($months as $m)
-                        @php
-                            $ms = $monthStatuses[$m->id] ?? ['unlocked' => false, 'passed' => false];
-                            $isActiveMonth = $selectedMonth && $selectedMonth->id === $m->id;
-                        @endphp
-                        @if ($ms['unlocked'])
-                            <a href="{{ route('pasien.kelas.index', ['bulan' => $m->month_number]) }}"
-                               class="month-pill {{ $isActiveMonth ? 'active-month' : '' }}">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <strong class="small kf-text">{{ $m->label }}</strong>
-                                    @if ($ms['passed'])
-                                        <small class="kf-text font-weight-bold">Lulus</small>
-                                    @endif
-                                </div>
-                                <small class="kf-muted text-truncate">{{ $m->title }}</small>
-                            </a>
-                        @else
-                            <div class="month-pill bg-light locked-blurred" title="Selesaikan bulan sebelumnya">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <strong class="small kf-muted">{{ $m->label }}</strong>
-                                    <i class="fas fa-lock text-secondary" style="font-size: 0.7rem;"></i>
-                                </div>
-                                <small class="kf-muted text-truncate">{{ $m->title }}</small>
-                            </div>
-                        @endif
-                    @endforeach
-                </div>
-            </div>
-        </div>
-
-        @php
             $curMonthStatus = $monthStatuses[$selectedMonth->id];
             $curMonthComp = $completedMonths[$selectedMonth->id] ?? null;
             $curMonthPassed = $curMonthComp !== null && (bool) ($curMonthComp->passed ?? true);
@@ -237,9 +236,77 @@
             $quizKeys = array_values(array_map(fn($q) => $q['key'] ?? '', $quizQuestions));
         @endphp
 
+        {{-- Bar Pemilih Ringkas Khusus Mobile (Materi Langsung Tampil di Layar Pertama) --}}
+        <div class="d-lg-none mb-3">
+            <button type="button" id="kfMobileNavToggle"
+                    class="btn btn-white bg-white border btn-block text-left d-flex justify-content-between align-items-center py-2 px-3"
+                    style="border-radius: 10px; min-height: 52px;"
+                    aria-expanded="false" aria-controls="kfNavCollapse">
+                <div>
+                    <div class="small font-weight-bold kf-text">
+                        {{ $selectedMonth->label }} &bull; {{ $activeView === 'quiz' ? 'Evaluasi Akhir Bulan' : $selectedWeek->label }}
+                    </div>
+                    <div class="text-muted" style="font-size: 0.76rem;">
+                        Progres: {{ $passedMonthsCount }}/{{ $totalMonthsCount }} Bulan &bull; {{ $curMonthStatus['done_weeks'] }}/{{ $curMonthStatus['total_weeks'] }} Minggu
+                    </div>
+                </div>
+                <span class="badge badge-light border text-dark px-2 py-1">
+                    Ganti <i class="fas fa-chevron-down ml-1" id="kfMobileNavChevron"></i>
+                </span>
+            </button>
+        </div>
+
+        {{-- Navigasi Bulan 1–6 (Tampil permanen di Desktop, Collapsible di Mobile) --}}
+        <div id="kfNavCollapse" class="d-none d-lg-block">
+            <div class="card mb-3">
+                <div class="card-body py-2 px-3">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+                        <div class="small font-weight-bold kf-text">
+                            Progres Kelas: {{ $passedMonthsCount }} dari {{ $totalMonthsCount }} Bulan ({{ $overallPct }}%)
+                        </div>
+                        <a href="{{ route('pasien.rapor.index') }}" class="btn btn-outline-primary btn-xs font-weight-bold d-none d-md-inline-block">
+                            Rapor Kesehatan
+                        </a>
+                    </div>
+                    <div class="progress mb-3" style="height: 6px;">
+                        <div class="progress-bar bg-primary" style="width: {{ $overallPct }}%;"></div>
+                    </div>
+
+                    <div class="month-strip">
+                        @foreach ($months as $m)
+                            @php
+                                $ms = $monthStatuses[$m->id] ?? ['unlocked' => false, 'passed' => false];
+                                $isActiveMonth = $selectedMonth && $selectedMonth->id === $m->id;
+                            @endphp
+                            @if ($ms['unlocked'])
+                                <a href="{{ route('pasien.kelas.index', ['bulan' => $m->month_number]) }}"
+                                   class="month-pill {{ $isActiveMonth ? 'active-month' : '' }}">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <strong class="small kf-text">{{ $m->label }}</strong>
+                                        @if ($ms['passed'])
+                                            <small class="kf-text font-weight-bold">Lulus</small>
+                                        @endif
+                                    </div>
+                                    <small class="kf-muted text-truncate">{{ $m->title }}</small>
+                                </a>
+                            @else
+                                <div class="month-pill bg-light locked-blurred" title="Selesaikan bulan sebelumnya">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <strong class="small kf-muted">{{ $m->label }}</strong>
+                                        <i class="fas fa-lock text-secondary" style="font-size: 0.7rem;"></i>
+                                    </div>
+                                    <small class="kf-muted text-truncate">{{ $m->title }}</small>
+                                </div>
+                            @endif
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="row">
-            {{-- Sidebar Minggu + Kuis Pindah Bulan --}}
-            <div class="col-lg-4 col-xl-3 mb-3">
+            {{-- Sidebar Minggu + Evaluasi Akhir Bulan (Collapsible di Mobile bersama kfNavCollapse) --}}
+            <div id="kfWeekSidebarWrap" class="col-lg-4 col-xl-3 mb-3 d-none d-lg-block">
                 <div class="card">
                     <div class="card-body p-3">
                         <div class="d-flex justify-content-between align-items-center mb-2">
@@ -259,7 +326,7 @@
                                         <div>
                                             <span class="font-weight-bold small {{ $isAct ? 'text-white' : 'kf-muted' }}">{{ $w->label }}</span>
                                             @if ($w->is_warmup)
-                                                <span class="badge badge-light border ml-1" style="font-size: 0.68rem;">Pemanasan</span>
+                                                <span class="badge badge-light border ml-1" style="font-size: 0.68rem;">Pengenalan</span>
                                             @endif
                                             <div class="font-weight-bold small mt-1 {{ $isAct ? 'text-white' : 'kf-text' }}">{{ $w->title }}</div>
                                         </div>
@@ -284,11 +351,11 @@
 
                         <hr>
 
-                        {{-- Kartu Evaluasi Pindah Bulan --}}
+                        {{-- Kartu Evaluasi Akhir Bulan --}}
                         @if ($curMonthStatus['quiz_unlocked'])
                             <a href="{{ route('pasien.kelas.index', ['bulan' => $selectedMonth->month_number, 'view' => 'quiz']) }}"
                                class="d-block text-decoration-none p-3 rounded border {{ $activeView === 'quiz' ? 'bg-primary text-white border-primary' : 'bg-light border-secondary kf-text' }}">
-                                <div class="font-weight-bold small">Evaluasi Pindah Bulan + TD &amp; ESO</div>
+                                <div class="font-weight-bold small">Evaluasi Akhir Bulan</div>
                                 <small class="{{ $activeView === 'quiz' ? 'text-white' : 'kf-muted' }}">
                                     {{ $curMonthPassed ? 'Lulus (klik untuk lihat/ulang)' : 'Terbuka — mulai evaluasi 3 langkah' }}
                                 </small>
@@ -297,7 +364,7 @@
                             <div class="p-3 rounded border bg-light locked-blurred">
                                 <div class="d-flex justify-content-between align-items-start">
                                     <div>
-                                        <div class="font-weight-bold small kf-muted">Evaluasi Pindah Bulan + TD &amp; ESO</div>
+                                        <div class="font-weight-bold small kf-muted">Evaluasi Akhir Bulan</div>
                                         <small class="kf-muted">Terkunci ({{ $curMonthStatus['done_weeks'] }}/{{ $curMonthStatus['total_weeks'] }} minggu)</small>
                                     </div>
                                     <i class="fas fa-lock text-secondary ml-2 small"></i>
@@ -309,7 +376,7 @@
                             </div>
                         @endif
 
-                        <a href="{{ route('pasien.rapor.index') }}" class="btn btn-outline-primary btn-sm btn-block mt-2 font-weight-bold">
+                        <a href="{{ route('pasien.rapor.index') }}" class="btn btn-outline-primary btn-sm btn-block mt-2 font-weight-bold d-none d-md-block">
                             Rapor 12 Bulan
                         </a>
                     </div>
@@ -321,16 +388,16 @@
                 @if ($activeView === 'quiz')
                     {{-- WIZARD EVALUASI 3 LANGKAH --}}
                     <div class="card">
-                        <div class="card-body p-4">
+                        <div class="card-body p-3 p-md-4">
                             <div class="d-flex flex-wrap justify-content-between align-items-start border-bottom pb-3 mb-4">
                                 <div>
-                                    <span class="badge badge-warning mb-2">Kuis Pindah Bulan • {{ $selectedMonth->label }}</span>
-                                    <h4 class="font-weight-bold kf-text mb-1">
-                                        Siap Pindah ke {{ $selectedMonth->month_number < 6 ? 'Bulan ' . ($selectedMonth->month_number + 1) : 'Rapor Pemantauan 12 Bulan' }}?
+                                    <span class="badge badge-warning mb-2">Evaluasi Akhir Bulan • {{ $selectedMonth->label }}</span>
+                                    <h4 class="font-weight-bold kf-text mb-1" style="font-size: 1.15rem;">
+                                        Siap Lanjut ke {{ $selectedMonth->month_number < 6 ? 'Bulan ' . ($selectedMonth->month_number + 1) : 'Rapor Kesehatan 12 Bulan' }}?
                                     </h4>
-                                    <small class="text-muted">Selesaikan 3 langkah: Kuis Pengetahuan → Follow-Up TD → Monitoring ESO.</small>
+                                    <small class="text-muted">3 langkah mudah: Kuis Singkat &rarr; Catat Tensi &rarr; Keluhan Obat.</small>
                                 </div>
-                                <div class="text-right mt-2 mt-md-0">
+                                <div class="text-md-right mt-2 mt-md-0">
                                     <div class="small font-weight-bold text-navy" id="quizStepLabel">Langkah 1 dari 3</div>
                                     <div class="progress mt-1" style="width: 140px; height: 8px;">
                                         <div class="progress-bar bg-primary" id="quizProgressBar" style="width: 33%;"></div>
@@ -353,40 +420,40 @@
                                     </div>
                                 @endforeach
                                 <div class="text-right">
-                                    <button type="button" class="btn btn-primary font-weight-bold px-4" onclick="goQuizStep(2)">
-                                        Lanjut: Follow-Up Tekanan Darah <i class="fas fa-arrow-right ml-1"></i>
+                                    <button type="button" class="btn btn-primary font-weight-bold kf-cta-mobile" onclick="goQuizStep(2)">
+                                        Lanjut: Catat Tensi <i class="fas fa-arrow-right ml-1"></i>
                                     </button>
                                 </div>
                             </div>
 
                             {{-- Step 2 --}}
                             <div id="quizStep2" class="d-none">
-                                <div class="row">
-                                    <div class="col-sm-6 form-group">
-                                        <label class="small font-weight-bold kf-text">Sistolik / Angka Atas (mmHg) <span class="text-danger">*</span></label>
-                                        <input type="number" inputmode="numeric" id="quizSistol" class="form-control form-control-lg font-weight-bold kf-text" min="60" max="260" placeholder="Contoh: 132">
+                                <div class="row align-items-end">
+                                    <div class="col-6 form-group">
+                                        <label class="small font-weight-bold kf-text">Tensi Atas (Sistol) <span class="text-danger">*</span></label>
+                                        <input type="number" inputmode="numeric" id="quizSistol" class="form-control font-weight-bold kf-text" min="60" max="260" placeholder="132">
                                     </div>
-                                    <div class="col-sm-6 form-group">
-                                        <label class="small font-weight-bold kf-text">Diastolik / Angka Bawah (mmHg) <span class="text-danger">*</span></label>
-                                        <input type="number" inputmode="numeric" id="quizDiastol" class="form-control form-control-lg font-weight-bold kf-text" min="40" max="160" placeholder="Contoh: 84">
+                                    <div class="col-6 form-group">
+                                        <label class="small font-weight-bold kf-text">Tensi Bawah (Diastol) <span class="text-danger">*</span></label>
+                                        <input type="number" inputmode="numeric" id="quizDiastol" class="form-control font-weight-bold kf-text" min="40" max="160" placeholder="84">
                                     </div>
-                                    <div class="col-sm-6 form-group">
+                                    <div class="col-12 col-sm-6 form-group">
                                         <label class="small font-weight-bold kf-text">Tanggal Ukur</label>
                                         <input type="date" id="quizDate" class="form-control" max="{{ now('Asia/Jakarta')->toDateString() }}" value="{{ now('Asia/Jakarta')->toDateString() }}">
                                     </div>
-                                    <div class="col-sm-6 form-group">
+                                    <div class="col-12 col-sm-6 form-group">
                                         <label class="small font-weight-bold kf-text">Diukur di mana?</label>
                                         <select id="quizLokasi" class="form-control">
-                                            <option value="Mandiri di Rumah">Mandiri di Rumah</option>
-                                            <option value="Puskesmas/Klinik">Puskesmas/Klinik</option>
+                                            <option value="Mandiri di Rumah">Sendiri di Rumah</option>
+                                            <option value="Puskesmas/Klinik">Puskesmas / Klinik</option>
                                             <option value="Apotek">Apotek</option>
                                         </select>
                                     </div>
                                 </div>
-                                <div class="d-flex justify-content-between mt-3">
-                                    <button type="button" class="btn btn-light font-weight-bold" onclick="goQuizStep(1)">← Kembali</button>
-                                    <button type="button" class="btn btn-primary font-weight-bold px-4" onclick="goQuizStep(3)">
-                                        Lanjut: Monitoring ESO <i class="fas fa-arrow-right ml-1"></i>
+                                <div class="d-flex justify-content-between mt-3" style="gap: 8px;">
+                                    <button type="button" class="btn btn-light border font-weight-bold" style="min-height: 44px;" onclick="goQuizStep(1)">&larr; Kembali</button>
+                                    <button type="button" class="btn btn-primary font-weight-bold px-4" style="min-height: 44px;" onclick="goQuizStep(3)">
+                                        Lanjut: Keluhan Obat <i class="fas fa-arrow-right ml-1"></i>
                                     </button>
                                 </div>
                             </div>
@@ -505,32 +572,73 @@
                         $nextStepLabel = $nextWeekObj ? $nextWeekObj->label : ('Evaluasi ' . $selectedMonth->label);
                     @endphp
 
+                    @php $weekPct = $ws['total'] > 0 ? (int) round(($ws['done'] / $ws['total']) * 100) : 0; @endphp
                     <div class="card mb-3">
                         <div class="card-body py-3">
-                            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center" style="gap: 12px;">
-                                <div>
-                                    <div class="small font-weight-bold kf-muted">
-                                        {{ $selectedMonth->label }} &bull; {{ $selectedWeek->label }}
-                                        @if ($selectedWeek->is_warmup)
-                                            &bull; Pola Pemanasan
-                                        @endif
-                                    </div>
-                                    <h4 class="font-weight-bold kf-text mt-1 mb-0">{{ $selectedWeek->title }}</h4>
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <div class="small font-weight-bold kf-muted">
+                                    {{ $selectedMonth->label }} &bull; {{ $selectedWeek->label }}
+                                    @if ($selectedWeek->is_warmup)
+                                        &bull; Pengenalan
+                                    @endif
                                 </div>
-                                <div class="week-progress-box">
-                                    <small class="kf-muted" style="font-size: 0.7rem; letter-spacing: 0.04em;">PROGRES MINGGU</small>
-                                    <strong class="kf-text small">{{ $ws['done'] }} / {{ $ws['total'] }} Selesai</strong>
-                                </div>
+                                <span class="badge badge-light border kf-text">{{ $ws['done'] }} / {{ $ws['total'] }} Langkah</span>
+                            </div>
+                            <h4 class="font-weight-bold kf-text mt-1 mb-2" style="font-size: 1.15rem; line-height: 1.35;">{{ $selectedWeek->title }}</h4>
+                            <div class="progress" style="height: 6px;">
+                                <div class="progress-bar bg-primary" style="width: {{ $weekPct }}%;"></div>
                             </div>
                         </div>
                     </div>
 
                     @foreach ($orderedSteps as $stepIdx => $stepKey)
-                        @php $stepNum = $stepIdx + 1; @endphp
+                        @php
+                            $stepNum = $stepIdx + 1;
+                            $nextStepKey = $orderedSteps[$stepIdx + 1] ?? null;
+                            $stepTitleMap = [
+                                'poster' => 'Poster Visual',
+                                'article' => 'Artikel Ringkas',
+                                'qna' => 'Tebak Mitos / Fakta',
+                                'video' => 'Video Singkat',
+                            ];
+                            $isStepUnlocked = !empty($stepLocks[$stepKey]);
+                            $isStepDone = match ($stepKey) {
+                                'poster' => $posterDone,
+                                'article' => $articleDone,
+                                'qna' => $qnaDone,
+                                'video' => $videoDone,
+                                default => false,
+                            };
+                        @endphp
 
+                        {{-- Langkah Terkunci: tampilkan 1 baris ringkas saja agar fokus ke langkah aktif --}}
+                        @if (!$isStepUnlocked)
+                            <div class="kf-step-collapsed mb-2" id="step-card-{{ $stepKey }}">
+                                <div class="small font-weight-bold kf-muted">
+                                    <i class="fas fa-lock mr-2"></i>Langkah {{ $stepNum }} &bull; {{ $stepTitleMap[$stepKey] ?? ucfirst($stepKey) }}
+                                </div>
+                                <small class="kf-muted">Terkunci</small>
+                            </div>
+                            @continue
+                        @endif
+
+                        {{-- Langkah Sudah Selesai: lipat rapi 1 baris + tombol Buka Ulang --}}
+                        @if ($isStepDone && !($stepKey === 'qna' && $ws['complete']))
+                            <div class="kf-step-done-bar mb-2" id="step-done-{{ $stepKey }}">
+                                <div class="small font-weight-bold kf-text">
+                                    <i class="fas fa-check-circle text-success mr-2"></i>Langkah {{ $stepNum }} &bull; {{ $stepTitleMap[$stepKey] ?? ucfirst($stepKey) }}
+                                </div>
+                                <button type="button" class="btn btn-outline-primary btn-xs font-weight-bold"
+                                        onclick="toggleDoneStep('{{ $stepKey }}', this)">
+                                    Lihat ulang
+                                </button>
+                            </div>
+                        @endif
+
+                        <div id="step-card-{{ $stepKey }}" class="{{ ($isStepDone && !($stepKey === 'qna' && $ws['complete'])) ? 'd-none' : '' }}">
                         @if ($stepKey === 'poster')
                             {{-- Poster Visual (Potret Utuh + Klik Perbesar Polos) --}}
-                            <div class="card mb-3 {{ !$stepLocks['poster'] ? 'locked-blurred' : '' }}">
+                            <div class="card mb-3">
                                 <div class="card-body">
                                     <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
                                         <div class="small font-weight-bold kf-text">
@@ -539,8 +647,8 @@
                                                 <span class="font-weight-normal kf-muted ml-1">({{ $schedule['poster'] }})</span>
                                             @endif
                                         </div>
-                                        <small class="font-weight-bold {{ $posterDone ? 'kf-text' : 'kf-muted' }}">
-                                            {{ !$stepLocks['poster'] ? 'Terkunci' : ($posterDone ? 'Selesai' : 'Siap Dibaca') }}
+                                        <small class="font-weight-bold {{ $posterDone ? 'text-success' : 'kf-muted' }}">
+                                            {{ $posterDone ? 'Selesai' : 'Siap Dibaca' }}
                                         </small>
                                     </div>
                                     <div class="row">
@@ -583,28 +691,26 @@
                                             </div>
                                         @endforeach
                                     </div>
-                                    @if ($stepLocks['poster'])
-                                        @if ($posterDone)
-                                            <span class="badge badge-light border px-3 py-2 kf-text">Poster Sudah Selesai Dibaca</span>
-                                        @else
-                                            <div class="custom-control custom-checkbox mb-2">
-                                                <input type="checkbox" class="custom-control-input" id="confirmPosterRead"
-                                                    onchange="document.getElementById('btnPosterDone').disabled = !this.checked;">
-                                                <label class="custom-control-label small font-weight-bold kf-text" for="confirmPosterRead">
-                                                    Saya sudah membaca seluruh isi poster di atas
-                                                </label>
-                                            </div>
-                                            <button type="button" id="btnPosterDone" class="btn btn-primary btn-sm font-weight-bold" disabled
-                                                onclick="markStepDone({{ $selectedWeek->id }}, 'poster')">
-                                                Tandai Poster Selesai Dibaca
-                                            </button>
-                                        @endif
+                                    @if ($posterDone)
+                                        <span class="badge badge-light border px-3 py-2 kf-text">Poster Sudah Selesai Dibaca</span>
+                                    @else
+                                        <div class="custom-control custom-checkbox mb-3">
+                                            <input type="checkbox" class="custom-control-input" id="confirmPosterRead"
+                                                onchange="document.getElementById('btnPosterDone').disabled = !this.checked;">
+                                            <label class="custom-control-label small font-weight-bold kf-text" for="confirmPosterRead">
+                                                Saya sudah membaca seluruh isi poster di atas
+                                            </label>
+                                        </div>
+                                        <button type="button" id="btnPosterDone" class="btn btn-primary font-weight-bold kf-cta-mobile" disabled
+                                            onclick="markStepDone({{ $selectedWeek->id }}, 'poster', null, '{{ $nextStepKey }}')">
+                                            Tandai Poster Selesai Dibaca
+                                        </button>
                                     @endif
                                 </div>
                             </div>
                         @elseif ($stepKey === 'article' && !empty($selectedWeek->article))
                             {{-- Artikel Ringkas --}}
-                            <div class="card mb-3 {{ !$stepLocks['article'] ? 'locked-blurred' : '' }}">
+                            <div class="card mb-3">
                                 <div class="card-body">
                                     <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
                                         <div class="small font-weight-bold kf-text">
@@ -613,47 +719,43 @@
                                                 <span class="font-weight-normal kf-muted ml-1">({{ $schedule['article'] }})</span>
                                             @endif
                                         </div>
-                                        <small class="font-weight-bold kf-muted">
-                                            {{ !$stepLocks['article'] ? 'Terkunci' : ($articleDone ? 'Selesai' : 'Terbuka') }}
+                                        <small class="font-weight-bold {{ $articleDone ? 'text-success' : 'kf-muted' }}">
+                                            {{ $articleDone ? 'Selesai' : 'Siap Dibaca' }}
                                         </small>
                                     </div>
-                                    <h5 class="font-weight-bold kf-text">{{ $selectedWeek->article['title'] }}</h5>
+                                    <h5 class="font-weight-bold kf-text" style="font-size: 1.05rem;">{{ $selectedWeek->article['title'] }}</h5>
                                     <p class="small kf-muted mb-3">{{ \Illuminate\Support\Str::limit($selectedWeek->article['text'] ?? '', 180) }}</p>
-                                    @if ($stepLocks['article'])
-                                        <button type="button" class="btn {{ $articleDone ? 'btn-outline-primary' : 'btn-primary' }} btn-sm font-weight-bold" data-toggle="modal" data-target="#articleReaderModal">
-                                            {{ $articleDone ? 'Baca Ulang Artikel' : 'Baca Artikel Lengkap' }}
-                                        </button>
-                                    @endif
+                                    <button type="button" class="btn {{ $articleDone ? 'btn-outline-primary' : 'btn-primary' }} font-weight-bold kf-cta-mobile" data-toggle="modal" data-target="#articleReaderModal">
+                                        {{ $articleDone ? 'Baca Ulang Artikel' : 'Baca Artikel Lengkap' }}
+                                    </button>
                                 </div>
                             </div>
 
-                            @if ($stepLocks['article'])
-                                <div class="modal fade" id="articleReaderModal" tabindex="-1" aria-hidden="true">
-                                    <div class="modal-dialog modal-dialog-centered modal-lg">
-                                        <div class="modal-content">
-                                            <div class="modal-header bg-primary text-white">
-                                                <h5 class="modal-title font-weight-bold">{{ $selectedWeek->article['title'] }}</h5>
-                                                <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
-                                            </div>
-                                            <div class="modal-body kf-text" style="font-size: 0.96rem; line-height: 1.7;">
-                                                {!! nl2br(e($selectedWeek->article['text'] ?? '')) !!}
-                                            </div>
-                                            <div class="modal-footer justify-content-between">
-                                                <button type="button" class="btn btn-outline-secondary btn-sm" data-dismiss="modal">Tutup</button>
-                                                @if (!$articleDone)
-                                                    <button type="button" class="btn btn-primary btn-sm font-weight-bold"
-                                                        onclick="markStepDone({{ $selectedWeek->id }}, 'article')">
-                                                        Selesai Membaca Artikel
-                                                    </button>
-                                                @endif
-                                            </div>
+                            <div class="modal fade" id="articleReaderModal" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered modal-lg">
+                                    <div class="modal-content">
+                                        <div class="modal-header bg-primary text-white">
+                                            <h5 class="modal-title font-weight-bold">{{ $selectedWeek->article['title'] }}</h5>
+                                            <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
+                                        </div>
+                                        <div class="modal-body kf-text" style="font-size: 0.96rem; line-height: 1.7; max-height: 65vh; overflow-y: auto;">
+                                            {!! nl2br(e($selectedWeek->article['text'] ?? '')) !!}
+                                        </div>
+                                        <div class="modal-footer justify-content-between">
+                                            <button type="button" class="btn btn-outline-secondary btn-sm" data-dismiss="modal">Tutup</button>
+                                            @if (!$articleDone)
+                                                <button type="button" class="btn btn-primary font-weight-bold" style="min-height: 42px;"
+                                                    onclick="markStepDone({{ $selectedWeek->id }}, 'article', null, '{{ $nextStepKey }}')">
+                                                    Selesai Membaca Artikel
+                                                </button>
+                                            @endif
                                         </div>
                                     </div>
                                 </div>
-                            @endif
+                            </div>
                         @elseif ($stepKey === 'qna' && !empty($selectedWeek->qna))
-                            {{-- Tebak Mitos / Fakta (Pernyataan & tombol mengecil setelah dijawab; Penjelasan Apoteker jadi fokus utama) --}}
-                            <div class="card mb-3 {{ !$stepLocks['qna'] ? 'locked-blurred' : '' }}">
+                            {{-- Tebak Mitos / Fakta --}}
+                            <div class="card mb-3">
                                 <div class="card-body">
                                     <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
                                         <div class="small font-weight-bold kf-text">
@@ -662,8 +764,8 @@
                                                 <span class="font-weight-normal kf-muted ml-1">({{ $schedule['qna'] }})</span>
                                             @endif
                                         </div>
-                                        <small class="font-weight-bold kf-muted">
-                                            {{ !$stepLocks['qna'] ? 'Terkunci' : ($qnaDone ? 'Selesai' : 'Siap Dijawab') }}
+                                        <small class="font-weight-bold {{ $qnaDone ? 'text-success' : 'kf-muted' }}">
+                                            {{ $qnaDone ? 'Selesai' : 'Siap Dijawab' }}
                                         </small>
                                     </div>
 
@@ -674,18 +776,16 @@
                                         </div>
                                     </div>
 
-                                    @if ($stepLocks['qna'])
-                                        <div class="{{ $qnaDone ? 'mb-3 d-flex align-items-center' : 'mb-3' }}" style="gap: 8px;">
-                                            <button type="button"
-                                                class="btn {{ $userGuess === 'MITOS' ? 'btn-primary' : 'btn-outline-secondary kf-text' }} {{ $qnaDone ? 'btn-xs px-3' : 'btn-sm px-4 mr-2' }} font-weight-bold"
-                                                style="{{ $qnaDone ? 'min-height: 30px; font-size: 0.78rem;' : 'min-height: 46px; font-size: 0.95rem;' }}"
-                                                onclick="markStepDone({{ $selectedWeek->id }}, 'qna', 'MITOS')">MITOS</button>
-                                            <button type="button"
-                                                class="btn {{ $userGuess === 'FAKTA' ? 'btn-primary' : 'btn-outline-secondary kf-text' }} {{ $qnaDone ? 'btn-xs px-3' : 'btn-sm px-4' }} font-weight-bold"
-                                                style="{{ $qnaDone ? 'min-height: 30px; font-size: 0.78rem;' : 'min-height: 46px; font-size: 0.95rem;' }}"
-                                                onclick="markStepDone({{ $selectedWeek->id }}, 'qna', 'FAKTA')">FAKTA</button>
-                                        </div>
-                                    @endif
+                                    <div class="mb-3 d-flex align-items-center" style="gap: 8px;">
+                                        <button type="button"
+                                            class="btn {{ $userGuess === 'MITOS' ? 'btn-primary' : 'btn-outline-secondary kf-text' }} {{ $qnaDone ? 'btn-xs px-3' : 'flex-fill font-weight-bold' }}"
+                                            style="{{ $qnaDone ? 'min-height: 32px; font-size: 0.78rem;' : 'min-height: 46px; font-size: 0.95rem;' }}"
+                                            onclick="markStepDone({{ $selectedWeek->id }}, 'qna', 'MITOS', '{{ $nextStepKey }}')">MITOS</button>
+                                        <button type="button"
+                                            class="btn {{ $userGuess === 'FAKTA' ? 'btn-primary' : 'btn-outline-secondary kf-text' }} {{ $qnaDone ? 'btn-xs px-3' : 'flex-fill font-weight-bold' }}"
+                                            style="{{ $qnaDone ? 'min-height: 32px; font-size: 0.78rem;' : 'min-height: 46px; font-size: 0.95rem;' }}"
+                                            onclick="markStepDone({{ $selectedWeek->id }}, 'qna', 'FAKTA', '{{ $nextStepKey }}')">FAKTA</button>
+                                    </div>
 
                                     @if ($qnaDone)
                                         <div class="qna-fact-box">
@@ -701,14 +801,14 @@
                                 $vidEmbed = $selectedWeek->video['embed_url'] ?? null;
                                 $vidFallback = $selectedWeek->video['fallback_url'] ?? null;
                             @endphp
-                            <div class="card mb-3 {{ !$stepLocks['video'] ? 'locked-blurred' : '' }}">
+                            <div class="card mb-3">
                                 <div class="card-body">
                                     <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
                                         <div class="small font-weight-bold kf-text">
                                             Langkah {{ $stepNum }} &bull; Video Singkat ({{ $selectedWeek->video['duration'] ?? '-' }})
                                         </div>
-                                        <small class="font-weight-bold kf-muted">
-                                            {{ !$stepLocks['video'] ? 'Terkunci' : ($videoDone ? 'Selesai' : 'Siap Ditonton') }}
+                                        <small class="font-weight-bold {{ $videoDone ? 'text-success' : 'kf-muted' }}">
+                                            {{ $videoDone ? 'Selesai' : 'Siap Ditonton' }}
                                         </small>
                                     </div>
 
@@ -728,35 +828,34 @@
 
                                     @if ($vidFallback)
                                         <div class="mb-3">
-                                            <a href="{{ $vidFallback }}" target="_blank" rel="noopener noreferrer" class="small font-weight-bold kf-text">
+                                            <a href="{{ $vidFallback }}" target="_blank" rel="noopener noreferrer" class="small font-weight-bold">
                                                 <u>Video tidak muncul? Buka tautan cadangan di sini</u>
                                             </a>
                                         </div>
                                     @endif
 
-                                    @if ($stepLocks['video'])
-                                        @if ($videoDone)
-                                            <span class="badge badge-light border px-3 py-2 kf-text">Video Sudah Selesai Ditonton</span>
-                                        @else
-                                            <div class="custom-control custom-checkbox mb-2">
-                                                <input type="checkbox" class="custom-control-input" id="confirmVideoWatched"
-                                                    onchange="document.getElementById('btnVideoDone').disabled = !this.checked;">
-                                                <label class="custom-control-label small font-weight-bold kf-text" for="confirmVideoWatched">
-                                                    Saya sudah menonton dan memahami isi video di atas
-                                                </label>
-                                            </div>
-                                            <button type="button" id="btnVideoDone" class="btn btn-primary btn-sm font-weight-bold" disabled
-                                                onclick="markStepDone({{ $selectedWeek->id }}, 'video')">
-                                                Tandai Video Selesai Ditonton
-                                            </button>
-                                        @endif
+                                    @if ($videoDone)
+                                        <span class="badge badge-light border px-3 py-2 kf-text">Video Sudah Selesai Ditonton</span>
+                                    @else
+                                        <div class="custom-control custom-checkbox mb-3">
+                                            <input type="checkbox" class="custom-control-input" id="confirmVideoWatched"
+                                                onchange="document.getElementById('btnVideoDone').disabled = !this.checked;">
+                                            <label class="custom-control-label small font-weight-bold kf-text" for="confirmVideoWatched">
+                                                Saya sudah menonton dan memahami isi video di atas
+                                            </label>
+                                        </div>
+                                        <button type="button" id="btnVideoDone" class="btn btn-primary font-weight-bold kf-cta-mobile" disabled
+                                            onclick="markStepDone({{ $selectedWeek->id }}, 'video', null, '{{ $nextStepKey }}')">
+                                            Tandai Video Selesai Ditonton
+                                        </button>
                                     @endif
                                 </div>
                             </div>
                         @endif
+                        </div>
                     @endforeach
 
-                    {{-- Bar Lanjut Otomatis / Manual saat Minggu Selesai --}}
+                    {{-- Bar Lanjut saat Minggu Selesai --}}
                     @if ($ws['complete'])
                         <div class="card border-primary mb-3">
                             <div class="card-body py-3">
@@ -764,13 +863,37 @@
                                     <div class="small kf-text">
                                         <strong>{{ $selectedWeek->label }} selesai.</strong> Lanjutkan ke tahap berikutnya.
                                     </div>
-                                    <a href="{{ $nextStepUrl }}" class="btn btn-primary btn-sm font-weight-bold px-3">
+                                    <a href="{{ $nextStepUrl }}" class="btn btn-primary font-weight-bold kf-cta-mobile">
                                         Lanjut ke {{ $nextStepLabel }} &rarr;
                                     </a>
                                 </div>
                             </div>
                         </div>
                     @endif
+
+                    {{-- Bottom Sheet Transisi Halus Antar-Pekan (Hitung Mundur 3 Detik + Kendali Penuh Pasien) --}}
+                    <div id="weekTransitionSheet" class="kf-week-sheet-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+                        <div class="kf-week-sheet">
+                            <div class="small font-weight-bold text-success text-uppercase mb-1">
+                                <i class="fas fa-check-circle mr-1"></i> {{ $selectedWeek->label }} Selesai
+                            </div>
+                            <h5 class="font-weight-bold kf-text mb-1" id="wtTitle">Bagus! Materi pekan ini tuntas.</h5>
+                            <p class="small kf-muted mb-3" id="wtDesc">
+                                Membuka <strong id="wtNextLabel">tahap berikutnya</strong> dalam <span id="wtSec">3</span> detik...
+                            </p>
+                            <div class="progress mb-3" style="height: 6px;">
+                                <div id="wtProgress" class="progress-bar bg-primary" style="width: 100%; transition: width 3s linear;"></div>
+                            </div>
+                            <div class="d-flex" style="gap: 8px;">
+                                <button type="button" id="wtStayBtn" class="btn btn-outline-secondary font-weight-bold flex-fill" style="min-height: 44px;">
+                                    Tetap di Sini
+                                </button>
+                                <a href="#" id="wtGoBtn" class="btn btn-primary font-weight-bold flex-fill d-inline-flex align-items-center justify-content-center" style="min-height: 44px;">
+                                    Lanjut Sekarang &rarr;
+                                </a>
+                            </div>
+                        </div>
+                    </div>
 
                     {{-- Lightbox Polosan: Hanya Gambar Proporsional + Tombol Close di Kanan Atas --}}
                     <div id="posterLightboxOverlay" class="kf-lightbox-overlay" onclick="if (event.target === this) closePosterLightbox();">
@@ -789,8 +912,92 @@
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
 
     let isMarkingStep = false;
+    let weekTransitionTimer = null;
+    let weekCountdownInterval = null;
 
-    function markStepDone(weekId, stepKey, qnaChoice = null) {
+    // Toggle navigasi Bulan/Minggu di layar mobile
+    (function() {
+        const toggleBtn = document.getElementById('kfMobileNavToggle');
+        const navBox = document.getElementById('kfNavCollapse');
+        const weekBox = document.getElementById('kfWeekSidebarWrap');
+        const chev = document.getElementById('kfMobileNavChevron');
+        if (!toggleBtn || !navBox || !weekBox) return;
+
+        toggleBtn.addEventListener('click', function() {
+            const isOpen = !navBox.classList.contains('d-none');
+            navBox.classList.toggle('d-none', isOpen);
+            weekBox.classList.toggle('d-none', isOpen);
+            toggleBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+            if (chev) chev.className = isOpen ? 'fas fa-chevron-down ml-1' : 'fas fa-chevron-up ml-1';
+        });
+    })();
+
+    function toggleDoneStep(stepKey, btn) {
+        const card = document.getElementById('step-card-' + stepKey);
+        if (!card) return;
+        const hidden = card.classList.toggle('d-none');
+        if (btn) btn.textContent = hidden ? 'Lihat ulang' : 'Sembunyikan';
+    }
+
+    // Smooth-scroll otomatis ke langkah baru setelah reload
+    document.addEventListener('DOMContentLoaded', function() {
+        try {
+            const targetKey = sessionStorage.getItem('kf_kelas_focus_step');
+            if (targetKey) {
+                sessionStorage.removeItem('kf_kelas_focus_step');
+                const el = document.getElementById('step-card-' + targetKey);
+                if (el) {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    el.classList.add('kf-step-highlight');
+                }
+            }
+        } catch (e) {}
+    });
+
+    function openWeekTransitionSheet(nextUrl, nextLabel) {
+        const sheet = document.getElementById('weekTransitionSheet');
+        const lbl = document.getElementById('wtNextLabel');
+        const secEl = document.getElementById('wtSec');
+        const bar = document.getElementById('wtProgress');
+        const goBtn = document.getElementById('wtGoBtn');
+        const stayBtn = document.getElementById('wtStayBtn');
+        if (!sheet) {
+            window.location.href = nextUrl;
+            return;
+        }
+        if (lbl) lbl.textContent = nextLabel || 'tahap berikutnya';
+        if (goBtn) goBtn.href = nextUrl;
+
+        let remaining = 3;
+        if (secEl) secEl.textContent = String(remaining);
+        sheet.classList.add('is-open');
+        sheet.setAttribute('aria-hidden', 'false');
+
+        requestAnimationFrame(function() {
+            if (bar) bar.style.width = '0%';
+        });
+
+        weekCountdownInterval = setInterval(function() {
+            remaining--;
+            if (remaining >= 0 && secEl) secEl.textContent = String(remaining);
+        }, 1000);
+
+        weekTransitionTimer = setTimeout(function() {
+            window.location.href = nextUrl;
+        }, 3100);
+
+        if (stayBtn) {
+            stayBtn.onclick = function() {
+                clearTimeout(weekTransitionTimer);
+                clearInterval(weekCountdownInterval);
+                sheet.classList.remove('is-open');
+                sheet.setAttribute('aria-hidden', 'true');
+                location.reload();
+            };
+        }
+    }
+
+    function markStepDone(weekId, stepKey, qnaChoice = null, nextStepKey = null) {
         if (isMarkingStep) return;
         isMarkingStep = true;
 
@@ -807,11 +1014,14 @@
                 return;
             }
             if (data.week_completed && data.next_url && stepKey !== 'qna') {
-                window.kfToast?.('Minggu selesai. Membuka ' + (data.next_label || 'tahap berikutnya') + '...', 'success');
-                setTimeout(function () {
-                    window.location.href = data.next_url;
-                }, 1400);
+                $('#articleReaderModal').modal('hide');
+                openWeekTransitionSheet(data.next_url, data.next_label);
             } else {
+                try {
+                    if (nextStepKey && stepKey !== 'qna') {
+                        sessionStorage.setItem('kf_kelas_focus_step', nextStepKey);
+                    }
+                } catch (e) {}
                 location.reload();
             }
         })

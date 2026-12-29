@@ -635,3 +635,110 @@ Audit pengalaman pengguna (*User Journey*, *Information Architecture*, Tata Leta
   3. **Tim Mahasiswa Farmasi (Grid 4 Kolom Bersih):** Kartu seragam berbingkai tipis `1px solid var(--pub-line)`, foto `4:5` rapi, nama + NIM, klik untuk perbesar.
   4. **Dokumentasi Kegiatan (Pita Navy `#0B1F3A`):** *Horizontal filmstrip* elegan dengan aksen emas `#B8A26A` & tombol navigasi halus.
   5. **Pita Ajakan Kolaborasi (Emerald `#047857`):** Kontak Pembimbing & WhatsApp Resmi `+62 877-3998-1693`.
+
+---
+
+## 16. Rencana Penyempurnaan UX Mobile Portal Pasien (v2.2 — Menunggu ACC Eksekusi)
+
+### 16.1 Halaman Kelas Hipertensi (`/pasien/kelas-hipertensi`) — Mobile First
+- **Pemilih Bulan & Minggu Kompak (`< 992px`):** Ubah blok *Progres Bulan + Strip Bulan 1–6 + Daftar Minggu 1–4* menjadi **1 bar ringkas collapsible** (*"Bulan 1 • Minggu ke-2 — Ganti Minggu ▾"*), agar materi aktif langsung tampil di layar pertama tanpa scroll panjang.
+- **Fokus 1 Langkah Aktif:** Langkah berstatus **Terkunci** maupun **Selesai** dilipat menjadi baris ringkas 1 baris (langkah selesai tetap bisa dibuka ulang dengan 1 ketukan), sehingga pasien lansia fokus penuh pada langkah yang sedang dikerjakan.
+- **Tombol Aksi Ramah Jempol & Konsisten:** Tombol aksi utama wajib *full-width* (`min-height: 46px`), solid Medical Teal `#0F766E` (hilangkan biru default Bootstrap saat disabled), dan hapus tombol `Rapor Kesehatan` yang dobel dengan Bottom Nav di layar mobile.
+- **Header Minggu Rapi:** Satukan judul minggu dan progres `X / Y Selesai` dengan progress bar tipis yang proporsional (tidak melayang sendiri di bawah judul).
+- **Transisi Halus & Modern:**
+  - *Antar-Langkah:* Transisi halus + *smooth scroll* otomatis ke langkah berikutnya (tidak kedip balik ke atas halaman).
+  - *Antar-Pekan (Minggu Selesai):* Tampilkan Bottom Sheet / Modal selebrasi tenang (*"Minggu ke-X Selesai!"*) dengan hitung mundur halus **3 detik** menuju pekan berikutnya + 2 tombol kendali penuh (**"Lanjut Sekarang →"** dan **"Tetap di Sini"**).
+
+### 16.2 Halaman Cek Bulanan (`/pasien/monitoring`) — Mobile UX + Validasi & Logic
+**Perbaikan UX Mobile (5 Poin):**
+- **Sejajarkan Input Sistol & Diastol:** Seragamkan label ringkas 1 baris (`Sistol / Atas (mmHg)` & `Diastol / Bawah (mmHg)`) dengan `align-items-end` agar kotak input tidak miring di layar 360px–430px.
+- **Ringkas Header & Hapus Redundansi:** Sembunyikan tombol `Rapor Kesehatan` di `< 768px` (sudah ada di Bottom Nav), satukan judul + lencana `X/12 Bulan`, dan hapus teks status duplikat di bawah dropdown periode.
+- **Radio Segmented 3 Kolom + Highlight Aktif:** Ubah pilihan `Ya / Tidak / Tidak Yakin` (Herbal) dan `Ada / Tidak Ada / Tidak Yakin` (ESO) menjadi 3 tombol sejajar 1 baris di HP dengan highlight aktif Medical Teal (`#F0FDFA` + border `#0F766E`).
+- **Live Preview Kategori Tensi:** Tampilkan chip kategori tekanan darah secara real-time saat pasien mengetik angka Sistol/Diastol (termasuk peringatan darurat `≥180/120 mmHg`).
+- **Tombol Simpan Full-Width:** Tombol `Simpan` menjadi *full-width* (`min-height: 46px`) di layar HP.
+
+**Perbaikan Validasi & Logic (4 Poin):**
+- **Batas Usia Auto-Prefill (≤ 14 Hari):** Hanya auto-prefill tensi & tanggal dari `CatatanTekananDarah` jika usianya ≤ 14 hari; jika lebih lama, biarkan input tensi kosong dan **Tanggal Periksa default ke hari ini** agar data lama tidak tersimpan berulang untuk bulan baru.
+- **Validasi Wajib Gejala ESO:** Jika `eso_status === 'ada'`, wajib mencentang minimal 1 gejala (`eso_symptoms`) ATAU mengisi `eso_other`.
+- **Sinkronisasi Bersih Saat Tensi Dikosongkan:** Jika pasien mengedit periode dan mengosongkan `sistol`/`diastol`, hapus record sinkronisasi `sumber = 'monitoring_bulanan'` untuk periode tersebut di `catatan_tekanan_darah`.
+- **Pesan Validasi Bahasa Indonesia Penuh di `staffStore()`:** Lengkapi pesan error kustom Indonesia untuk `tanggal_pemeriksaan.before_or_equal`, `sistol.required_with`, dan `diastol.required_with`.
+
+### 16.3 Halaman Rapor 12 Bulan (`/pasien/rapor`) & Template PDF Resmi
+**Perbaikan UX Mobile:**
+- **Satukan & Sejajarkan Identitas Pasien:** Seragamkan lebar label (`44%`) dan rapatkan celah antar-tabel pada layar `< 768px` agar tanda titik dua (`:`) sejajar rapi.
+- **Tampilan Kartu Vertikal di HP:** Di layar `< 768px` (`d-md-none no-print`), tampilkan ringkasan pemantauan per periode dalam format kartu vertikal agar mudah dibaca tanpa scroll horizontal; tabel formal 7 kolom tetap tampil di Desktop & saat cetak/PDF.
+- **Ringkas Header & Filter:** Sembunyikan tombol `Isi Monitoring` yang dobel dengan Bottom Nav di mobile, jadikan tombol `Unduh / Cetak PDF` sebagai aksi utama, dan susun 3 tombol filter sejajar 1 baris.
+
+**Template PDF Formal Hitam-Putih (DomPDF):**
+- Tambahkan endpoint unduh PDF resmi Rapor 12 Bulan (`Rapor_12_Bulan_KF-xxxx.pdf`) dengan format **A4 Landscape hitam-putih murni** (tanpa warna latar, tanpa badge, font formal bersih, `thead { display: table-header-group; }`, `tr { page-break-inside: avoid; }`).
+
+**Perbaikan Logic (4 Poin):**
+- **Sembunyikan `Capaian Kelas Hipertensi` untuk Kelompok `Kontrol`:** Hanya tampilkan jika `$user->canAccessKelas()`.
+- **Rentang Tanggal Akurat (`$dateRange`):** Gunakan `min('tanggal_pemeriksaan')` s.d. `max('tanggal_pemeriksaan')` agar tidak terbalik saat ada data backdate.
+- **Normalisasi Filter `?filter=`:** Pastikan nilai di luar `['all', 'b1_6', 'b7_12']` otomatis jatuh ke `'all'` agar tombol `Semua` tetap aktif.
+- **Catatan Grafik 1 Titik:** Tampilkan keterangan singkat saat data baru 1 titik agar pasien paham garis tren akan muncul setelah Bulan 1 terisi.
+
+### 16.4 Halaman Beranda Pasien (`/pasien/dashboard`) — Mobile UX & MVC
+- **Seragamkan Warna Link Global Dashboard:** Ubah warna link default AdminLTE dari biru `#007bff` ke Medical Teal `#0F766E` (hover `#115E59`) di `kf-theme.css` agar seluruh tautan & footer seragam.
+- **Proporsi Tombol Kartu di Mobile (`< 576px`):** Tombol CTA utama (`Buka Kelas Hipertensi →`, `Isi Data Awal`) dibuat *full-width* (`min-height: 46px`), dan pasangan tombol (`Isi Bulan X | Rapor Kesehatan`) dibuat 2 kolom seimbang (`50%/50%`).
+- **Konteks Singkat di Kartu Tekanan Darah Terakhir:** Tambahkan 1 baris kecil kategori & tanggal ukur terakhir (mis. *Normal • 20 Sep*).
+- **Footer Mobile Ringkas:** Perkecil padding/font footer AdminLTE di layar `< 768px` (atau sembunyikan di mobile) agar tidak memakan ruang di atas Bottom Nav.
+- **Refaktor MVC Bersih:** Pindahkan 7 query Eloquent dari Blade `pasien/dashboard.blade.php` ke `PasienDashboardController::index()`.
+
+### 16.5 Halaman Tekanan Darah (`/pasien/tekanan-darah`) — Bug Logic, Keamanan & Mobile UX
+**Perbaikan Logic & Keamanan (8 Poin Lengkap):**
+1. **Perbaiki Bug Klasifikasi Hipertensi (`||` Stage 1 sebelum Stage 2):** Cek dari kategori tertinggi terlebih dahulu agar tensi seperti `165/85` atau `130/100` tidak salah masuk Stage 1.
+2. **Satukan 1 Standar Klasifikasi Medis di Model (`CatatanTekananDarah::kategori()`):** Gunakan standar **Kemenkes RI / ESC-ESH** (`<120/80` Normal, `120–139 / 80–89` Pra-Hipertensi, `140–159 / 90–99` Hipertensi Derajat 1, `≥160 / ≥100` Hipertensi Derajat 2) di satu method tunggal untuk seluruh halaman & PDF.
+3. **Hentikan Penimpaan Data Riset (`Baseline`/`Bulan X`) oleh Input Harian:** Di `TekananDarahController::store()`, jangan memanggil `syncBpToMonitoring()` untuk input harian biasa agar Data Awal/Cek Bulanan tidak tertimpa secara diam-diam. Sinkronisasi 2 arah hanya berlaku saat mengedit record yang memang `sumber === 'monitoring_bulanan'`.
+4. **Cegah Duplikasi di `userUpdate()`:** Hapus baris `$catatan->sumber = 'input_harian'` pada `userUpdate()` agar record asal `monitoring_bulanan` tetap terhubung dengan Cek Bulanan.
+5. **Tutup Kebocoran Pesan Exception Internal:** Ganti `'Terjadi kesalahan server: ' . $e->getMessage()` (di `store`, `userUpdate`, `adminStore`, `adminUpdate`, `adminDelete`) dengan pesan generik aman; detail error cukup ditulis ke `\Log::error()`.
+6. **Pindahkan Query dari Blade ke Controller:** Pindahkan query `$latestTekananDarah` dari `pasien/tekanan-darah.blade.php` ke `TekananDarahController::userIndex()`.
+7. **Perbaiki Skala Sumbu Y Grafik (`min: 60, max: 200` → `suggestedMin: 50, suggestedMax: 180`):** Agar angka tensi ekstrem (mis. krisis `215/115` atau diastol `45`) tidak terpotong hilang di luar grafik.
+8. **Perbaiki Handling Error 422 & Anti Double-Submit di JS:** Parse `response.json()` sebelum cek `response.ok` agar pesan validasi 422 tampil jelas ke pasien, dan disable tombol Simpan/Edit saat `fetch` sedang berlangsung.
+
+**Perbaikan UX Mobile (3 Poin):**
+1. **Input Sistol & Diastol Sejajar 2 Kolom (`col-6`) + Live Preview Kategori Tensi** (konsisten dengan Cek Bulanan).
+2. **Tampilan Kartu Ringkas untuk Riwayat di HP (`d-md-none`):** Menggantikan tabel 6 kolom agar pasien tidak perlu geser horizontal di layar 360px–430px.
+3. **Tombol Filter Rentang Grafik (`7 / 30 / Semua`) + `maxTicksLimit ≤ 6` di Mobile + Empty State Grafik** saat data masih 0 catatan.
+
+### 16.6 Halaman Obat / Suplemen Saya (`/pasien/obat`) — Bug & Mobile UX
+**Perbaikan Bug & Alur (3 Poin):**
+1. **Perbaiki Respons JSON `DetailObatController::updateStatus()`:** Kembalikan `response()->json(['success' => true, ...])` (dan `403` JSON jika bukan pemilik) saat `$request->expectsJson()` agar dropdown status tidak lagi memunculkan toast error *"Terjadi kesalahan jaringan"*.
+2. **Perbaiki Empty State:** Arahkan tombol empty state ke **Cek Bulanan** atau **Konsultasi Apoteker** (bukan ke `/pengingat` yang sedang nonaktif).
+3. **Eager Loading & Sinkronisasi Validasi Tabel:** Tambahkan `->with('detailObat')` pada query `/pasien/obat` dan pastikan aturan `exists` cocok dengan nama tabel model `DetailObatPengingat`.
+
+**Perbaikan UX Mobile (2 Poin):**
+1. **Tampilan Kartu Ringkas di HP (`d-md-none`):** Gantikan tabel 6 kolom di layar sempit menjadi daftar kartu per obat (Nama Obat/Suplemen, Jam Minum, Jumlah, Status `min-height: 44px`).
+2. **Loading Lock pada Dropdown Status:** Disable sementara dropdown selama `fetch` berjalan.
+
+### 16.7 Halaman Konsultasi (`/pasien/konsultasi`) & Modal Profil Saya (`layouts/pasien.blade.php`)
+- **Perbaiki Bug Format Nomor WA Puskesmas:** Normalisasi awalan `0` → `62` sebelum membentuk tautan `https://wa.me/` agar nomor berawalan `08...` tidak error di WhatsApp.
+- **Tombol Chat Utama Full-Width di HP:** Jadikan tombol CTA utama (`Chat Apoteker Puskesmas` / `Chat Admin Klik Farmasi`) *full-width* (`min-height: 46px`) di layar `< 576px`.
+- **Optimasi Query Modal Profil:** Hilangkan 2 query database berulang di setiap halaman pasien (`MonitoringBulanan::count()` & `KelasMonthCompletion::count()`) yang sebelumnya dijalankan meskipun modal profil tidak dibuka.
+- **Modal Profil Scrollable & Edit Mandiri Ringkas:** Tambahkan `max-height: 65vh; overflow-y: auto;` pada `#profileModal .modal-body` dan sediakan opsi ubah **Nama, No. WhatsApp, dan Usia** (sementara Puskesmas & Kelompok RCT tetap terkunci demi integritas riset).
+
+### 16.8 Penyeragaman Bahasa & Narasi Ramah Pasien/Lansia (Seluruh 7 Halaman Portal Pasien)
+Menghilangkan istilah Inggris/jargon medis yang tidak seragam agar seluruh portal pasien terasa hangat, singkat, dan langsung dipahami masyarakat awam:
+- **`Dashboard` → `Beranda`:** Seragamkan breadcrumb di `kelas-hipertensi` dan `tekanan-darah` agar sama dengan Sidebar & Bottom Nav.
+- **`Isi Monitoring` / `Monitoring ESO` / `Kelengkapan Monitoring` → `Cek Bulanan` & `Keluhan Obat`:** Ganti istilah *Monitoring* dan *ESO* di tombol/label pasien (`rapor`, `kelas-hipertensi`).
+- **`Baseline` → `Data Awal`:** Ubah `Semua (Baseline–Bln 12)` di `rapor` menjadi `Semua (Data Awal–Bln 12)`.
+- **`Follow-Up TD` & `Evaluasi Pindah Bulan + TD & ESO` → `Evaluasi Akhir Bulan`:** Sederhanakan subteks kuis bulanan menjadi *"3 langkah mudah: Kuis Singkat → Catat Tensi → Keluhan Obat"*.
+- **`Pola Pemanasan` → `Pengenalan`:** Ganti label teknis di `kelas-hipertensi` agar mudah dipahami lansia.
+- **`PRE HIPERTENSI` / `HIPERTENSI STAGE 1 & 2` → Bahasa Indonesia Klinis:** Seragamkan menjadi **Normal**, **Pra-Hipertensi**, **Hipertensi Derajat 1**, dan **Hipertensi Derajat 2**.
+- **Label Input Tekanan Darah:** Seragamkan di semua form (`kelas-hipertensi`, `monitoring`, `tekanan-darah`) menjadi **"Tensi Atas (Sistol)"** dan **"Tensi Bawah (Diastol)"**.
+- **Judul Tabel Rapor yang Terlalu Panjang:** Ringkas *"Ringkasan Kumulatif Pemantauan Bulanan, Herbal/Jamu, Dugaan ESO & Tindak Lanjut"* menjadi **"II. Riwayat Cek Bulanan, Obat, Herbal & Keluhan"** serta *"Obat & Perubahan Terapi"* menjadi **"Obat & Perubahan"**.
+
+### 16.9 Alur & Tahapan Eksekusi Bab 16 (4 Tahap Terukur)
+1. **Tahap 1 — Fondasi Logic, Keamanan, MVC & Tema Global:**
+   - Helper tunggal `CatatanTekananDarah::kategori()` (standar Kemenkes RI / ESC-ESH).
+   - Perbaikan 4 bug `TekananDarahController`, 4 bug `MonitoringBulananController`, dan respons JSON `DetailObatController::updateStatus()`.
+   - Refaktor `PasienDashboardController` (pindahkan 7 query dari Blade), penyeragaman warna link `#0F766E` di `kf-theme.css`, serta optimasi + edit mandiri `#profileModal`.
+2. **Tahap 2 — Perombakan UX Mobile Fitur Inti (Kelas Hipertensi & Cek Bulanan):**
+   - `pasien/kelas-hipertensi.blade.php` (pemilih Bulan/Minggu collapsible, lipat langkah terkunci/selesai, tombol Teal full-width, transisi halus antar-langkah + modal hitung mundur 3 detik antar-pekan).
+   - `pasien/monitoring.blade.php` (sejajar Sistol/Diastol, segmented radio 3 kolom + highlight Teal, live preview kategori tensi, tombol Simpan full-width).
+3. **Tahap 3 — Rapor 12 Bulan + PDF Hitam-Putih & Layanan Harian:**
+   - `pasien/rapor.blade.php` + endpoint & template **DomPDF A4 Landscape Hitam-Putih** + kartu vertikal mobile + 4 perbaikan logic.
+   - Pembaruan `pasien/dashboard.blade.php`, `pasien/tekanan-darah.blade.php` (kartu mobile, `suggestedMin/Max`, filter grafik `7/30/Semua`, fix error 422), `pasien/obat.blade.php` (kartu mobile + empty state baru), dan `pasien/konsultasi.blade.php` (normalisasi WA `08→62` + tombol full-width).
+4. **Tahap 4 — Penyeragaman Bahasa (Bab 16.8), QA & Panduan Upload Production:**
+   - Sapu bersih 8 istilah teknis/tidak seragam di seluruh 7 halaman Portal Pasien.
+   - Uji `php -l`, `php artisan view:cache`, uji seluruh fitur & route, push ke GitHub, dan sediakan daftar file persis untuk upload ke cPanel Rumahweb.

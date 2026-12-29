@@ -45,13 +45,17 @@ class MonitoringBulananController extends Controller
         $currentRecord = $recordsByPeriode->get($selectedPeriode);
         $hasBaseline = $recordsByPeriode->has('baseline');
 
-        // Auto-prefill TD terakhir & daftar obat/suplemen aktif saat periode belum diisi
+        // Auto-prefill TD terakhir HANYA jika berusia <= 14 hari (agar data lama tidak terisi ulang di bulan baru)
         $prefillBp = null;
         $prefillObat = '';
         if (!$currentRecord) {
-            $prefillBp = CatatanTekananDarah::where('user_id', $user->id)
-                ->orderBy('created_at', 'desc')
+            $recentBp = CatatanTekananDarah::where('user_id', $user->id)
+                ->orderByDesc('created_at')
+                ->orderByDesc('id')
                 ->first();
+            if ($recentBp && $recentBp->created_at && $recentBp->created_at->greaterThanOrEqualTo(Carbon::now('Asia/Jakarta')->subDays(14))) {
+                $prefillBp = $recentBp;
+            }
 
             $latestPengingat = $user->pengingatObat()->with('detailObat')->latest()->first();
             if ($latestPengingat) {
@@ -134,6 +138,14 @@ class MonitoringBulananController extends Controller
         }
 
         $isEsoAda = $validated['eso_status'] === 'ada';
+        $cleanSymptoms = array_values(array_filter($validated['eso_symptoms'] ?? []));
+        $cleanEsoOther = trim((string) ($validated['eso_other'] ?? ''));
+
+        if ($isEsoAda && empty($cleanSymptoms) && $cleanEsoOther === '') {
+            return back()
+                ->withErrors(['eso_symptoms' => 'Pilih minimal satu keluhan atau tuliskan keluhan lain yang dirasakan.'])
+                ->withInput();
+        }
 
         $record = MonitoringBulanan::updateOrCreate(
             [
@@ -151,21 +163,21 @@ class MonitoringBulananController extends Controller
                 'herbal_status' => $validated['herbal_status'],
                 'herbal_detail' => $herbalDetail,
                 'eso_status' => $validated['eso_status'],
-                'eso_symptoms' => $isEsoAda ? array_values(array_filter($validated['eso_symptoms'] ?? [])) : null,
-                'eso_other' => $isEsoAda ? (trim((string) ($validated['eso_other'] ?? '')) ?: null) : null,
+                'eso_symptoms' => $isEsoAda ? $cleanSymptoms : null,
+                'eso_other' => $isEsoAda ? ($cleanEsoOther ?: null) : null,
                 'eso_onset' => $isEsoAda ? (trim((string) ($validated['eso_onset'] ?? '')) ?: null) : null,
                 'eso_suspected_agent' => $isEsoAda ? (trim((string) ($validated['eso_suspected_agent'] ?? '')) ?: null) : null,
             ]
         );
 
-        // Sinkronisasi ke catatan_tekanan_darah jika angka TD diisi (agar statistik Admin & grafik lama tetap sinkron)
-        if ($record->sistol && $record->diastol) {
-            $periodeLabel = $record->periodeLabel();
-            $existingBp = CatatanTekananDarah::where('user_id', $user->id)
-                ->where('periode', $periodeLabel)
-                ->where('sumber', 'monitoring_bulanan')
-                ->first();
+        // Sinkronisasi ke catatan_tekanan_darah (termasuk hapus bila angka TD dikosongkan saat edit)
+        $periodeLabel = $record->periodeLabel();
+        $existingBp = CatatanTekananDarah::where('user_id', $user->id)
+            ->where('periode', $periodeLabel)
+            ->where('sumber', 'monitoring_bulanan')
+            ->first();
 
+        if ($record->sistol && $record->diastol) {
             $recordedAt = Carbon::parse($validated['tanggal_pemeriksaan'], 'Asia/Jakarta')->setTime(8, 0);
 
             if ($existingBp) {
@@ -188,6 +200,8 @@ class MonitoringBulananController extends Controller
                 $bp->updated_at = now();
                 $bp->save();
             }
+        } elseif ($existingBp) {
+            $existingBp->delete();
         }
 
         // Setelah isi Data Awal, arahkan otomatis ke Kelas Hipertensi bagi peserta yang belum lulus 6 bulan
@@ -226,7 +240,11 @@ class MonitoringBulananController extends Controller
             'eso_other' => ['nullable', 'string', 'max:255'],
             'tindak_lanjut_apoteker' => ['nullable', 'string', 'max:1500'],
         ], [
-            'sistol.gt' => 'Sistol harus lebih besar dari Diastol.',
+            'tanggal_pemeriksaan.required' => 'Tanggal pemeriksaan wajib diisi.',
+            'tanggal_pemeriksaan.before_or_equal' => 'Tanggal pemeriksaan tidak boleh melebihi hari ini.',
+            'sistol.required_with' => 'Tensi Atas (Sistol) wajib diisi jika Tensi Bawah (Diastol) diisi.',
+            'diastol.required_with' => 'Tensi Bawah (Diastol) wajib diisi jika Tensi Atas (Sistol) diisi.',
+            'sistol.gt' => 'Tensi Atas (Sistol) harus lebih besar dari Tensi Bawah (Diastol).',
             'herbal_nama.required_if' => 'Nama jamu/herbal wajib diisi jika status herbal Ya.',
         ]);
 
@@ -363,9 +381,27 @@ class MonitoringBulananController extends Controller
         return $this->renderRapor($request, $patient, true);
     }
 
-    private function renderRapor(Request $request, \App\Models\User $patient, bool $isStaffView)
+    public function raporPdf(Request $request)
     {
-        $filter = $request->query('filter', 'all'); // all | b1_6 | b7_12
+        return $this->downloadRaporPdf($request, Auth::user());
+    }
+
+    public function staffRaporPdf(Request $request, $id)
+    {
+        $staff = Auth::user();
+        $query = \App\Models\User::with('puskesmasUnit')->where('role', 'pasien');
+        if (!$staff->hasCrossPuskesmasAccess()) {
+            $query->where('puskesmas', $staff->puskesmas);
+        }
+        $patient = $query->findOrFail($id);
+
+        return $this->downloadRaporPdf($request, $patient);
+    }
+
+    private function buildRaporData(Request $request, \App\Models\User $patient, bool $isStaffView): array
+    {
+        $rawFilter = (string) $request->query('filter', 'all');
+        $filter = in_array($rawFilter, ['all', 'b1_6', 'b7_12'], true) ? $rawFilter : 'all';
 
         $allRecords = MonitoringBulanan::with('apoteker')
             ->where('user_id', $patient->id)
@@ -383,15 +419,18 @@ class MonitoringBulananController extends Controller
             default => $allRecords,
         };
 
-        $dateStart = $filteredRecords->first()?->tanggal_pemeriksaan?->format('d M Y');
-        $dateEnd = $filteredRecords->last()?->tanggal_pemeriksaan?->format('d M Y');
+        $validDates = $filteredRecords->pluck('tanggal_pemeriksaan')->filter();
+        $minDate = $validDates->min();
+        $maxDate = $validDates->max();
+        $dateStart = $minDate ? Carbon::parse($minDate)->format('d M Y') : null;
+        $dateEnd = $maxDate ? Carbon::parse($maxDate)->format('d M Y') : null;
         $dateRange = ($dateStart && $dateEnd) ? ($dateStart === $dateEnd ? $dateStart : "{$dateStart} – {$dateEnd}") : 'Belum ada data';
 
         $kelasPassedCount = \App\Models\KelasMonthCompletion::where('user_id', $patient->id)
             ->where('passed', true)
             ->count();
 
-        return view('pasien.rapor', [
+        return [
             'user' => $patient,
             'isStaffView' => $isStaffView,
             'filter' => $filter,
@@ -402,6 +441,26 @@ class MonitoringBulananController extends Controller
             'kelasPassedCount' => $kelasPassedCount,
             'dateRange' => $dateRange,
             'printedAt' => Carbon::now('Asia/Jakarta')->format('d M Y, H:i') . ' WIB',
-        ]);
+        ];
+    }
+
+    private function renderRapor(Request $request, \App\Models\User $patient, bool $isStaffView)
+    {
+        return view('pasien.rapor', $this->buildRaporData($request, $patient, $isStaffView));
+    }
+
+    private function downloadRaporPdf(Request $request, \App\Models\User $patient)
+    {
+        $data = $this->buildRaporData($request, $patient, false);
+        $publicPath = is_dir(public_path()) ? realpath(public_path()) : base_path();
+        if ($publicPath) {
+            config(['dompdf.public_path' => $publicPath]);
+        }
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('components.rapor-12-bulan-pdf', $data)
+            ->setPaper('a4', 'landscape');
+
+        $safeCode = preg_replace('/[^A-Za-z0-9_-]+/', '_', (string) ($patient->kode_peserta ?: $patient->id));
+        return $pdf->download("Rapor_12_Bulan_{$safeCode}.pdf");
     }
 }

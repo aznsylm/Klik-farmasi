@@ -19,84 +19,17 @@
         color: #475569;
         font-weight: 600;
     }
+    @media (max-width: 575.98px) {
+        .kf-dash-cta { width: 100%; min-height: 46px; justify-content: center; }
+        .kf-dash-pair { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+        .kf-dash-pair .btn { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; }
+    }
 </style>
 @endsection
 
 @section('content')
 @php
-    $user = Auth::user();
-    $kelompok = $user->kelompok_rct ?? 'umum';
-    $isIntervensi = $kelompok === 'intervensi';
-    $isKontrol = $kelompok === 'kontrol';
-    $isUmum = !$isIntervensi && !$isKontrol;
-
-    $clinicalAlert = $user->clinicalStatusAlert('pasien');
-    $latestTekananDarah = \App\Models\CatatanTekananDarah::where('user_id', $user->id)
-        ->orderByDesc('created_at')
-        ->orderByDesc('id')
-        ->first();
-    $monitoringMonthlyCount = \App\Models\MonitoringBulanan::where('user_id', $user->id)
-        ->where('periode', '!=', 'baseline')
-        ->count();
-    $hasBaselineData = $user->hasBaselineMonitoring();
-    $nextMonKey = $user->nextPendingMonitoringPeriode();
-    $nextMonLabel = $nextMonKey ? (\App\Models\MonitoringBulanan::PERIODES[$nextMonKey] ?? $nextMonKey) : null;
-
-    $latestTindakLanjut = \App\Models\MonitoringBulanan::where('user_id', $user->id)
-        ->whereNotNull('tindak_lanjut_apoteker')
-        ->where('tindak_lanjut_apoteker', '!=', '')
-        ->orderByDesc('tindak_lanjut_at')
-        ->first();
-
-    $activeObatCount = $latestPengingat ? $latestPengingat->detailObat()->where('status_obat', 'aktif')->count() : 0;
-
-    // Hitung progres kelas terbaru (khusus Non-Kontrol)
-    $totalMonths = 6;
-    $kelasPassedCount = 0;
-    $hasGraduated = false;
-    $activeMonthLabel = 'Bulan 1';
-    $activeMonthTitle = '';
-    $activeWeekLabel = null;
-    $activeWeekTitle = null;
-
-    if ($user->canAccessKelas()) {
-        $publishedMonths = \App\Models\KelasMonth::where('status', 'published')
-            ->with(['weeks' => fn($q) => $q->where('status', 'published')->orderBy('urutan')])
-            ->orderBy('month_number')
-            ->get();
-        $totalMonths = $publishedMonths->count() ?: 6;
-
-        $passedMonthIds = \App\Models\KelasMonthCompletion::where('user_id', $user->id)
-            ->where('passed', true)
-            ->pluck('kelas_month_id')
-            ->all();
-        $kelasPassedCount = count($passedMonthIds);
-        $hasGraduated = $kelasPassedCount >= $totalMonths;
-
-        if (!$hasGraduated && $publishedMonths->isNotEmpty()) {
-            $activeMonth = $publishedMonths->first(fn($m) => !in_array($m->id, $passedMonthIds, true)) ?? $publishedMonths->first();
-            $activeMonthLabel = $activeMonth->label;
-            $activeMonthTitle = $activeMonth->title;
-
-            $doneSteps = \App\Models\KelasProgress::where('user_id', $user->id)
-                ->get()
-                ->mapWithKeys(fn($r) => [$r->kelas_week_id . ':' . $r->step_key => true])
-                ->all();
-
-            foreach ($activeMonth->weeks as $w) {
-                $req = $w->requiredSteps();
-                $done = count(array_filter($req, fn($st) => !empty($doneSteps[$w->id . ':' . $st])));
-                if ($done < count($req)) {
-                    $activeWeekLabel = $w->label;
-                    $activeWeekTitle = $w->title;
-                    break;
-                }
-            }
-        }
-    }
-
-    $kelasPct = $totalMonths > 0 ? (int) round(($kelasPassedCount / $totalMonths) * 100) : 0;
-    $monPct = (int) round(($monitoringMonthlyCount / 12) * 100);
+    $latestBpKat = $latestTekananDarah ? $latestTekananDarah->kategori() : null;
 @endphp
 
     <!-- Content Header -->
@@ -160,7 +93,7 @@
                             <div class="kf-label mb-1">LANGKAH AWAL</div>
                             <h5 class="font-weight-bold text-dark mb-1">Isi Data Awal Tekanan Darah</h5>
                             <p class="small text-muted mb-3">Lengkapi Data Awal terlebih dahulu agar Kelas Hipertensi Bulan 1 langsung terbuka.</p>
-                            <a href="{{ route('pasien.monitoring.index', ['periode' => 'baseline']) }}" class="btn btn-primary font-weight-bold" style="min-height: 44px; display: inline-flex; align-items: center;">
+                            <a href="{{ route('pasien.monitoring.index', ['periode' => 'baseline']) }}" class="btn btn-primary font-weight-bold kf-dash-cta" style="min-height: 44px; display: inline-flex; align-items: center;">
                                 Isi Data Awal Sekarang &rarr;
                             </a>
                         </div>
@@ -186,7 +119,7 @@
                                     Semua materi bulan ini selesai. Lanjutkan ke <strong class="text-dark">Evaluasi Pindah Bulan</strong>.
                                 @endif
                             </p>
-                            <a href="{{ route('pasien.kelas.index') }}" class="btn btn-primary font-weight-bold px-4" style="min-height: 44px; display: inline-flex; align-items: center;">
+                            <a href="{{ route('pasien.kelas.index') }}" class="btn btn-primary font-weight-bold px-4 kf-dash-cta" style="min-height: 44px; display: inline-flex; align-items: center;">
                                 {{ $activeWeekLabel ? 'Lanjutkan ' . $activeWeekLabel : 'Mulai Evaluasi ' . $activeMonthLabel }} &rarr;
                             </a>
                         </div>
@@ -228,7 +161,12 @@
                                     {{ $latestTekananDarah ? ($latestTekananDarah->sistol . '/' . $latestTekananDarah->diastol) : '-' }}
                                     @if ($latestTekananDarah) <small class="text-muted" style="font-size: 0.75rem;">mmHg</small> @endif
                                 </div>
-                                <a href="{{ route('pasien.tekanan-darah') }}" class="small">Catat Tensi &rarr;</a>
+                                @if ($latestTekananDarah && $latestBpKat)
+                                    <div class="small {{ $latestBpKat['text_class'] }} font-weight-bold mb-1" style="font-size: 0.74rem;">
+                                        {{ $latestBpKat['label'] }} &bull; {{ $latestTekananDarah->created_at?->format('d M') }}
+                                    </div>
+                                @endif
+                                <a href="{{ route('pasien.tekanan-darah') }}" class="small font-weight-bold">Catat Tensi &rarr;</a>
                             </div>
                         </div>
                     </div>
@@ -295,7 +233,12 @@
                                     {{ $latestTekananDarah ? ($latestTekananDarah->sistol . '/' . $latestTekananDarah->diastol) : '-' }}
                                     @if ($latestTekananDarah) <small class="text-muted" style="font-size: 0.75rem;">mmHg</small> @endif
                                 </div>
-                                <a href="{{ route('pasien.tekanan-darah') }}" class="small">Catat Tensi &rarr;</a>
+                                @if ($latestTekananDarah && $latestBpKat)
+                                    <div class="small {{ $latestBpKat['text_class'] }} font-weight-bold mb-1" style="font-size: 0.74rem;">
+                                        {{ $latestBpKat['label'] }} &bull; {{ $latestTekananDarah->created_at?->format('d M') }}
+                                    </div>
+                                @endif
+                                <a href="{{ route('pasien.tekanan-darah') }}" class="small font-weight-bold">Catat Tensi &rarr;</a>
                             </div>
                         </div>
                     </div>
@@ -340,7 +283,7 @@
                                         @endif
                                     </p>
                                 </div>
-                                <a href="{{ route('pasien.kelas.index') }}" class="btn btn-primary btn-sm font-weight-bold align-self-start">
+                                <a href="{{ route('pasien.kelas.index') }}" class="btn btn-primary font-weight-bold align-self-md-start kf-dash-cta" style="min-height: 44px; display: inline-flex; align-items: center;">
                                     {{ $hasGraduated ? 'Baca Ulang Materi' : 'Buka Kelas Hipertensi' }} &rarr;
                                 </a>
                             </div>
@@ -357,7 +300,7 @@
                                         {{ $nextMonKey ? 'Berikutnya: ' . $nextMonLabel . '.' : 'Rapor 12 bulan lengkap.' }}
                                     </p>
                                 </div>
-                                <div class="d-flex flex-wrap" style="gap: 8px;">
+                                <div class="d-flex flex-wrap kf-dash-pair" style="gap: 8px;">
                                     <a href="{{ route('pasien.monitoring.index', $nextMonKey ? ['periode' => $nextMonKey] : []) }}" class="btn btn-outline-primary btn-sm font-weight-bold">
                                         {{ $nextMonKey ? 'Isi ' . $nextMonLabel : 'Cek Bulanan' }}
                                     </a>
@@ -379,7 +322,12 @@
                                     {{ $latestTekananDarah ? ($latestTekananDarah->sistol . '/' . $latestTekananDarah->diastol) : '-' }}
                                     @if ($latestTekananDarah) <small class="text-muted" style="font-size: 0.75rem;">mmHg</small> @endif
                                 </div>
-                                <a href="{{ route('pasien.tekanan-darah') }}" class="small">Catat Tensi &rarr;</a>
+                                @if ($latestTekananDarah && $latestBpKat)
+                                    <div class="small {{ $latestBpKat['text_class'] }} font-weight-bold mb-1" style="font-size: 0.74rem;">
+                                        {{ $latestBpKat['label'] }} &bull; {{ $latestTekananDarah->created_at?->format('d M') }}
+                                    </div>
+                                @endif
+                                <a href="{{ route('pasien.tekanan-darah') }}" class="small font-weight-bold">Catat Tensi &rarr;</a>
                             </div>
                         </div>
                     </div>
