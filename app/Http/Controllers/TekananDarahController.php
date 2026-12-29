@@ -401,8 +401,6 @@ class TekananDarahController extends Controller
             $catatan->updated_at = now();
             $catatan->save();
 
-            $this->syncBpToMonitoring((int) $pasien->id, (int) $catatan->sistol, (int) $catatan->diastol, $inputDate);
-
             return response()->json([
                 'success' => true,
                 'message' => 'Data tekanan darah berhasil ditambahkan'
@@ -433,12 +431,25 @@ class TekananDarahController extends Controller
             $catatan = $this->findAuthorizedCatatan($id);
             $catatan->sistol = $request->sistol;
             $catatan->diastol = $request->diastol;
-            $catatan->sumber = 'admin_edit';
+            if ($catatan->sumber !== 'monitoring_bulanan') {
+                $catatan->sumber = 'admin_edit';
+            }
             $catatan->created_at = $inputDate;
             $catatan->updated_at = now();
             $catatan->save();
 
-            $this->syncBpToMonitoring((int) $catatan->user_id, (int) $catatan->sistol, (int) $catatan->diastol, $inputDate);
+            if ($catatan->sumber === 'monitoring_bulanan') {
+                if (!empty($catatan->periode)) {
+                    $periodeKey = array_search($catatan->periode, MonitoringBulanan::PERIODES, true);
+                    if ($periodeKey !== false) {
+                        MonitoringBulanan::where('user_id', $catatan->user_id)
+                            ->where('periode', $periodeKey)
+                            ->update(['sistol' => (int) $catatan->sistol, 'diastol' => (int) $catatan->diastol]);
+                    }
+                } else {
+                    $this->syncBpToMonitoring((int) $catatan->user_id, (int) $catatan->sistol, (int) $catatan->diastol, $inputDate);
+                }
+            }
 
             return response()->json(['success' => true, 'message' => 'Data berhasil diupdate']);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
@@ -490,16 +501,7 @@ class TekananDarahController extends Controller
         
             $chartData = [];
             foreach ($data as $item) {
-                // Klasifikasi AHA/ACC dari tingkat tertinggi agar tidak salah kategori
-                if ($item->sistol >= 140 || $item->diastol >= 90) {
-                    $category = 'HIPERTENSI STAGE 2';
-                } elseif ($item->sistol >= 130 || $item->diastol >= 80) {
-                    $category = 'HIPERTENSI STAGE 1';
-                } elseif ($item->sistol >= 120 && $item->diastol < 80) {
-                    $category = 'PRE HIPERTENSI';
-                } else {
-                    $category = 'NORMAL';
-                }
+                $category = CatatanTekananDarah::classify((int) $item->sistol, (int) $item->diastol)['label'];
                 
                 $chartData[] = [
                     'tanggal' => Carbon::parse($item->created_at)->format('d/m/Y'),
@@ -568,16 +570,7 @@ class TekananDarahController extends Controller
             $diastolData = [];
             
             foreach ($data as $item) {
-                // Klasifikasi AHA/ACC dari tingkat tertinggi agar tidak salah kategori
-                if ($item->sistol >= 140 || $item->diastol >= 90) {
-                    $category = 'HIPERTENSI STAGE 2';
-                } elseif ($item->sistol >= 130 || $item->diastol >= 80) {
-                    $category = 'HIPERTENSI STAGE 1';
-                } elseif ($item->sistol >= 120 && $item->diastol < 80) {
-                    $category = 'PRE HIPERTENSI';
-                } else {
-                    $category = 'NORMAL';
-                }
+                $category = CatatanTekananDarah::classify((int) $item->sistol, (int) $item->diastol)['label'];
                 
                 $chartData[] = [
                     'tanggal' => Carbon::parse($item->created_at)->format('d/m/Y'),

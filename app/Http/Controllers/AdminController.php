@@ -93,18 +93,15 @@ class AdminController extends Controller
                 'diastol' => $td->diastol,
             ];
 
-            // Klasifikasi AHA/ACC dari tingkat tertinggi agar tidak ada gap/salah kategori
-            if ($td->sistol >= 140 || $td->diastol >= 90) {
-                // Hipertensi Stage 2: >=140 ATAU >=90
+            // Klasifikasi tunggal Kemenkes RI / PERHI (target terkendali < 140/90 mmHg)
+            $kat = \App\Models\CatatanTekananDarah::classify((int) $td->sistol, (int) $td->diastol)['label'];
+            if (in_array($kat, ['Hipertensi Derajat 2', 'Krisis Hipertensi'], true)) {
                 $stage2[] = $patient;
-            } elseif ($td->sistol >= 130 || $td->diastol >= 80) {
-                // Hipertensi Stage 1: 130-139 ATAU 80-89
+            } elseif ($kat === 'Hipertensi Derajat 1') {
                 $sangatTinggi[] = $patient;
-            } elseif ($td->sistol >= 120 && $td->diastol < 80) {
-                // Pre Hipertensi: 120-129 DAN <80
+            } elseif ($kat === 'Pra-Hipertensi') {
                 $tinggi[] = $patient;
             } else {
-                // Normal: <120 DAN <80
                 $normal[] = $patient;
             }
         }

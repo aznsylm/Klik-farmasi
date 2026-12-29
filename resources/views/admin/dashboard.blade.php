@@ -91,22 +91,22 @@
                             <div class="col-6 col-md-3 mb-2 mb-md-0">
                                 <div class="p-3 rounded text-dark h-100" style="cursor: pointer; background-color: #FACC15;" data-toggle="modal" data-target="#modalTinggi">
                                     <div class="h3 font-weight-bold mb-0">{{ $tdStats['tinggi']['count'] ?? 0 }}</div>
-                                    <div class="font-weight-bold small">Pre Hipertensi</div>
-                                    <small>120-129 / &lt;80</small>
+                                    <div class="font-weight-bold small">Pra-Hipertensi</div>
+                                    <small>120-139 / 80-89</small>
                                 </div>
                             </div>
                             <div class="col-6 col-md-3">
                                 <div class="p-3 rounded text-white h-100" style="cursor: pointer; background-color: var(--kf-accent);" data-toggle="modal" data-target="#modalSangatTinggi">
                                     <div class="h3 font-weight-bold mb-0">{{ $tdStats['sangat_tinggi']['count'] ?? 0 }}</div>
-                                    <div class="font-weight-bold small">Stage 1</div>
-                                    <small>130-139 / 80-89</small>
+                                    <div class="font-weight-bold small">Derajat 1</div>
+                                    <small>140-159 / 90-99</small>
                                 </div>
                             </div>
                             <div class="col-6 col-md-3">
                                 <div class="p-3 rounded text-white h-100" style="cursor: pointer; background-color: #DC2626;" data-toggle="modal" data-target="#modalStage2">
                                     <div class="h3 font-weight-bold mb-0">{{ $tdStats['stage_2']['count'] ?? 0 }}</div>
-                                    <div class="font-weight-bold small">Stage 2</div>
-                                    <small>&ge; 140/90 mmHg</small>
+                                    <div class="font-weight-bold small">Derajat 2</div>
+                                    <small>&ge; 160/100 mmHg</small>
                                 </div>
                             </div>
                         </div>
@@ -160,12 +160,12 @@
     </div>
 </div>
 
-<!-- Modal Pre Hipertensi -->
+<!-- Modal Pra-Hipertensi -->
 <div class="modal fade" id="modalTinggi" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header bg-warning">
-                <h4 class="modal-title text-white">Pasien dengan Pre Hipertensi</h4>
+                <h4 class="modal-title text-white">Pasien dengan Pra-Hipertensi</h4>
                 <button type="button" class="close text-white" data-dismiss="modal">
                     <span>&times;</span>
                 </button>
@@ -191,12 +191,12 @@
     </div>
 </div>
 
-<!-- Modal Hipertensi Stage 1 -->
+<!-- Modal Hipertensi Derajat 1 -->
 <div class="modal fade" id="modalSangatTinggi" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header" style="background-color: #fd7e14;">
-                <h4 class="modal-title text-white">Pasien dengan Hipertensi Stage 1</h4>
+                <h4 class="modal-title text-white">Pasien dengan Hipertensi Derajat 1</h4>
                 <button type="button" class="close text-white" data-dismiss="modal">
                     <span>&times;</span>
                 </button>
@@ -222,12 +222,12 @@
     </div>
 </div>
 
-<!-- Modal Hipertensi Stage 2 -->
+<!-- Modal Hipertensi Derajat 2 -->
 <div class="modal fade" id="modalStage2" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header bg-danger">
-                <h4 class="modal-title text-white">Pasien dengan Hipertensi Stage 2</h4>
+                <h4 class="modal-title text-white">Pasien dengan Hipertensi Derajat 2 / Krisis</h4>
                 <button type="button" class="close text-white" data-dismiss="modal">
                     <span>&times;</span>
                 </button>
@@ -258,7 +258,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const ctx = document.getElementById('tdChart');
     if (ctx) {
         const data = {
-            labels: ['Normal', 'Pre Hipertensi', 'Stage 1', 'Stage 2'],
+            labels: ['Normal', 'Pra-Hipertensi', 'Derajat 1', 'Derajat 2'],
             datasets: [{
                 data: [
                     {{ $tdStats['normal']['count'] ?? 0 }},
