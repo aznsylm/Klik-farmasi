@@ -58,8 +58,8 @@
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link rel="icon" href="{{ asset('assets/favicon-96.png') }}" type="image/png" sizes="96x96">
     <link rel="icon" href="{{ asset('assets/favicon-48.png') }}" type="image/png" sizes="48x48">
-    <link href="{{ asset('assets/pwa/apple-touch-icon.png') }}" rel="apple-touch-icon" sizes="180x180">
-    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <link href="{{ asset('assets/pwa/apple-touch-icon.png') }}?v=2027" rel="apple-touch-icon" sizes="180x180">
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}?v=2027">
     <meta name="theme-color" content="#0B1F3A">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">

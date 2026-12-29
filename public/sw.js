@@ -1,14 +1,14 @@
-const CACHE_VERSION = "klik-farmasi-v6";
+const CACHE_VERSION = "klik-farmasi-v7";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE_URLS = [
     "/",
     "/offline.html",
-    "/manifest.webmanifest",
+    "/manifest.webmanifest?v=2027",
     "/favicon.svg",
     "/assets/favicon-96.png",
-    "/assets/pwa/icon-192.png",
-    "/assets/pwa/icon-512.png",
-    "/assets/pwa/apple-touch-icon.png",
+    "/assets/pwa/icon-192.png?v=2027",
+    "/assets/pwa/icon-512.png?v=2027",
+    "/assets/pwa/apple-touch-icon.png?v=2027",
     "/assets/logo-navbar.webp",
     "/assets/logo-uaa-blue.webp",
     "/assets/hero1-opt.webp",
