@@ -2,25 +2,27 @@
   <style>
     .kf-ring { stroke: #0B1F3A; }
     .kf-bell { fill: #0B1F3A; }
-    .kf-hand { stroke: #B8A26A; }
+    .kf-hand { stroke: #0B1F3A; }
     .kf-cap-l { fill: #0B1F3A; }
-    .kf-cap-r { fill: #B8A26A; }
+    .kf-cap-r { fill: #047857; }
     @media (prefers-color-scheme: dark) {
       .kf-ring { stroke: #FFFFFF; }
       .kf-bell { fill: #FFFFFF; }
+      .kf-hand { stroke: #FFFFFF; }
       .kf-cap-l { fill: #FFFFFF; }
+      .kf-cap-r { fill: #10B981; }
     }
   </style>
-  <!-- Top crown & alarm bells -->
-  <rect class="kf-bell" x="27" y="4" width="10" height="4.5" rx="2.2" />
-  <rect class="kf-bell" x="30.2" y="8" width="3.6" height="4" />
-  <path class="kf-bell" d="M11 19.5a9.5 9.5 0 0 1 13.5-8.5l-11 11a9.4 9.4 0 0 1-2.5-2.5z" />
-  <path class="kf-bell" d="M53 19.5a9.5 9.5 0 0 0-13.5-8.5l11 11a9.4 9.4 0 0 0 2.5-2.5z" />
+  <!-- Top crown & alarm bells (Konsep A geometry, transparan tanpa kotak) -->
+  <rect class="kf-bell" x="26" y="4" width="12" height="5" rx="2.5" />
+  <rect class="kf-bell" x="29.8" y="8" width="4.4" height="5" />
+  <path class="kf-bell" d="M10.5 20.5a10 10 0 0 1 14-9l-11.5 11.5a10 10 0 0 1-2.5-2.5z" />
+  <path class="kf-bell" d="M53.5 20.5a10 10 0 0 0-14-9l11.5 11.5a10 10 0 0 0 2.5-2.5z" />
   <!-- Clock ring -->
-  <circle class="kf-ring" cx="32" cy="36" r="22" stroke-width="5.2" />
-  <!-- Clock hands -->
-  <path class="kf-hand" d="M32 23v13l9.5-5.5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-  <!-- Capsule pill -->
-  <path class="kf-cap-l" d="M25 43h7v8h-7a4 4 0 0 1 0-8z" />
-  <path class="kf-cap-r" d="M32 43h7a4 4 0 0 1 0 8h-7v-8z" />
+  <circle class="kf-ring" cx="32" cy="36" r="21" stroke-width="5.6" />
+  <!-- L-shaped clock hands -->
+  <path class="kf-hand" d="M32 23v13h10" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Horizontal capsule pill (lower-right, Emerald & Navy/White) -->
+  <path class="kf-cap-l" d="M33 44h11v12H33a6 6 0 0 1 0-12z" />
+  <path class="kf-cap-r" d="M44 44h11a6 6 0 0 1 0 12H44V44z" />
 </svg>
